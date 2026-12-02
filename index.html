@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ZIVO AI — Your data, made clear</title>
+<script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+:root{color-scheme:dark;--bg:#090b18;--panel:#12162a;--panel2:#191e36;--line:#292f4d;--muted:#9ba4c4;--text:#f5f6ff;--purple:#9270ff;--cyan:#50d9e8}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% 0%,#25204c 0,transparent 34%),var(--bg);color:var(--text);font:15px Inter,system-ui,Arial,sans-serif}
+.shell{max-width:1180px;margin:auto;padding:28px 20px}.top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:28px}.brand{font-size:25px;font-weight:800;letter-spacing:1px}.brand span{color:var(--purple)}.tag,.muted{color:var(--muted);font-size:13px}
+.hero{padding:28px;border:1px solid var(--line);border-radius:22px;background:linear-gradient(130deg,#191d39,#111529);margin-bottom:20px}h1{font-size:clamp(27px,5vw,42px);margin:0 0 10px}.hero p{color:var(--muted);margin:0;line-height:1.6}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:18px 0}.card{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:18px;min-width:0}.metric-label{color:var(--muted);font-size:13px}.metric{font-size:27px;font-weight:750;margin-top:8px;overflow-wrap:anywhere}
+.workspace{display:grid;grid-template-columns:1.05fr .95fr;gap:16px}.card h2{font-size:17px;margin:0 0 14px}.drop{border:1px dashed #5b568d;border-radius:14px;padding:26px;text-align:center;background:#171a31}input[type=file]{max-width:100%;color:var(--muted)}
+button{border:0;border-radius:11px;padding:12px 17px;background:var(--purple);color:white;font-weight:700;cursor:pointer}button:disabled{opacity:.5;cursor:not-allowed}textarea{width:100%;min-height:95px;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:13px;color:var(--text);resize:vertical}
+.result{white-space:pre-wrap;line-height:1.65;color:#e4e7fb;min-height:90px}.table-wrap{overflow:auto;max-height:300px}table{border-collapse:collapse;width:100%;font-size:13px}th,td{padding:9px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}th{color:var(--cyan)}.status{margin-top:10px;color:var(--cyan);font-size:13px}.chartbox{height:260px}
+@media(max-width:760px){.grid{grid-template-columns:repeat(2,1fr)}.workspace{grid-template-columns:1fr}.shell{padding:18px 13px}.hero{padding:21px}}
+</style></head>
+<body><div class="shell">
+<header class="top"><div><div class="brand">ZI<span>V</span>O AI</div><div class="tag">Turn your data into decisions</div></div><div class="tag">AI-powered analytics workspace</div></header>
+<section class="hero"><h1>Your data, made clear.</h1><p>Upload a CSV or Excel file. Explore the numbers, preview your data, and ask AI to uncover useful insights.</p></section>
+<section class="grid">
+<div class="card"><div class="metric-label">Rows</div><div class="metric" id="rows">—</div></div>
+<div class="card"><div class="metric-label">Columns</div><div class="metric" id="cols">—</div></div>
+<div class="card"><div class="metric-label">Numeric fields</div><div class="metric" id="numeric">—</div></div>
+<div class="card"><div class="metric-label">Missing cells</div><div class="metric" id="missing">—</div></div></section>
+<section class="workspace"><div class="card">
+<h2>1. Upload your dataset</h2><div class="drop"><input id="file" type="file" accept=".csv,.xlsx,.xls"><p class="muted">Supported formats: CSV, XLSX, XLS</p><div id="status" class="status">Waiting for a file…</div></div>
+<h2 style="margin-top:22px">Data preview</h2><div id="preview" class="table-wrap muted">Your file preview will appear here.</div>
+<h2 style="margin-top:22px">Quick chart</h2><div class="chartbox"><canvas id="chart"></canvas></div>
+</div><div class="card"><h2>2. Ask ZIVO AI</h2><p class="muted">Ask for a summary, trends, anomalies, or chart recommendations. A sample of up to 20 rows is sent to your chosen AI provider.</p>
+<textarea id="question">Summarize this dataset and suggest the most useful metrics and charts.</textarea>
+<div style="display:flex;gap:10px;align-items:center;margin:12px 0"><button id="ask" disabled>Generate insights</button><span id="aiStatus" class="muted"></span></div>
+<div id="answer" class="result">Upload a dataset to explore it here. AI insights will become available when the backend is connected.</div></div></section>
+<p class="muted" style="text-align:center;margin:24px 0">ZIVO AI prototype · Your API keys stay on the server, not in this page.</p>
+</div>
+<script>
+let records=[],headers=[],chart;const $=id=>document.getElementById(id);
+function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function showData(data){
+records=data.filter(r=>r&&Object.values(r).some(v=>v!==""&&v!==null&&v!==undefined));headers=records.length?Object.keys(records[0]):[];
+const nums=headers.filter(h=>records.some(r=>r[h]!==""&&Number.isFinite(Number(r[h]))));
+const missing=records.reduce((n,r)=>n+headers.filter(h=>r[h]===""||r[h]===null||r[h]===undefined).length,0);
+$("rows").textContent=records.length.toLocaleString();$("cols").textContent=headers.length;$("numeric").textContent=nums.length;$("missing").textContent=missing.toLocaleString();
+$("status").textContent="Loaded "+records.length+" rows successfully.";$("ask").disabled=!records.length;
+const shown=records.slice(0,8);$("preview").innerHTML=shown.length?'<table><thead><tr>'+headers.map(h=>'<th>'+esc(h)+'</th>').join("")+'</tr></thead><tbody>'+shown.map(r=>'<tr>'+headers.map(h=>'<td>'+esc(r[h])+'</td>').join("")+'</tr>').join("")+'</tbody></table>':'No rows found.';
+if(chart)chart.destroy();if(nums.length&&records.length){const key=nums[0],points=records.slice(0,12);chart=new Chart($("chart"),{type:"bar",data:{labels:points.map((r,i)=>String(r[headers[0]]||("Row "+(i+1)))),datasets:[{label:key,data:points.map(r=>Number(r[key])||0),backgroundColor:"#9270ff",borderRadius:6}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:"#dfe2f8"}}},scales:{x:{ticks:{color:"#9ba4c4"},grid:{color:"#292f4d"}},y:{ticks:{color:"#9ba4c4"},grid:{color:"#292f4d"}}}}});}}
+$("file").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;$("status").textContent="Reading file…";try{let data;if(/\.csv$/i.test(f.name)){data=await new Promise((resolve,reject)=>Papa.parse(f,{header:true,skipEmptyLines:true,complete:r=>resolve(r.data),error:reject}));}else{const wb=XLSX.read(await f.arrayBuffer(),{type:"array"});data=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:""});}showData(data);}catch(err){$("status").textContent="Could not read file: "+err.message;}});
+$("ask").addEventListener("click",async()=>{$("ask").disabled=true;$("aiStatus").textContent="Thinking…";$("answer").textContent="";try{const res=await fetch("/api/ai/generate",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt:$("question").value,columns:headers,sample_rows:records.slice(0,20),row_count:records.length})});const data=await res.json();if(!res.ok)throw new Error(data.detail||"Request failed");$("answer").textContent=data.insights;$("aiStatus").textContent="Powered by "+data.provider;}catch(err){$("answer").textContent=err.message;$("aiStatus").textContent="Check server settings";}finally{$("ask").disabled=!records.length;}});
+</script></body></html>
