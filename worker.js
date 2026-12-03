@@ -52,17 +52,32 @@ function aggregate(rows, x, y, aggregation) {
   return entries.slice(0, 20);
 }
 
-function fallbackSpecs(schema) {
-  const category = schema.find(c => c.type === "category")?.name;
+function fallbackSpecs(schema, rows = []) {
+  const categories = schema.filter(c => c.type === "category");
   const numeric = schema.find(c => c.type === "number")?.name;
+  const isTimeColumn = column => {
+    const name = column.name.toLowerCase();
+    if (/date|month|year|period|quarter|week|time/.test(name)) return true;
+    const values = rows.slice(0, 30).map(r => String(r[column.name] ?? "").trim().toLowerCase());
+    const months = ["january","february","march","april","may","june","july","august","september","october","november","december"];
+    return values.length > 0 && values.filter(v => months.includes(v)).length / values.length >= 0.6;
+  };
+  const ordered = [...categories].sort((a,b) => Number(isTimeColumn(b))-Number(isTimeColumn(a)));
   const specs = [];
-  if (category) {
-    specs.push({ title: `Records by ${category}`, type: "bar", x: category, y: null, aggregation: "count" });
+  if (numeric && ordered.length) {
+    for (const col of ordered.slice(0, 4)) {
+      specs.push({
+        title: `${isTimeColumn(col) ? "Revenue trend" : "Total"} — ${numeric} by ${col.name}`,
+        type: isTimeColumn(col) ? "line" : "bar",
+        x: col.name, y: numeric, aggregation: "sum"
+      });
+    }
   }
-  if (category && numeric) {
-    specs.push({ title: `Total ${numeric} by ${category}`, type: "bar", x: category, y: numeric, aggregation: "sum" });
-    specs.push({ title: `Average ${numeric} by ${category}`, type: "line", x: category, y: numeric, aggregation: "mean" });
-  } else if (numeric) {
+  if (specs.length < 4 && ordered.length) {
+    const col = ordered.find(c => !specs.some(s => s.x === c.name));
+    if (col) specs.push({ title: `Records by ${col.name}`, type: "doughnut", x: col.name, y: null, aggregation: "count" });
+  }
+  if (!specs.length && numeric) {
     specs.push({ title: `Distribution of ${numeric}`, type: "bar", x: numeric, y: null, aggregation: "count" });
   }
   return specs.slice(0, 4);
@@ -84,27 +99,41 @@ async function aiSpecs(prompt, schema, sample, env) {
       aggregation:["count","sum","mean"].includes(c.aggregation)?c.aggregation:"count"
     }));
   }
-  let openaiError = null;
-  if (env.OPENAI_API_KEY) {
+  let cloudflareError = null;
+  if (env.AI) {
     try {
-      const response=await fetch("https://api.openai.com/v1/chat/completions",{
+      const result = await env.AI.run("@cf/qwen/qwen3.8-27b", {
+        messages: [{role:"system",content:system},{role:"user",content:user}],
+        max_tokens: 900,
+        temperature: 0.2
+      });
+      const content = result?.response || result?.choices?.[0]?.message?.content || result?.result?.response || "";
+      const specs = validate(content);
+      if (specs) return {specs,error:null,engine:"cloudflare-workers-ai"};
+      cloudflareError = "Cloudflare AI did not return a usable chart plan; using local analytics.";
+    } catch(e) {
+      cloudflareError = "Cloudflare AI planner unavailable: " + String(e?.message || e).slice(0,180);
+    }
+  }
+  // OpenAI is only a last resort when Cloudflare AI is not configured.
+  if (!env.AI && env.OPENAI_API_KEY) {
+    try {
+      const response = await fetch("https://api.openai.com/v1/chat/completions", {
         method:"POST",
         headers:{"authorization":`Bearer ${env.OPENAI_API_KEY}`,"content-type":"application/json"},
         body:JSON.stringify({model:env.OPENAI_MODEL||"gpt-4o-mini",response_format:{type:"json_object"},temperature:0.2,messages:[{role:"system",content:system},{role:"user",content:user}]})
       });
-      if(response.ok){const body=await response.json();const specs=validate(body.choices?.[0]?.message?.content||"");if(specs)return {specs,error:null,engine:"openai"};openaiError="OpenAI returned no usable chart specifications.";}
-      else openaiError=`OpenAI HTTP ${response.status}: ${(await response.text()).slice(0,220)}`;
-    } catch(e){openaiError=String(e?.message||e).slice(0,180);}
+      if (response.ok) {
+        const body = await response.json();
+        const specs = validate(body.choices?.[0]?.message?.content || "");
+        if (specs) return {specs,error:null,engine:"openai"};
+        cloudflareError = "OpenAI returned no usable chart specifications.";
+      } else cloudflareError = `OpenAI HTTP ${response.status}: ${(await response.text()).slice(0,180)}`;
+    } catch(e) {
+      cloudflareError = String(e?.message || e).slice(0,180);
+    }
   }
-  if(env.AI){
-    try{
-      const result=await env.AI.run("@cf/qwen/qwen3.8-27b",{messages:[{role:"system",content:system},{role:"user",content:user}],max_tokens:900,temperature:0.2});
-      const specs=validate(result?.response||result?.choices?.[0]?.message?.content||"");
-      if(specs)return {specs,error:null,engine:"cloudflare-workers-ai"};
-      return {specs:null,error:"Cloudflare Workers AI returned no usable chart plan."+(openaiError?" "+openaiError:"")};
-    }catch(e){return {specs:null,error:"Cloudflare Workers AI: "+String(e?.message||e).slice(0,180)+(openaiError?" | "+openaiError:"")};}
-  }
-  return {specs:null,error:openaiError||"No AI provider is configured."};
+  return {specs:null,error:cloudflareError || "Using local analytics; no AI planner is configured."};
 }
 
 async function chat(request, env) {
@@ -179,13 +208,23 @@ async function dashboard(request, env) {
   const prompt = String(body.prompt || "Create a useful overview dashboard").slice(0, 2000);
   const aiResult = await aiSpecs(prompt, schema, safeRows.slice(0, 5), env);
   const aiCharts = aiResult.specs;
-  const specs = aiCharts || fallbackSpecs(schema);
+  const specs = aiCharts || fallbackSpecs(schema, safeRows);
 
   const charts = specs.map(spec => {
     let entries;
     if (spec.y && ["sum", "mean"].includes(spec.aggregation)) {
       const usable = safeRows.filter(row => row[spec.x] != null && isNumber(row[spec.y]));
       entries = aggregate(usable, spec.x, spec.y, spec.aggregation);
+      if (/date|month|year|period|quarter|week|time/i.test(spec.x) || safeRows.slice(0,30).filter(r => ["january","february","march","april","may","june","july","august","september","october","november","december"].includes(String(r[spec.x] ?? "").trim().toLowerCase())).length >= Math.min(3, safeRows.length * 0.6)) {
+        const monthOrder = ["january","february","march","april","may","june","july","august","september","october","november","december"];
+        entries.sort((a,b) => {
+          const av=String(a[0]).toLowerCase(), bv=String(b[0]).toLowerCase();
+          const ai=monthOrder.indexOf(av), bi=monthOrder.indexOf(bv);
+          if(ai>=0 && bi>=0) return ai-bi;
+          const ad=Date.parse(av), bd=Date.parse(bv);
+          return Number.isFinite(ad)&&Number.isFinite(bd) ? ad-bd : String(a[0]).localeCompare(String(b[0]));
+        });
+      }
     } else if (schema.find(c => c.name === spec.x)?.type === "number") {
       const bins = new Map();
       for (const row of safeRows) {
