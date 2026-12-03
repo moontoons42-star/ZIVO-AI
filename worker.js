@@ -98,7 +98,7 @@ async function aiSpecs(prompt, schema, sample, env) {
   }
   if(env.AI){
     try{
-      const result=await env.AI.run("@cf/openai/gpt-oss-20b",{messages:[{role:"system",content:system},{role:"user",content:user}],max_tokens:900,temperature:0.2});
+      const result=await env.AI.run("@cf/qwen/qwen3.8-27b",{messages:[{role:"system",content:system},{role:"user",content:user}],max_tokens:900,temperature:0.2});
       const specs=validate(result?.response||result?.choices?.[0]?.message?.content||"");
       if(specs)return {specs,error:null,engine:"cloudflare-workers-ai"};
       return {specs:null,error:"Cloudflare Workers AI returned no usable chart plan."+(openaiError?" "+openaiError:"")};
