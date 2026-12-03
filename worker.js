@@ -98,7 +98,7 @@ async function aiSpecs(prompt, schema, sample, env) {
   }
   if(env.AI){
     try{
-      const result=await env.AI.run("@cf/google/gemma-4-26b-a4b-it",{messages:[{role:"system",content:system},{role:"user",content:user}],max_tokens:900,temperature:0.2});
+      const result=await env.AI.run("@cf/meta/llama-3.1-8b-instruct",{messages:[{role:"system",content:system},{role:"user",content:user}],max_tokens:900,temperature:0.2});
       const specs=validate(result?.response||result?.choices?.[0]?.message?.content||"");
       if(specs)return {specs,error:null,engine:"cloudflare-workers-ai"};
       return {specs:null,error:"Cloudflare Workers AI returned no usable chart plan."+(openaiError?" "+openaiError:"")};
@@ -117,7 +117,7 @@ async function chat(request, env) {
   ).map(m=>({role:m.role,content:m.content.slice(0,6000)}));
   if (!messages.length || messages[messages.length-1].role!=="user") return json({error:"Enter a message first."},400);
   try {
-    const result=await env.AI.run("@cf/google/gemma-4-26b-a4b-it",{
+    const result=await env.AI.run("@cf/meta/llama-3.1-8b-instruct",{
       messages:[
         {role:"system",content:"You are ZIVO, a helpful, clear, capable AI assistant. Answer naturally and accurately. Use Markdown when useful. If you are unsure, say so. Do not claim to have performed actions you have not performed."},
         ...messages
@@ -233,7 +233,7 @@ export default {
       return new Response(HOME_HTML, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
     }
     if (url.pathname === "/health" && request.method === "GET") {
-      return json({ status: "ok", service: APP_NAME, ai_configured: Boolean(env.OPENAI_API_KEY) });
+      return json({ status: "ok", service: APP_NAME, ai_configured: Boolean(env.AI || env.OPENAI_API_KEY) });
     }
     if (url.pathname === "/api/chat" && request.method === "POST") return chat(request, env);
     if (url.pathname === "/api/dashboard" && request.method === "POST") {
