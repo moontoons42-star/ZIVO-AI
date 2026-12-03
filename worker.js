@@ -231,7 +231,8 @@ export default {
     if (url.pathname === "/health" && request.method === "GET") {
       return json({ status: "ok", service: APP_NAME, ai_configured: Boolean(env.OPENAI_API_KEY) });
     }
-    if (url.pathname === "/api/chat" && request.method === "POST") return chat(request, env);\n    if (url.pathname === "/api/dashboard" && request.method === "POST") {
+    if (url.pathname === "/api/chat" && request.method === "POST") return chat(request, env);
+    if (url.pathname === "/api/dashboard" && request.method === "POST") {
       return dashboard(request, env);
     }
     if (url.pathname.startsWith("/api/")) return json({ error: "API route not found." }, 404);
