@@ -2,11 +2,12 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "zivo-ai",
   "main": "worker.js",
-  "compatibility_date": "2026-11-29",
+  "compatibility_date": "2026-12-04",
   "workers_dev": true,
   "observability": { "enabled": true },
+  "ai": { "binding": "AI" },
   "assets": {
-    "directory": ".",
+    "directory": "./public",
     "binding": "ASSETS",
     "run_worker_first": true
   }
