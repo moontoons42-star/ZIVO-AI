@@ -5,7 +5,12 @@ const MAX_COLUMNS = 100;
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), {
     status,
-    headers: { "content-type": "application/json; charset=utf-8", "access-control-allow-origin": "*", "access-control-allow-methods": "GET,POST,OPTIONS", "access-control-allow-headers": "Content-Type" }
+    headers: {
+      "content-type": "application/json; charset=utf-8",
+      "access-control-allow-origin": "*",
+      "access-control-allow-methods": "GET,POST,OPTIONS",
+      "access-control-allow-headers": "Content-Type"
+    }
   });
 }
 
@@ -16,8 +21,14 @@ function isNumber(value) {
 function profile(rows, columns) {
   return columns.map(name => {
     const values = rows.map(row => row[name]);
-    const numeric = values.some(v => isNumber(v)) && values.filter(v => v !== null && v !== "").every(isNumber);
-    return { name, type: numeric ? "number" : "category", missing: values.filter(v => v === null || v === "").length, unique: new Set(values.map(v => String(v))).size };
+    const present = values.filter(v => v !== null && v !== "");
+    const numeric = present.length > 0 && present.every(isNumber);
+    return {
+      name,
+      type: numeric ? "number" : "category",
+      missing: values.filter(v => v === null || v === "").length,
+      unique: new Set(values.map(v => String(v))).size
+    };
   });
 }
 
@@ -30,18 +41,23 @@ function aggregate(rows, x, y, aggregation) {
     item.count += 1;
     if (y && isNumber(row[y])) item.total += Number(row[y]);
   }
-  let entries = [...groups.entries()].map(([label, item]) => [label,
-    aggregation === "sum" ? item.total : aggregation === "mean" ? (item.count ? item.total / item.count : 0) : item.count
+  const entries = [...groups.entries()].map(([label, item]) => [
+    label,
+    aggregation === "sum" ? item.total :
+      aggregation === "mean" ? (item.count ? item.total / item.count : 0) :
+      item.count
   ]);
   entries.sort((a, b) => b[1] - a[1]);
   return entries.slice(0, 20);
 }
 
-function fallbackSpecs(columns, schema) {
+function fallbackSpecs(schema) {
   const category = schema.find(c => c.type === "category")?.name;
   const numeric = schema.find(c => c.type === "number")?.name;
   const specs = [];
-  if (category) specs.push({ title: `Records by ${category}`, type: "bar", x: category, y: null, aggregation: "count" });
+  if (category) {
+    specs.push({ title: `Records by ${category}`, type: "bar", x: category, y: null, aggregation: "count" });
+  }
   if (category && numeric) {
     specs.push({ title: `Total ${numeric} by ${category}`, type: "bar", x: category, y: numeric, aggregation: "sum" });
     specs.push({ title: `Average ${numeric} by ${category}`, type: "line", x: category, y: numeric, aggregation: "mean" });
@@ -52,43 +68,83 @@ function fallbackSpecs(columns, schema) {
 }
 
 async function aiSpecs(prompt, schema, sample, env) {
-  if (!env.OPENAI_API_KEY) return null;
+  if (!env.OPENAI_API_KEY) return { specs: null, error: "OPENAI_API_KEY is not configured." };
   try {
     const response = await fetch("https://api.openai.com/v1/chat/completions", {
       method: "POST",
-      headers: { "authorization": `Bearer ${env.OPENAI_API_KEY}`, "content-type": "application/json" },
+      headers: {
+        "authorization": `Bearer ${env.OPENAI_API_KEY}`,
+        "content-type": "application/json"
+      },
       body: JSON.stringify({
         model: env.OPENAI_MODEL || "gpt-4o-mini",
         response_format: { type: "json_object" },
         temperature: 0.2,
         messages: [
-          { role: "system", content: "You design useful data dashboards. Return JSON with a charts array. Each chart has title, type, x, y, aggregation. type must be bar, line, pie, or doughnut. x and y must be exact schema column names; y may be null. aggregation must be count, sum, or mean. Return 2 to 4 charts and never invent columns." },
-          { role: "user", content: JSON.stringify({ request: prompt, schema, sample_rows: sample }) }
+          {
+            role: "system",
+            content: "You design useful data dashboards. Return JSON with a charts array. Each chart has title, type, x, y, aggregation. type must be bar, line, pie, or doughnut. x and y must be exact schema column names; y may be null. aggregation must be count, sum, or mean. Return 2 to 4 charts and never invent columns."
+          },
+          {
+            role: "user",
+            content: JSON.stringify({ request: prompt, schema, sample_rows: sample })
+          }
         ]
       })
     });
-    if (!response.ok) {\n      const detail = await response.text();\n      return { specs: null, error: `OpenAI HTTP ${response.status}: ${detail.slice(0, 500)}` };\n    }
+
+    if (!response.ok) {
+      const detail = await response.text();
+      return { specs: null, error: `OpenAI HTTP ${response.status}: ${detail.slice(0, 400)}` };
+    }
+
     const body = await response.json();
     const parsed = JSON.parse(body.choices?.[0]?.message?.content || "{}");
     const names = new Set(schema.map(c => c.name));
-    const specs = (parsed.charts || []).filter(c => c && names.has(c.x) && (c.y == null || names.has(c.y))).slice(0, 4);
-    if (!specs.length) return { specs: null, error: "OpenAI returned no usable chart specifications." };\n    return { specs: specs.map(c => ({
-      title: String(c.title || "Data overview").slice(0, 100),
-      type: ["bar", "line", "pie", "doughnut"].includes(c.type) ? c.type : "bar",
-      x: c.x, y: c.y || null,
-      aggregation: ["count", "sum", "mean"].includes(c.aggregation) ? c.aggregation : "count"
-    }));
-  } catch { return null; }
+    const specs = (parsed.charts || []).filter(c =>
+      c && names.has(c.x) && (c.y == null || names.has(c.y))
+    ).slice(0, 4);
+
+    if (!specs.length) {
+      return { specs: null, error: "OpenAI returned no usable chart specifications." };
+    }
+
+    return {
+      specs: specs.map(c => ({
+        title: String(c.title || "Data overview").slice(0, 100),
+        type: ["bar", "line", "pie", "doughnut"].includes(c.type) ? c.type : "bar",
+        x: c.x,
+        y: c.y || null,
+        aggregation: ["count", "sum", "mean"].includes(c.aggregation) ? c.aggregation : "count"
+      })),
+      error: null
+    };
+  } catch (error) {
+    return { specs: null, error: `AI request failed: ${String(error?.message || error).slice(0, 250)}` };
+  }
 }
 
 async function dashboard(request, env) {
   let body;
-  try { body = await request.json(); } catch { return json({ error: "Send a valid JSON request." }, 400); }
+  try {
+    body = await request.json();
+  } catch {
+    return json({ error: "Send a valid JSON request." }, 400);
+  }
+
   const rows = body.rows;
-  if (!Array.isArray(rows) || rows.length === 0) return json({ error: "Upload a data file with at least one row first." }, 400);
-  if (rows.length > MAX_ROWS) return json({ error: `This free MVP supports up to ${MAX_ROWS.toLocaleString()} rows per dashboard request.` }, 413);
+  if (!Array.isArray(rows) || rows.length === 0) {
+    return json({ error: "Upload a data file with at least one row first." }, 400);
+  }
+  if (rows.length > MAX_ROWS) {
+    return json({ error: `This free MVP supports up to ${MAX_ROWS.toLocaleString()} rows per dashboard request.` }, 413);
+  }
+
   const columns = Object.keys(rows[0] || {});
-  if (!columns.length || columns.length > MAX_COLUMNS) return json({ error: `Use between 1 and ${MAX_COLUMNS} columns.` }, 400);
+  if (!columns.length || columns.length > MAX_COLUMNS) {
+    return json({ error: `Use between 1 and ${MAX_COLUMNS} columns.` }, 400);
+  }
+
   const safeRows = rows.map(row => {
     const clean = {};
     for (const col of columns) clean[col] = row?.[col] ?? null;
@@ -96,11 +152,14 @@ async function dashboard(request, env) {
   });
   const schema = profile(safeRows, columns);
   const prompt = String(body.prompt || "Create a useful overview dashboard").slice(0, 2000);
-  const aiResult = await aiSpecs(prompt, schema, safeRows.slice(0, 5), env);\n  const aiCharts = aiResult.specs;\n  const specs = aiCharts || fallbackSpecs(columns, schema);
+  const aiResult = await aiSpecs(prompt, schema, safeRows.slice(0, 5), env);
+  const aiCharts = aiResult.specs;
+  const specs = aiCharts || fallbackSpecs(schema);
+
   const charts = specs.map(spec => {
     let entries;
     if (spec.y && ["sum", "mean"].includes(spec.aggregation)) {
-      const usable = safeRows.filter(r => r[spec.x] != null && isNumber(r[spec.y]));
+      const usable = safeRows.filter(row => row[spec.x] != null && isNumber(row[spec.y]));
       entries = aggregate(usable, spec.x, spec.y, spec.aggregation);
     } else if (schema.find(c => c.name === spec.x)?.type === "number") {
       const bins = new Map();
@@ -110,30 +169,64 @@ async function dashboard(request, env) {
         const label = String(Math.round(value * 100) / 100);
         bins.set(label, (bins.get(label) || 0) + 1);
       }
-      entries = [...bins.entries()].sort((a,b) => b[1]-a[1]).slice(0,20);
-    } else entries = aggregate(safeRows, spec.x, null, "count");
-    return { title: spec.title, type: spec.type, labels: entries.map(e => e[0]), values: entries.map(e => Number(e[1].toFixed(3))) };
+      entries = [...bins.entries()].sort((a, b) => b[1] - a[1]).slice(0, 20);
+    } else {
+      entries = aggregate(safeRows, spec.x, null, "count");
+    }
+
+    return {
+      title: spec.title,
+      type: spec.type,
+      labels: entries.map(entry => entry[0]),
+      values: entries.map(entry => Number(entry[1].toFixed(3)))
+    };
   });
+
   const numeric = schema.filter(c => c.type === "number");
   const metrics = [
     { label: "Records", value: safeRows.length },
     { label: "Columns", value: columns.length },
-    { label: "Missing values", value: schema.reduce((n,c) => n+c.missing, 0) },
+    { label: "Missing values", value: schema.reduce((n, c) => n + c.missing, 0) },
     { label: "Numeric fields", value: numeric.length }
   ];
+
   for (const col of numeric.slice(0, 3)) {
-    const total = safeRows.reduce((sum, row) => sum + (isNumber(row[col.name]) ? Number(row[col.name]) : 0), 0);
+    const total = safeRows.reduce((sum, row) =>
+      sum + (isNumber(row[col.name]) ? Number(row[col.name]) : 0), 0);
     metrics.push({ label: `Total ${col.name}`, value: Number(total.toFixed(2)) });
   }
-  return json({ title: prompt.slice(0,100), ai_generated: Boolean(aiCharts), ai_configured: Boolean(env.OPENAI_API_KEY), ai_error: aiResult.error, engine: aiCharts ? "openai" : "local-fallback", metrics, charts, row_count: safeRows.length, schema });
+
+  return json({
+    title: prompt.slice(0, 100),
+    ai_generated: Boolean(aiCharts),
+    ai_configured: Boolean(env.OPENAI_API_KEY),
+    ai_error: aiResult.error,
+    engine: aiCharts ? "openai" : "local-fallback",
+    metrics,
+    charts,
+    row_count: safeRows.length,
+    schema
+  });
 }
 
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-    if (request.method === "OPTIONS") return new Response(null, { headers: { "access-control-allow-origin": "*", "access-control-allow-methods": "GET,POST,OPTIONS", "access-control-allow-headers": "Content-Type" } });
-    if (url.pathname === "/health" && request.method === "GET") return json({ status: "ok", service: APP_NAME, ai_configured: Boolean(env.OPENAI_API_KEY) });
-    if (url.pathname === "/api/dashboard" && request.method === "POST") return dashboard(request, env);
+    if (request.method === "OPTIONS") {
+      return new Response(null, {
+        headers: {
+          "access-control-allow-origin": "*",
+          "access-control-allow-methods": "GET,POST,OPTIONS",
+          "access-control-allow-headers": "Content-Type"
+        }
+      });
+    }
+    if (url.pathname === "/health" && request.method === "GET") {
+      return json({ status: "ok", service: APP_NAME, ai_configured: Boolean(env.OPENAI_API_KEY) });
+    }
+    if (url.pathname === "/api/dashboard" && request.method === "POST") {
+      return dashboard(request, env);
+    }
     if (url.pathname.startsWith("/api/")) return json({ error: "API route not found." }, 404);
     if (env.ASSETS) return env.ASSETS.fetch(request);
     return new Response("ZIVO AI is running.", { headers: { "content-type": "text/plain" } });
