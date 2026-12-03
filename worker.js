@@ -68,62 +68,69 @@ function fallbackSpecs(schema) {
 }
 
 async function aiSpecs(prompt, schema, sample, env) {
-  if (!env.OPENAI_API_KEY) return { specs: null, error: "OPENAI_API_KEY is not configured." };
-  try {
-    const response = await fetch("https://api.openai.com/v1/chat/completions", {
-      method: "POST",
-      headers: {
-        "authorization": `Bearer ${env.OPENAI_API_KEY}`,
-        "content-type": "application/json"
-      },
-      body: JSON.stringify({
-        model: env.OPENAI_MODEL || "gpt-4o-mini",
-        response_format: { type: "json_object" },
-        temperature: 0.2,
-        messages: [
-          {
-            role: "system",
-            content: "You design useful data dashboards. Return JSON with a charts array. Each chart has title, type, x, y, aggregation. type must be bar, line, pie, or doughnut. x and y must be exact schema column names; y may be null. aggregation must be count, sum, or mean. Return 2 to 4 charts and never invent columns."
-          },
-          {
-            role: "user",
-            content: JSON.stringify({ request: prompt, schema, sample_rows: sample })
-          }
-        ]
-      })
-    });
-
-    if (!response.ok) {
-      const detail = await response.text();
-      return { specs: null, error: `OpenAI HTTP ${response.status}: ${detail.slice(0, 400)}` };
-    }
-
-    const body = await response.json();
-    const parsed = JSON.parse(body.choices?.[0]?.message?.content || "{}");
-    const names = new Set(schema.map(c => c.name));
-    const specs = (parsed.charts || []).filter(c =>
-      c && names.has(c.x) && (c.y == null || names.has(c.y))
-    ).slice(0, 4);
-
-    if (!specs.length) {
-      return { specs: null, error: "OpenAI returned no usable chart specifications." };
-    }
-
-    return {
-      specs: specs.map(c => ({
-        title: String(c.title || "Data overview").slice(0, 100),
-        type: ["bar", "line", "pie", "doughnut"].includes(c.type) ? c.type : "bar",
-        x: c.x,
-        y: c.y || null,
-        aggregation: ["count", "sum", "mean"].includes(c.aggregation) ? c.aggregation : "count"
-      })),
-      error: null
-    };
-  } catch (error) {
-    return { specs: null, error: `AI request failed: ${String(error?.message || error).slice(0, 250)}` };
+  const system = "You design useful data dashboards. Return JSON with a charts array. Each chart has title, type, x, y, aggregation. type must be bar, line, pie, or doughnut. x and y must be exact schema column names; y may be null. aggregation must be count, sum, or mean. Return 2 to 4 charts and never invent columns.";
+  const user = JSON.stringify({ request: prompt, schema, sample_rows: sample });
+  const names = new Set(schema.map(c => c.name));
+  function validate(content) {
+    if (typeof content !== "string") return null;
+    const parsed = JSON.parse(content.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, "").trim());
+    const charts = (parsed.charts || []).filter(c => c && names.has(c.x) && (c.y == null || names.has(c.y))).slice(0,4);
+    if (!charts.length) return null;
+    return charts.map(c => ({
+      title:String(c.title || "Data overview").slice(0,100),
+      type:["bar","line","pie","doughnut"].includes(c.type)?c.type:"bar",
+      x:c.x, y:c.y || null,
+      aggregation:["count","sum","mean"].includes(c.aggregation)?c.aggregation:"count"
+    }));
   }
+  let openaiError = null;
+  if (env.OPENAI_API_KEY) {
+    try {
+      const response=await fetch("https://api.openai.com/v1/chat/completions",{
+        method:"POST",
+        headers:{"authorization":`Bearer ${env.OPENAI_API_KEY}`,"content-type":"application/json"},
+        body:JSON.stringify({model:env.OPENAI_MODEL||"gpt-4o-mini",response_format:{type:"json_object"},temperature:0.2,messages:[{role:"system",content:system},{role:"user",content:user}]})
+      });
+      if(response.ok){const body=await response.json();const specs=validate(body.choices?.[0]?.message?.content||"");if(specs)return {specs,error:null,engine:"openai"};openaiError="OpenAI returned no usable chart specifications.";}
+      else openaiError=`OpenAI HTTP ${response.status}: ${(await response.text()).slice(0,220)}`;
+    } catch(e){openaiError=String(e?.message||e).slice(0,180);}
+  }
+  if(env.AI){
+    try{
+      const result=await env.AI.run("@cf/google/gemma-4-26b-a4b-it",{messages:[{role:"system",content:system},{role:"user",content:user}],max_tokens:900,temperature:0.2});
+      const specs=validate(result?.response||result?.choices?.[0]?.message?.content||"");
+      if(specs)return {specs,error:null,engine:"cloudflare-workers-ai"};
+      return {specs:null,error:"Cloudflare Workers AI returned no usable chart plan."+(openaiError?" "+openaiError:"")};
+    }catch(e){return {specs:null,error:"Cloudflare Workers AI: "+String(e?.message||e).slice(0,180)+(openaiError?" | "+openaiError:"")};}
+  }
+  return {specs:null,error:openaiError||"No AI provider is configured."};
 }
 
+async function chat(request, env) {
+  if (!env.AI) return json({error:"ZIVO AI chat is not configured on the server yet."},503);
+  let body;
+  try { body=await request.json(); } catch { return json({error:"Send a valid JSON request."},400); }
+  const incoming=Array.isArray(body.messages)?body.messages:[];
+  const messages=incoming.slice(-16).filter(m=>
+    m && ["user","assistant"].includes(m.role) && typeof m.content==="string"
+  ).map(m=>({role:m.role,content:m.content.slice(0,6000)}));
+  if (!messages.length || messages[messages.length-1].role!=="user") return json({error:"Enter a message first."},400);
+  try {
+    const result=await env.AI.run("@cf/google/gemma-4-26b-a4b-it",{
+      messages:[
+        {role:"system",content:"You are ZIVO, a helpful, clear, capable AI assistant. Answer naturally and accurately. Use Markdown when useful. If you are unsure, say so. Do not claim to have performed actions you have not performed."},
+        ...messages
+      ],
+      max_tokens:1200,
+      temperature:0.65
+    });
+    const reply=result?.response||result?.choices?.[0]?.message?.content;
+    if(typeof reply!=="string"||!reply.trim()) return json({error:"The AI model returned an empty response. Please try again."},502);
+    return json({reply:reply.trim(),engine:"cloudflare-workers-ai"});
+  } catch(error) {
+    return json({error:"ZIVO AI could not complete this request: "+String(error?.message||error).slice(0,240)},502);
+  }
+}
 async function dashboard(request, env) {
   let body;
   try {
@@ -199,9 +206,9 @@ async function dashboard(request, env) {
   return json({
     title: prompt.slice(0, 100),
     ai_generated: Boolean(aiCharts),
-    ai_configured: Boolean(env.OPENAI_API_KEY),
+    ai_configured: Boolean(env.OPENAI_API_KEY || env.AI),
     ai_error: aiResult.error,
-    engine: aiCharts ? "openai" : "local-fallback",
+    engine: aiCharts ? (aiResult.engine || "ai") : "local-fallback",
     metrics,
     charts,
     row_count: safeRows.length,
@@ -224,7 +231,7 @@ export default {
     if (url.pathname === "/health" && request.method === "GET") {
       return json({ status: "ok", service: APP_NAME, ai_configured: Boolean(env.OPENAI_API_KEY) });
     }
-    if (url.pathname === "/api/dashboard" && request.method === "POST") {
+    if (url.pathname === "/api/chat" && request.method === "POST") return chat(request, env);\n    if (url.pathname === "/api/dashboard" && request.method === "POST") {
       return dashboard(request, env);
     }
     if (url.pathname.startsWith("/api/")) return json({ error: "API route not found." }, 404);
