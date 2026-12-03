@@ -96,7 +96,7 @@ async function dashboard(request, env) {
   });
   const schema = profile(safeRows, columns);
   const prompt = String(body.prompt || "Create a useful overview dashboard").slice(0, 2000);
-  const specs = await aiSpecs(prompt, schema, safeRows.slice(0, 5), env) || fallbackSpecs(columns, schema);
+  const aiCharts = await aiSpecs(prompt, schema, safeRows.slice(0, 5), env);\n  const specs = aiCharts || fallbackSpecs(columns, schema);
   const charts = specs.map(spec => {
     let entries;
     if (spec.y && ["sum", "mean"].includes(spec.aggregation)) {
@@ -125,7 +125,7 @@ async function dashboard(request, env) {
     const total = safeRows.reduce((sum, row) => sum + (isNumber(row[col.name]) ? Number(row[col.name]) : 0), 0);
     metrics.push({ label: `Total ${col.name}`, value: Number(total.toFixed(2)) });
   }
-  return json({ title: prompt.slice(0,100), ai_generated: Boolean(env.OPENAI_API_KEY && charts.length), engine: env.OPENAI_API_KEY ? "openai-or-fallback" : "local-fallback", metrics, charts, row_count: safeRows.length, schema });
+  return json({ title: prompt.slice(0,100), ai_generated: Boolean(aiCharts), engine: aiCharts ? "openai" : "local-fallback", metrics, charts, row_count: safeRows.length, schema });
 }
 
 export default {
