@@ -72,7 +72,7 @@ async function aiSpecs(prompt, schema, sample, env) {
     const parsed = JSON.parse(body.choices?.[0]?.message?.content || "{}");
     const names = new Set(schema.map(c => c.name));
     const specs = (parsed.charts || []).filter(c => c && names.has(c.x) && (c.y == null || names.has(c.y))).slice(0, 4);
-    return specs.map(c => ({
+    if (!specs.length) return null;\n    return specs.map(c => ({
       title: String(c.title || "Data overview").slice(0, 100),
       type: ["bar", "line", "pie", "doughnut"].includes(c.type) ? c.type : "bar",
       x: c.x, y: c.y || null,
