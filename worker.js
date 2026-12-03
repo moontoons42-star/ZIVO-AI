@@ -67,12 +67,12 @@ async function aiSpecs(prompt, schema, sample, env) {
         ]
       })
     });
-    if (!response.ok) return null;
+    if (!response.ok) {\n      const detail = await response.text();\n      return { specs: null, error: `OpenAI HTTP ${response.status}: ${detail.slice(0, 500)}` };\n    }
     const body = await response.json();
     const parsed = JSON.parse(body.choices?.[0]?.message?.content || "{}");
     const names = new Set(schema.map(c => c.name));
     const specs = (parsed.charts || []).filter(c => c && names.has(c.x) && (c.y == null || names.has(c.y))).slice(0, 4);
-    if (!specs.length) return null;\n    return specs.map(c => ({
+    if (!specs.length) return { specs: null, error: "OpenAI returned no usable chart specifications." };\n    return { specs: specs.map(c => ({
       title: String(c.title || "Data overview").slice(0, 100),
       type: ["bar", "line", "pie", "doughnut"].includes(c.type) ? c.type : "bar",
       x: c.x, y: c.y || null,
@@ -96,7 +96,7 @@ async function dashboard(request, env) {
   });
   const schema = profile(safeRows, columns);
   const prompt = String(body.prompt || "Create a useful overview dashboard").slice(0, 2000);
-  const aiCharts = await aiSpecs(prompt, schema, safeRows.slice(0, 5), env);\n  const specs = aiCharts || fallbackSpecs(columns, schema);
+  const aiResult = await aiSpecs(prompt, schema, safeRows.slice(0, 5), env);\n  const aiCharts = aiResult.specs;\n  const specs = aiCharts || fallbackSpecs(columns, schema);
   const charts = specs.map(spec => {
     let entries;
     if (spec.y && ["sum", "mean"].includes(spec.aggregation)) {
@@ -125,7 +125,7 @@ async function dashboard(request, env) {
     const total = safeRows.reduce((sum, row) => sum + (isNumber(row[col.name]) ? Number(row[col.name]) : 0), 0);
     metrics.push({ label: `Total ${col.name}`, value: Number(total.toFixed(2)) });
   }
-  return json({ title: prompt.slice(0,100), ai_generated: Boolean(aiCharts), engine: aiCharts ? "openai" : "local-fallback", metrics, charts, row_count: safeRows.length, schema });
+  return json({ title: prompt.slice(0,100), ai_generated: Boolean(aiCharts), ai_configured: Boolean(env.OPENAI_API_KEY), ai_error: aiResult.error, engine: aiCharts ? "openai" : "local-fallback", metrics, charts, row_count: safeRows.length, schema });
 }
 
 export default {
