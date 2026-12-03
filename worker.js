@@ -162,14 +162,15 @@ async function chat(request, env) {
   if(!messages.length||messages[messages.length-1].role!=="user")return json({error:"Enter a message or attach a supported file."},400);
   try {
     const hasImage=messages.some(m=>Array.isArray(m.content)&&m.content.some(p=>p?.type==="image_url"));
-    const chatModel=hasImage?"@cf/qwen/qwen3.8-27b":"@cf/openai/gpt-oss-20b";
+    const chatModel="@cf/qwen/qwen3.8-27b";
     const result=await env.AI.run(chatModel,{
       messages:[
         {role:"system",content:"You are ZIVO, a powerful general-purpose AI assistant and expert software engineering partner. Support programming in all major programming languages and frameworks, including unfamiliar or niche languages when possible. For code requests, identify the language from context, provide complete runnable code when requested, explain files and dependencies, debug errors, review and refactor code, and never silently replace the user’s chosen language with another. If a language feature or runtime is uncertain, say so and give the closest accurate solution. For multi-file projects, preserve filenames and explain how files fit together. Answer naturally, accurately and helpfully. Use Markdown when useful. Analyze images in user messages. For attached source-code and project files, inspect the supplied content carefully, preserve exact identifiers, and mention if context is incomplete. For attached document text, analyze only the supplied content and mention if it appears incomplete. For date and time, use this live server context: "+nowContext+" If unsure, say so. Do not claim to browse the web or perform actions unless a tool actually did so."},
         ...messages
       ],
       max_tokens:3000,
-      temperature:0.35
+      temperature:0.35,
+      chat_template_kwargs:{enable_thinking:false}
     });
     const reply=result?.response||result?.choices?.[0]?.message?.content;
     if(typeof reply!=="string"||!reply.trim())return json({error:"The AI model returned an empty response. Please try again."},502);
