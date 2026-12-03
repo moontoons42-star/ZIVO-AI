@@ -50,6 +50,22 @@ html,body{background:var(--bg);font-family:Inter,-apple-system,BlinkMacSystemFon
 @media(max-width:760px){.sidebar{width:280px;flex-basis:280px}.topbar{padding:0 12px}.dashboard-view{padding:17px 12px 35px}.dash-head h2{font-size:22px}.dash-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.charts,.charts[data-layout=three]{grid-template-columns:1fr}.studio-controls{grid-template-columns:1fr 1fr}.chartbox{min-height:250px}.chat-area{padding-top:20px}}
 @media(max-width:430px){.studio-controls{grid-template-columns:1fr}.template-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.collection-list{grid-template-columns:1fr}.dash-grid{gap:8px}.metric{padding:12px}.metric strong{font-size:21px}.dash-card{padding:13px}}
 
+
+.code-view{display:none;overflow:auto;padding:24px 28px 40px;max-width:1250px;margin:auto;width:100%;height:calc(100vh - 70px)}
+.code-head{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:18px}
+.code-head h2{font-size:23px;margin:0 0 5px}.code-head p{margin:0;color:var(--muted);font-size:13px}
+.code-toolbar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:12px}
+.code-toolbar label,.code-prompt label{display:block;font-size:11px;color:var(--muted);margin-bottom:6px}
+.code-toolbar select,.code-toolbar input,.code-prompt textarea{width:100%;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:11px;min-height:42px}
+.code-prompt{margin:12px 0}.code-prompt textarea{min-height:78px;resize:vertical}
+.code-actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.code-actions button{min-height:42px;padding:9px 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--text)}
+.code-actions .primary{background:var(--accent2);border:0}
+.code-editor-wrap{border:1px solid var(--line);border-radius:13px;overflow:hidden;background:#101217}
+.code-editor-top{display:flex;align-items:center;justify-content:space-between;padding:10px 13px;background:#1b1e26;border-bottom:1px solid var(--line);font-size:12px;color:#c4c8d1}
+#codeEditor{display:block;width:100%;min-height:420px;resize:vertical;border:0;outline:0;padding:17px;background:#101217;color:#e8eaf0;font:13px/1.65 ui-monospace,SFMono-Regular,Consolas,monospace;tab-size:4;white-space:pre;overflow:auto}
+.code-result{white-space:pre-wrap;background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:13px;margin-top:12px;color:var(--muted);font-size:13px;line-height:1.55}
+@media(max-width:700px){.code-view{padding:16px 13px 30px;height:auto;min-height:calc(100vh - 65px)}.code-toolbar{grid-template-columns:1fr}.code-head h2{font-size:20px}#codeEditor{min-height:330px;font-size:12px}}
 </style></head>
 <body>
 <div class="shell">
@@ -57,6 +73,7 @@ html,body{background:var(--bg);font-family:Inter,-apple-system,BlinkMacSystemFon
  <div class="brandrow"><div class="brand">ZI<span>VO</span></div><button class="iconbtn" onclick="toggleSidebar()" aria-label="Close menu">×</button></div>
  <button class="side-action primary-side" onclick="newChat()"><span class="ico">＋</span> New chat</button>
  <button class="side-action" onclick="showDashboard()"><span class="ico">▦</span> Dashboard studio</button>
+ <button class="side-action" onclick="showCodeStudio()"><span class="ico">⌘</span> Code Studio</button>
  <button class="side-action" onclick="showFiles()"><span class="ico">▤</span> Upload files</button>
  <div><div class="side-label">Recent</div><div class="history" id="history"><div class="history-item">Your conversations will appear here</div></div></div>
  <div class="side-bottom"><button class="side-action" onclick="showSettings()"><span class="ico">⚙</span> Settings</button><div class="profile"><div class="avatar">Z</div><div><b>ZIVO AI</b><small>Personal workspace</small></div></div></div>
@@ -93,6 +110,21 @@ html,body{background:var(--bg);font-family:Inter,-apple-system,BlinkMacSystemFon
   <div class="charts" id="chartGrid" data-layout="two"><div class="chartbox"><h3 id="chartTitle1">Category distribution</h3><canvas id="chart1"></canvas></div><div class="chartbox"><h3 id="chartTitle2">Numeric analysis</h3><canvas id="chart2"></canvas></div><div class="chartbox"><h3 id="chartTitle3">Trend analysis</h3><canvas id="chart3"></canvas></div><div class="chartbox"><h3 id="chartTitle4">Performance breakdown</h3><canvas id="chart4"></canvas></div></div>
   <div class="dash-card" style="margin-top:16px"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h3 style="margin:0">Saved reports</h3><button class="secondary" onclick="renderSavedDashboards()">Refresh</button></div><div id="savedDashboards" class="collection-list" style="margin-top:12px"></div></div>
   <h3 style="font-size:16px;margin:23px 0 11px">Dataset preview</h3><div class="dash-card table-wrap"><table id="preview"></table></div>
+ </section>
+
+ <section class="code-view" id="codeView">
+  <div class="code-head"><div><h2>Code Studio</h2><p>Generate, convert, explain, review and debug code across programming languages.</p></div><button class="secondary" onclick="showChat()">← Back to chat</button></div>
+  <div class="dash-card">
+   <div class="code-toolbar">
+    <div><label for="codeLanguage">Programming language</label><select id="codeLanguage"><option>Python</option><option>JavaScript</option><option>TypeScript</option><option>Java</option><option>C</option><option>C++</option><option>C#</option><option>Go</option><option>Rust</option><option>PHP</option><option>Ruby</option><option>Kotlin</option><option>Swift</option><option>Dart</option><option>SQL</option><option>Bash</option><option>PowerShell</option><option>R</option><option>Lua</option><option>Scala</option><option>Haskell</option><option>Elixir</option><option>Perl</option><option>Julia</option><option>Solidity</option><option>HTML</option><option>CSS</option><option value="Other">Other / custom…</option></select></div>
+    <div><label for="codeFilename">File name</label><input id="codeFilename" value="main.py" placeholder="main.py"></div>
+    <div><label for="codeMode">Task</label><select id="codeMode"><option value="generate">Generate code</option><option value="debug">Debug code</option><option value="explain">Explain code</option><option value="review">Review code</option><option value="convert">Convert code</option><option value="optimize">Optimize code</option></select></div>
+   </div>
+   <div class="code-prompt"><label for="codePrompt">Describe what you want ZIVO to do</label><textarea id="codePrompt" placeholder="Example: Create a complete calculator with input validation and clear comments."></textarea></div>
+   <div class="code-actions"><button class="primary" id="codeRun" onclick="runCodeTask()">✦ Ask ZIVO</button><button onclick="saveCodeLocal()">Save locally</button><button onclick="downloadCode()">Download file</button><button onclick="clearCode()">Clear editor</button></div>
+   <div class="code-editor-wrap"><div class="code-editor-top"><span id="codeFileLabel">main.py</span><span>Code editor · Manual execution not enabled</span></div><textarea id="codeEditor" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Code editor" placeholder="// Your code will appear here."></textarea></div>
+   <div class="code-result" id="codeResult" aria-live="polite">Ready. Describe a task, select a language and choose Ask ZIVO. ZIVO can generate and debug code without executing it.</div>
+  </div>
  </section>
  <section class="dashboard-view hidden" id="settingsView"><h2>Settings</h2><div class="dash-card"><h3>AI connection</h3><p style="color:var(--muted)">ZIVO AI uses its secure server connection. API keys are never stored in this browser.</p><button class="secondary" onclick="testApi()">Test connection</button><p id="apiStatus" style="color:var(--green)"></p></div><button class="secondary" onclick="showChat()">← Back to chat</button></section>
 </main></div>
@@ -201,4 +233,14 @@ function saveDashboard(){if(!rows.length){alert("Upload data first.");return}con
 if(conversations.length){openConversation(conversations[0].id)}else{renderHistory()}
 try{$("dashTheme").value=localStorage.getItem("zivoDashTheme")||"dark";applyDashboardTheme($("dashTheme").value);$("dashLayout").value=localStorage.getItem("zivoDashLayout")||"two";applyDashboardLayout($("dashLayout").value);renderSavedDashboards()}catch(e){}
 async function testApi(){try{const r=await fetch(backendUrl+"/health");const d=await r.json();$("apiStatus").textContent=r.ok?"Connected: "+d.service:"Connection failed";}catch(e){$("apiStatus").textContent="Connection failed: "+e.message}}
+
+function showCodeStudio(){ $("chatView").style.display="none";$("dashboardView").classList.add("hidden");$("dashboardView").style.display="none";$("settingsView").classList.add("hidden");$("settingsView").style.display="none";$("codeView").style.display="block";toggleSidebarIfMobile(); }
+function clearCode(){ $("codeEditor").value="";$("codePrompt").value="";$("codeResult").textContent="Editor cleared."; }
+function syncCodeFilename(){const name=$("codeFilename").value.trim()||"main.txt";$("codeFileLabel").textContent=name;}
+$("codeFilename").addEventListener("input",syncCodeFilename);
+$("codeLanguage").addEventListener("change",()=>{const ext={"Python":"py","JavaScript":"js","TypeScript":"ts","Java":"java","C":"c","C++":"cpp","C#":"cs","Go":"go","Rust":"rs","PHP":"php","Ruby":"rb","Kotlin":"kt","Swift":"swift","Dart":"dart","SQL":"sql","Bash":"sh","PowerShell":"ps1","R":"R","Lua":"lua","Scala":"scala","Haskell":"hs","Elixir":"exs","Perl":"pl","Julia":"jl","Solidity":"sol","HTML":"html","CSS":"css"};const lang=$("codeLanguage").value;if(ext[lang])$("codeFilename").value="main."+ext[lang];syncCodeFilename();});
+function saveCodeLocal(){try{const item={name:$("codeFilename").value||"main.txt",language:$("codeLanguage").value,code:$("codeEditor").value,updatedAt:Date.now()};const list=JSON.parse(localStorage.getItem("zivoCodeFiles")||"[]");list.unshift(item);localStorage.setItem("zivoCodeFiles",JSON.stringify(list.slice(0,30)));$("codeResult").textContent="Saved on this device. This does not sync to cloud yet.";}catch(e){$("codeResult").textContent="Could not save locally: "+e.message;}}
+function downloadCode(){const code=$("codeEditor").value;if(!code){$("codeResult").textContent="Write or generate code first.";return;}const name=($("codeFilename").value||"main.txt").replace(/[^a-zA-Z0-9._-]/g,"_");const url=URL.createObjectURL(new Blob([code],{type:"text/plain;charset=utf-8"}));const a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+function extractCode(reply){const match=String(reply).match(/```[a-zA-Z0-9_+#.-]*\s*([\s\S]*?)```/);return match?match[1].trim():String(reply).trim();}
+async function runCodeTask(){const prompt=$("codePrompt").value.trim();const language=$("codeLanguage").value;const mode=$("codeMode").value;const existing=$("codeEditor").value;const result=$("codeResult");const button=$("codeRun");if(!prompt){result.textContent="Describe the task first.";return;}const taskNames={generate:"Generate complete, runnable source code",debug:"Debug the supplied code and return the corrected complete source code",explain:"Explain the supplied code clearly. Do not rewrite it unless necessary",review:"Review the code for bugs, security issues and quality; return corrected code only if needed",convert:"Convert the supplied code into the selected target language",optimize:"Optimize the supplied code while preserving its behavior"};const request="You are ZIVO Code Studio, an expert software engineer. Target language: "+language+". Task: "+taskNames[mode]+". User request: "+prompt+".\nRules: preserve the selected language; do not claim code was executed or tested; return complete code in a fenced code block for generate/debug/convert/optimize. For explain/review, provide useful explanation and findings, and include a fenced code block only if you propose changed code. Mention assumptions and dependencies.\n\nCURRENT CODE:\n"+(existing||"[No code supplied]");button.disabled=true;button.textContent="Working…";result.textContent="ZIVO is working on your code…";try{const response=await fetch(backendUrl+"/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:[{role:"user",content:request}],timezone:Intl.DateTimeFormat().resolvedOptions().timeZone||"UTC"})});const data=await response.json();if(!response.ok)throw Error(data.error||"HTTP "+response.status);const reply=data.reply||data.response||"No response returned.";const code=extractCode(reply);if(["generate","debug","convert","optimize"].includes(mode)||reply.includes("```"))$("codeEditor").value=code;result.textContent=reply;syncCodeFilename();}catch(e){result.textContent="Could not complete the code task: "+e.message;}finally{button.disabled=false;button.textContent="✦ Ask ZIVO";}}
 </script></body></html>
