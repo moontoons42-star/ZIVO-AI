@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ZIVO AI — Analytics Studio</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+<style>
+:root{--bg:#080b14;--panel:#111827;--line:#263247;--text:#edf2ff;--muted:#8995aa;--accent:#806bff;--cyan:#26d9d0}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px Inter,Arial,sans-serif}
+button,input,select{font:inherit}button{cursor:pointer}.app{display:flex;min-height:100vh}
+.sidebar{width:220px;background:#0d1220;border-right:1px solid var(--line);padding:22px 15px;flex-shrink:0}
+.logo{font-size:25px;font-weight:900;letter-spacing:2px;margin-bottom:35px}.logo span{color:var(--accent)}
+.nav{display:block;width:100%;text-align:left;padding:13px;border:0;background:none;color:var(--muted);border-radius:9px;margin:5px 0}
+.nav.active,.nav:hover{background:#211e42;color:white}.sidebar small{color:var(--muted)}
+.main{flex:1;min-width:0;padding:25px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:25px}
+h1{font-size:25px;margin:0 0 6px}.sub{color:var(--muted)}.pill{padding:8px 12px;border:1px solid var(--line);border-radius:20px;color:var(--cyan)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:18px;margin-bottom:18px}
+.prompt{display:flex;gap:10px;flex-wrap:wrap}input[type=text]{background:#090f1d;color:white;border:1px solid var(--line);padding:13px;border-radius:9px;flex:1;min-width:180px}
+.primary{background:var(--accent);color:white;border:0;border-radius:9px;padding:12px 19px;font-weight:700}
+.secondary{background:#202b40;color:white;border:1px solid var(--line);border-radius:9px;padding:10px 14px}
+.upload{border:1px dashed #596586;padding:23px;text-align:center;border-radius:10px;color:var(--muted)}
+.upload input{max-width:100%;margin-top:12px}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}
+.metric{background:#0b1322;border:1px solid var(--line);padding:17px;border-radius:11px}.metric label{color:var(--muted)}
+.metric strong{display:block;font-size:25px;margin-top:12px}.charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.chartbox{background:#0b1322;border:1px solid var(--line);border-radius:11px;padding:15px;min-width:0}
+.chartbox canvas{max-height:270px}.section-title{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:23px 0 12px}
+table{width:100%;border-collapse:collapse;font-size:12px}th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{color:var(--cyan)}.table-wrap{overflow:auto}#status{color:var(--cyan);margin-top:10px}.hidden{display:none}
+@media(max-width:850px){.sidebar{width:65px;padding:12px 7px}.logo{font-size:17px;writing-mode:vertical-rl;margin:12px auto 30px}.nav{font-size:0;text-align:center}.nav:before{content:"•";font-size:22px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:550px){.main{padding:14px}.charts{grid-template-columns:1fr}}
+</style>
+</head>
+<body><div class="app">
+<aside class="sidebar"><div class="logo">ZI<span>VO</span></div>
+<button class="nav active" onclick="show('workspace')">Workspace</button>
+<button class="nav" onclick="show('saved')">Saved dashboards</button>
+<button class="nav" onclick="show('admin')">Admin</button>
+<button class="nav" onclick="show('settings')">Settings</button>
+<hr style="border-color:var(--line);margin:25px 0"><small>AI ANALYTICS STUDIO<br>Version 0.1</small></aside>
+<main class="main">
+<section id="workspace"><div class="top"><div><h1>Analytics Studio</h1><div class="sub">Turn your data into interactive intelligence.</div></div><span class="pill">● ZIVO ENGINE</span></div>
+<div class="panel"><h3>01 / Upload your data</h3><div class="upload">Choose a CSV, Excel or JSON file.<br><input id="file" type="file" accept=".csv,.xlsx,.xls,.json"></div><div id="status">Waiting for a data file...</div></div>
+<div class="panel"><h3>02 / Tell ZIVO what to build</h3><div class="prompt"><input id="prompt" type="text" placeholder="Create a sales dashboard with monthly trends and top products"><button class="primary" onclick="generate()">Generate dashboard ↗</button></div><p class="sub">Try sales analysis, customer insights, revenue trends or performance overview.</p></div>
+<div class="section-title"><h3>03 / Your interactive dashboard</h3><button class="secondary" onclick="saveDashboard()">Save dashboard</button></div>
+<div class="grid" id="metrics"><div class="metric"><label>Records</label><strong>—</strong></div><div class="metric"><label>Columns</label><strong>—</strong></div><div class="metric"><label>Numeric fields</label><strong>—</strong></div><div class="metric"><label>Missing values</label><strong>—</strong></div></div>
+<div class="section-title"><h3>Visual analytics</h3><select id="filter" onchange="applyFilter()"><option value="">All data</option></select></div>
+<div class="charts"><div class="chartbox"><h3>Category distribution</h3><canvas id="chart1"></canvas></div><div class="chartbox"><h3>Numeric analysis</h3><canvas id="chart2"></canvas></div></div>
+<div class="section-title"><h3>Data preview</h3></div><div class="panel table-wrap"><table id="preview"></table></div></section>
+<section id="saved" class="hidden"><h1>Saved dashboards</h1><p class="sub">Dashboards stored in this browser.</p><div class="panel" id="savedList"></div></section>
+<section id="admin" class="hidden"><h1>Admin overview</h1><div class="grid"><div class="metric"><label>Current browser user</label><strong>1</strong></div><div class="metric"><label>Local dashboards</label><strong id="adminCount">0</strong></div><div class="metric"><label>AI status</label><strong>Demo</strong></div><div class="metric"><label>Server status</label><strong>Local</strong></div></div><div class="panel">Multi-user administration and authentication will be added in the backend phase.</div></section>
+<section id="settings" class="hidden"><h1>Settings</h1><div class="panel"><h3>ZIVO AI preferences</h3><p>Prototype data is stored locally in this browser.</p><button class="secondary" onclick="clearSaved()">Clear saved dashboards</button></div></section>
+</main></div>
+<script>
+let rows=[],headers=[],filtered=[],charts={};const $=id=>document.getElementById(id);
+$("file").addEventListener("change",async e=>{const file=e.target.files[0];if(!file)return;try{const buffer=await file.arrayBuffer();let data;if(file.name.endsWith(".json")){const parsed=JSON.parse(new TextDecoder().decode(buffer));data=Array.isArray(parsed)?parsed:parsed.data;}else{const wb=XLSX.read(buffer,{type:"array"});data=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:null});}if(!Array.isArray(data)||!data.length)throw Error("No tabular records found.");rows=data;headers=Object.keys(rows[0]);filtered=rows;$("status").textContent=`Loaded ${file.name}: ${rows.length} rows, ${headers.length} columns.`;generate();}catch(err){$("status").textContent="Upload error: "+err.message;}});
+function show(id){["workspace","saved","admin","settings"].forEach(x=>$(x).classList.toggle("hidden",x!==id));if(id==="saved")renderSaved();$("adminCount").textContent=JSON.parse(localStorage.getItem("zivoDashboards")||"[]").length;}
+function numericColumns(data){return headers.filter(h=>data.some(r=>r[h]!==null&&r[h]!==""&&Number.isFinite(Number(r[h]))));}
+function categoryColumn(data){return headers.find(h=>!numericColumns(data).includes(h));}
+function aggregate(data,col){const result={};data.forEach(r=>{const key=String(r[col]??"Unknown");result[key]=(result[key]||0)+1;});return Object.entries(result).sort((a,b)=>b[1]-a[1]).slice(0,12);}
+function makeChart(id,type,labels,values){if(charts[id])charts[id].destroy();charts[id]=new Chart($(id),{type,data:{labels,datasets:[{label:"Records / Value",data:values,backgroundColor:["#806bff","#26d9d0","#ffb86c","#f071a8","#568cff","#a4df81","#d19cff","#f6d365"],borderRadius:5}]},options:{responsive:true,plugins:{legend:{display:false}},scales:{x:{ticks:{color:"#aeb8cc"},grid:{color:"#263247"}},y:{ticks:{color:"#aeb8cc"},grid:{color:"#263247"}}}}});}
+function generate(){if(!rows.length){$("status").textContent="Upload a data file first.";return;}const nums=numericColumns(rows),cat=categoryColumn(rows);const missing=rows.reduce((n,r)=>n+headers.filter(h=>r[h]===null||r[h]==="").length,0);$("metrics").innerHTML=[["Records",rows.length],["Columns",headers.length],["Numeric fields",nums.length],["Missing values",missing]].map(([a,b])=>`<div class="metric"><label>${a}</label><strong>${b.toLocaleString()}</strong></div>`).join("");const filter=$("filter"),old=filter.value;filter.innerHTML='<option value="">All data</option>';if(cat){[...new Set(rows.map(r=>String(r[cat]??"Unknown")))].slice(0,100).forEach(v=>{const op=document.createElement("option");op.value=v;op.textContent=v;filter.append(op);});}filter.value=old;applyFilter();$("status").textContent="Dashboard generated with local analytics. AI prompt interpretation is the next integration phase.";}
+function applyFilter(){if(!rows.length)return;const cat=categoryColumn(rows);filtered=rows.filter(r=>!cat||!$("filter").value||String(r[cat]??"Unknown")===$("filter").value);if(!filtered.length)return;if(cat){const entries=aggregate(filtered,cat);makeChart("chart1","bar",entries.map(x=>x[0]),entries.map(x=>x[1]));}else makeChart("chart1","bar",["Records"],[filtered.length]);const col=numericColumns(rows)[0];if(col){const values=filtered.map(r=>Number(r[col])).filter(Number.isFinite);const groups=[["Sum",values.reduce((a,b)=>a+b,0)],["Average",values.reduce((a,b)=>a+b,0)/values.length],["Minimum",Math.min(...values)],["Maximum",Math.max(...values)]];makeChart("chart2","bar",groups.map(x=>x[0]),groups.map(x=>Number(x[1].toFixed(2))));}else makeChart("chart2","bar",["Records"],[filtered.length]);const sample=filtered.slice(0,20);$("preview").innerHTML="<thead><tr>"+headers.map(h=>`<th>${escapeHTML(h)}</th>`).join("")+"</tr></thead><tbody>"+sample.map(r=>"<tr>"+headers.map(h=>`<td>${escapeHTML(r[h]??"")}</td>`).join("")+"</tr>").join("")+"</tbody>";}
+function escapeHTML(v){return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function saveDashboard(){if(!rows.length){alert("Upload data first.");return;}const all=JSON.parse(localStorage.getItem("zivoDashboards")||"[]");all.push({name:$("prompt").value||"My dashboard",date:new Date().toLocaleString(),headers,rows:rows.slice(0,500)});localStorage.setItem("zivoDashboards",JSON.stringify(all));alert("Dashboard saved in this browser.");}
+function renderSaved(){const all=JSON.parse(localStorage.getItem("zivoDashboards")||"[]");$("savedList").innerHTML=all.length?all.map((d,i)=>`<div style="padding:12px;border-bottom:1px solid #263247"><b>${escapeHTML(d.name)}</b><p class="sub">${escapeHTML(d.date)}</p><button class="secondary" onclick="loadSaved(${i})">Open</button> <button class="secondary" onclick="deleteSaved(${i})">Delete</button></div>`).join(""):"No dashboards saved yet.";}
+function loadSaved(i){const d=JSON.parse(localStorage.getItem("zivoDashboards")||"[]")[i];rows=d.rows;headers=d.headers;$("prompt").value=d.name;show("workspace");generate();}
+function deleteSaved(i){const a=JSON.parse(localStorage.getItem("zivoDashboards")||"[]");a.splice(i,1);localStorage.setItem("zivoDashboards",JSON.stringify(a));renderSaved();}
+function clearSaved(){if(confirm("Delete all locally saved dashboards?")){localStorage.removeItem("zivoDashboards");renderSaved();}}
+</script></body></html>
