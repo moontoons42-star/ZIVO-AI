@@ -1,63 +1,66 @@
 # ZIVO AI
 
-AI-assisted interactive analytics dashboard builder, deployed as a Cloudflare Worker with static assets.
+ZIVO AI is a unified AI workspace: conversational assistant, file and image analysis, interactive dashboard studio, coding assistant, and a growing set of productivity tools.
 
-## Deploy to Cloudflare Workers
+## Live application
 
-The repository includes `worker.js` and `wrangler.jsonc`. Connect this GitHub repository to Cloudflare Workers & Pages and use:
+- App: https://zivo-ai.moontoons42.workers.dev/
+- Repository: https://github.com/moontoons42-star/ZIVO-AI
 
-- Build command: leave empty
-- Deploy command: `npx wrangler deploy`
-- Root directory: `/`
+## Architecture
 
-The Worker serves the frontend assets and handles `/health` and `/api/dashboard` on the same origin.
+The currently deployed application is a Cloudflare Worker (worker.js) serving the current web UI (index.html, also embedded in the Worker as HOME_HTML). The repository is being expanded into documented modules and language examples without removing the working deployment.
 
-## Configure the OpenAI key securely
+- Frontend: HTML, CSS, JavaScript; responsive browser UI.
+- Backend: Cloudflare Workers.
+- AI: Cloudflare Workers AI through the AI binding (env.AI).
+- Dashboard: browser-side spreadsheet parsing and interactive charts; Worker analytics API.
+- Local persistence: browser local storage.
+- Cloud persistence: planned D1/R2 integration; requires resource provisioning and access-control design before storing user data.
+- Legacy prototype: backend/main.py is an optional FastAPI experiment, not part of the deployed Worker runtime.
 
-In Cloudflare, open **Workers & Pages → zivo-ai → Settings → Variables and Secrets → Add**. Create a secret:
+## Deploy
 
-- Name: `OPENAI_API_KEY`
-- Value: your newly created OpenAI API key
+Connect the repository to Cloudflare Workers or deploy with Wrangler:
 
-Optionally add a text variable named `OPENAI_MODEL` with value `gpt-4o-mini`.
-
-Never put the API key in GitHub, frontend code, or chat messages. If a key has been exposed, revoke it and create a replacement before using it.
-
-## Current features
-
-- Browser-side CSV, XLSX, XLS and JSON parsing.
-- Interactive KPI cards, charts, filters and table preview.
-- Cloudflare Worker dashboard API with local analytics fallback.
-- Optional OpenAI-powered chart planning.
-- Browser-local saved dashboards.
-
-## API
-
-- `GET /health` — reports service and whether an OpenAI secret is configured.
-- `POST /api/dashboard` — accepts JSON with `rows` (array of objects) and `prompt`; returns metrics and chart data.
-
-Example request:
-
-```json
-{
-  "prompt": "Show total revenue by region",
-  "rows": [
-    {"region": "North", "revenue": 120},
-    {"region": "South", "revenue": 95}
-  ]
-}
+```bash
+npx wrangler deploy
 ```
 
-## MVP limits and privacy
+The checked-in wrangler.jsonc declares the Workers AI binding and a dedicated public/ assets directory. The Worker serves the main UI directly. Do not change the asset directory to the repository root: that could expose source files and project metadata as public static assets.
 
-- Dashboard requests are limited to 20,000 rows and 100 columns.
-- The browser parses the uploaded file and sends the row data to this Worker for analysis.
-- When OpenAI is configured, only the column schema and up to five sample rows are sent to OpenAI for chart planning; the full dataset is not sent to OpenAI.
-- Do not upload confidential or sensitive data unless you have verified that your deployment, access controls and data-handling requirements are suitable.
-- Saved dashboards remain in the current browser's local storage; they are not shared across devices.
-- This MVP has no login, team permissions, persistent server database or production-grade abuse controls.
-- OpenAI API usage is billed separately by OpenAI; Cloudflare's free plan does not make model usage free.
+## AI configuration
 
-## Legacy Python prototype
+The Worker expects a Cloudflare Workers AI binding named AI, available as env.AI. Configure it in Cloudflare or through the Wrangler configuration. Never put API keys or secrets in source files, frontend code, commits, or chat messages.
 
-`backend/main.py` is retained as an optional local FastAPI prototype. The deployed Cloudflare Worker does not run Python.
+The app should use Cloudflare Workers AI as its primary provider. An OpenAI secret is optional and must not be required for basic operation. Provider usage and free-tier limits can change; check the current Cloudflare plan and model catalog before promising unlimited free inference.
+
+## Current capabilities and limitations
+
+- Chat assistant with server-generated date/time context.
+- Browser file parsing for supported text, PDF, DOCX, spreadsheet, JSON and image inputs.
+- Dashboard generation from tabular data, KPI summaries, charts and local saved dashboards.
+- Code assistance across a broad range of programming languages.
+- Language examples and a capability catalog are maintained under languages/.
+
+Not yet complete: production authentication, multi-user cloud sync, durable project storage, advanced dashboard drill-down/cross-filtering, secure sandboxed code execution, full app-builder generation, voice, and all listed advanced assistants. These must be implemented and tested before being advertised as finished.
+
+## Security and privacy
+
+- Never commit secrets, tokens, private keys or real user data.
+- Validate and limit uploaded file sizes and row counts.
+- Treat uploaded files and model output as untrusted input.
+- Sanitize rendered Markdown and generated HTML.
+- Keep user datasets private; do not send full datasets to external providers unless the user explicitly requests it and the data handling is disclosed.
+- Do not execute user code inside the main Worker. Code execution requires isolated, resource-limited runtimes.
+- Cloud storage requires authentication, authorization, ownership checks, retention rules and secure object access.
+
+## Repository guide
+
+- worker.js: deployed Worker entry point and current embedded UI.
+- index.html: editable UI source; keep synchronized with the embedded HOME_HTML when changing the UI.
+- wrangler.jsonc: deployment and binding configuration.
+- backend/: legacy Python/FastAPI prototype.
+- languages/: language catalog and runnable example programs.
+- docs/: architecture, implementation status and security decisions.
+- public/: safe-to-publish static assets only.
