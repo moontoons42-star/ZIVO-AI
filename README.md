@@ -1,33 +1,63 @@
 # ZIVO AI
 
-AI-assisted interactive analytics dashboard builder.
+AI-assisted interactive analytics dashboard builder, deployed as a Cloudflare Worker with static assets.
 
-## Current repository
-- `index.html`: browser-based frontend prototype.
-- `backend/main.py`: FastAPI upload, profiling and dashboard-spec API.
-- `backend/requirements.txt`: Python dependencies.
-- `backend/.env.example`: environment variable template.
+## Deploy to Cloudflare Workers
 
-## Run the API locally
+The repository includes `worker.js` and `wrangler.jsonc`. Connect this GitHub repository to Cloudflare Workers & Pages and use:
 
-```bash
-cd backend
-python -m venv .venv
-# Windows: .venv\\Scripts\\activate
-# macOS/Linux: source .venv/bin/activate
-pip install -r requirements.txt
-cp .env.example .env
-# Add your OpenAI API key to .env to enable AI dashboard planning.
-uvicorn main:app --reload
+- Build command: leave empty
+- Deploy command: `npx wrangler deploy`
+- Root directory: `/`
+
+The Worker serves the frontend assets and handles `/health` and `/api/dashboard` on the same origin.
+
+## Configure the OpenAI key securely
+
+In Cloudflare, open **Workers & Pages → zivo-ai → Settings → Variables and Secrets → Add**. Create a secret:
+
+- Name: `OPENAI_API_KEY`
+- Value: your newly created OpenAI API key
+
+Optionally add a text variable named `OPENAI_MODEL` with value `gpt-4o-mini`.
+
+Never put the API key in GitHub, frontend code, or chat messages. If a key has been exposed, revoke it and create a replacement before using it.
+
+## Current features
+
+- Browser-side CSV, XLSX, XLS and JSON parsing.
+- Interactive KPI cards, charts, filters and table preview.
+- Cloudflare Worker dashboard API with local analytics fallback.
+- Optional OpenAI-powered chart planning.
+- Browser-local saved dashboards.
+
+## API
+
+- `GET /health` — reports service and whether an OpenAI secret is configured.
+- `POST /api/dashboard` — accepts JSON with `rows` (array of objects) and `prompt`; returns metrics and chart data.
+
+Example request:
+
+```json
+{
+  "prompt": "Show total revenue by region",
+  "rows": [
+    {"region": "North", "revenue": 120},
+    {"region": "South", "revenue": 95}
+  ]
+}
 ```
 
-API docs: http://127.0.0.1:8000/docs
+## MVP limits and privacy
 
-## API flow
-1. POST `/api/upload` with multipart field `file`.
-2. Keep the returned `dataset_id`.
-3. POST `/api/dashboard` with JSON: `{"dataset_id":"...","prompt":"Show revenue by month"}`.
-4. GET `/health` to check service status.
+- Dashboard requests are limited to 20,000 rows and 100 columns.
+- The browser parses the uploaded file and sends the row data to this Worker for analysis.
+- When OpenAI is configured, only the column schema and up to five sample rows are sent to OpenAI for chart planning; the full dataset is not sent to OpenAI.
+- Do not upload confidential or sensitive data unless you have verified that your deployment, access controls and data-handling requirements are suitable.
+- Saved dashboards remain in the current browser's local storage; they are not shared across devices.
+- This MVP has no login, team permissions, persistent server database or production-grade abuse controls.
+- OpenAI API usage is billed separately by OpenAI; Cloudflare's free plan does not make model usage free.
 
-## Important MVP limitations
-Datasets are held in server memory and disappear when the process restarts. This is a single-process development backend, not production storage. Add authentication, per-user authorization, persistent storage, rate limits, background jobs and private object storage before public deployment. Keep API keys on the server only.
+## Legacy Python prototype
+
+`backend/main.py` is retained as an optional local FastAPI prototype. The deployed Cloudflare Worker does not run Python.
