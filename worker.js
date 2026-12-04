@@ -309,7 +309,7 @@ async function chat(request, env) {
   const clampSetting=v=>Number.isFinite(Number(v))?Math.max(0,Math.min(100,Number(v))):50;
   const warmth=clampSetting(p.warmth), enthusiasm=clampSetting(p.enthusiasm), formatting=clampSetting(p.formatting), emoji=clampSetting(p.emoji);
   const custom=typeof p.custom==="string"?p.custom.slice(0,1200).trim():"";
-  const personalityContext="\\n\\nUSER PERSONALITY SETTINGS:\\nTone: "+(toneInstructions[p.tone]||toneInstructions.default)+"\\nWarmth: "+warmth+"/100.\\nEnthusiasm: "+enthusiasm+"/100.\\nUse of headings and lists: "+formatting+"/100.\\nEmoji frequency: "+emoji+"/100.\\nApply these preferences naturally without compromising accuracy, safety, or clarity."+(custom?"\\nAdditional user instructions: "+custom:"");
+  const personalityContext="\n\nUSER PERSONALITY SETTINGS:\nTone: "+(toneInstructions[p.tone]||toneInstructions.default)+"\nWarmth: "+warmth+"/100.\nEnthusiasm: "+enthusiasm+"/100.\nUse of headings and lists: "+formatting+"/100.\nEmoji frequency: "+emoji+"/100.\nApply these preferences naturally without compromising accuracy, safety, or clarity."+(custom?"\nAdditional user instructions: "+custom:"")
   const useWebSearch=body.webSearch===true||researchMode;
   if(useWebSearch){
     const last=messages[messages.length-1];
