@@ -233,7 +233,7 @@ async function searchWeb(query, researchMode=false) {
       if(!r.ok)throw Error("HTTP "+r.status);
       const data=await r.json(),out=(data.query?.search||[]).map(x=>({title:x.title,url:"https://en.wikipedia.org/wiki/"+encodeURIComponent(x.title.replace(/ /g,"_")),snippet:decode(x.snippet||"").slice(0,420),provider:"Wikipedia"}));
       return {provider:"Wikipedia",results:out};
-    })()]:[],
+    })()]:[]),
     ...( /\b(isc|icse|cbse|ncert|class\s*(9|10|11|12)|grade\s*(9|10|11|12)|syllabus|curriculum)\b/i.test(q) ? [(async()=>{
       const isIsc=/\bISC\b/i.test(q);const targeted=isIsc?'site:cisce.org "ISC" "Class XI" Chemistry syllabus':"site:cisce.org OR site:ncert.nic.in OR site:cbseacademic.nic.in "+q;
       const r=await fetch("https://www.bing.com/search?q="+encodeURIComponent(targeted),{headers,signal:AbortSignal.timeout(4200)});
