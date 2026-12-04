@@ -484,7 +484,7 @@ async function readChatResponse(response,onPartial){
  return data;
 }
 async function sendMessage(){
- const input=$("messageInput"),rawText=input.value.trim();const parsed=parseZivoCommands(rawText);if(parsed.cancel){input.value="";$("commandPalette").hidden=true;return;}const text=parsed.text;if(parsed.notice)showCommandNotice(parsed.notice);
+ const input=$("messageInput"),rawText=input.value.trim();const imageMatch=rawText.match(/^(?:\/image|generate an image|create an image|draw an image|make an image)\s*(?:of|:)?\s*/i);if(imageMatch&&!pendingAttachments.length){$("zivoImagePrompt").value=rawText.slice(imageMatch[0].length).trim();openImageGenerator();return;}const parsed=parseZivoCommands(rawText);if(parsed.cancel){input.value="";$("commandPalette").hidden=true;return;}const text=parsed.text;if(parsed.notice)showCommandNotice(parsed.notice);
  if(!text&&!pendingAttachments.length)return;
  const attachments=pendingAttachments.splice(0);renderAttachments();input.value="";resizeInput(input);
  const textFiles=attachments.filter(a=>a.kind==="text"),images=attachments.filter(a=>a.kind==="image");
