@@ -128,6 +128,29 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 .source-meta{color:#9e9eaa;font-size:11px;line-height:1.45}
 .source-status{display:inline-flex;width:max-content;padding:3px 7px;border-radius:6px;background:#292929;color:#c4c4cc;font-size:10px}
 @media(max-width:560px){.compose-tools{align-items:flex-start;flex-wrap:wrap}.tool-left{width:100%;gap:6px}.mode-group{flex:1;justify-content:stretch}.mode-chip{flex:1;padding:0 8px}.tool-right{position:static;width:100%;justify-content:flex-end;margin-top:0}.composer{padding-bottom:10px}.composer-wrap{padding-bottom:max(18px,env(safe-area-inset-bottom))}.research-sources{margin-left:0}.tool-left>.toolbtn{flex-basis:34px;width:34px;height:34px}}
+
+/* ZIVO clean mobile-first tools menu */
+.compose-tools{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:10px;border-top:1px solid var(--line,#3a3e49);margin-top:8px;flex-wrap:nowrap}
+.tool-left,.tool-right{display:flex;align-items:center;gap:9px;min-width:0}
+.tool-left .attach-action{width:38px;height:38px;border:1px solid var(--line,#3a3e49);border-radius:12px;background:var(--panel,#22252e);font-size:22px}
+.tools-trigger{height:38px;display:inline-flex;align-items:center;gap:8px;padding:0 13px;border:1px solid var(--line,#3a3e49);border-radius:12px;background:var(--panel,#22252e);color:var(--text,#f4f4f5);font-size:13px;font-weight:650}
+.tools-trigger:hover,.tool-left .attach-action:hover{background:var(--hover,#303440)}
+.tools-chevron{color:var(--muted,#969ba7);font-size:14px}
+.tools-menu{display:grid;gap:4px;margin:10px 0 4px;padding:10px;border:1px solid var(--line,#3a3e49);border-radius:16px;background:var(--panel,#22252e);box-shadow:0 12px 34px #0003;animation:toolsIn .16s ease-out}
+.tools-menu[hidden]{display:none!important}
+@keyframes toolsIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.tools-menu-head{display:flex;justify-content:space-between;align-items:center;padding:4px 7px 9px;color:var(--text,#f4f4f5);font-size:12px;font-weight:700}
+.tools-menu-sub{color:var(--muted,#969ba7);font-size:10px;font-weight:400}
+.tool-menu-action{display:flex;align-items:center;gap:11px;width:100%;min-height:54px;padding:8px 10px;border:1px solid transparent;border-radius:11px;background:transparent;color:var(--text,#f4f4f5);text-align:left}
+.tool-menu-action:hover{background:var(--hover,#303440)}
+.tool-menu-action.active{background:rgba(133,112,220,.13);border-color:rgba(133,112,220,.35)}
+.tool-menu-icon{display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;border-radius:10px;background:var(--hover,#303440);font-size:18px;color:#c9baff}
+.tool-menu-action b{display:block;font-size:12px;font-weight:650}
+.tool-menu-action small{display:block;margin-top:3px;color:var(--muted,#969ba7);font-size:10px}
+.response-time{margin-top:10px;color:var(--muted,#969ba7);font-size:10px;opacity:.8}.tool-check{margin-left:auto;color:#aaa;font-size:15px}
+.tool-menu-action.active .tool-check{color:#c9baff;font-weight:800}
+.tool-right{margin-left:auto;gap:10px}.tool-right .toolbtn{width:36px;height:36px;border-radius:11px}.tool-right .send{width:39px;height:39px;border-radius:13px}
+@media(max-width:560px){.compose-tools{align-items:center;flex-wrap:nowrap}.tool-left{width:auto;gap:8px}.tool-right{position:static;width:auto;margin:0;justify-content:flex-end}.composer{padding-bottom:11px}.tools-menu{margin-top:9px}.tool-menu-action{min-height:56px}}
 </style></head>
 <body>
 <div class="shell">
@@ -155,7 +178,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
    </div>
   </section>
   <section class="chat-area" id="chatArea" aria-live="polite"></section>
-  <div class="composer-wrap"><div class="composer"><textarea id="messageInput" rows="1" placeholder="Message ZIVO AI..." oninput="resizeInput(this)" onkeydown="inputKey(event)"></textarea><input id="chatFile" type="file" multiple hidden accept="image/*,.pdf,.docx,.xlsx,.xls,.csv,.json,.txt,.md,.html,.xml,.js,.ts,.jsx,.tsx,.css,.py,.java,.c,.cpp,.h,.sql,.log,.yaml,.yml,.toml,.ini"><div id="attachmentList" style="display:none;gap:6px;flex-wrap:wrap;padding:5px 4px;color:#c7cad2;font-size:12px"></div><div class="compose-tools"><div class="tool-left"><button class="toolbtn" onclick="document.getElementById('chatFile').click()" title="Attach files and images" aria-label="Attach files">＋</button><button class="toolbtn" onclick="showDashboard()" title="Open Dashboard Studio" aria-label="Dashboard studio">▦</button><div class="mode-group" aria-label="Search modes"><button class="mode-chip" id="webSearchBtn" onclick="toggleWebSearch()" title="Search the web" aria-pressed="false">⌕ <span>Web search</span></button><button class="mode-chip" id="researchModeBtn" onclick="toggleResearchMode()" title="Deep research with source checks" aria-pressed="false">✦ <span>Research</span></button></div></div><div class="tool-right"><button class="toolbtn" title="Voice input" onclick="voiceNotice()" aria-label="Voice input">♩</button><button class="send" id="sendBtn" onclick="sendMessage()" aria-label="Send message">↑</button></div></div></div><div class="hint">ZIVO can make mistakes. Check important information.</div></div>
+  <div class="composer-wrap"><div class="composer"><textarea id="messageInput" rows="1" placeholder="Message ZIVO AI..." oninput="resizeInput(this)" onkeydown="inputKey(event)"></textarea><input id="chatFile" type="file" multiple hidden accept="image/*,.pdf,.docx,.xlsx,.xls,.csv,.json,.txt,.md,.html,.xml,.js,.ts,.jsx,.tsx,.css,.py,.java,.c,.cpp,.h,.sql,.log,.yaml,.yml,.toml,.ini"><div id="attachmentList" style="display:none;gap:6px;flex-wrap:wrap;padding:5px 4px;color:#c7cad2;font-size:12px"></div><div class="tools-menu" id="toolsMenu" hidden><div class="tools-menu-head"><span>Workspace tools</span><span class="tools-menu-sub">Choose what ZIVO can use</span></div><button class="tool-menu-action" id="webSearchBtn" onclick="toggleWebSearch()" aria-pressed="false"><span class="tool-menu-icon">⌕</span><span><b>Web search</b><small>Find current information online</small></span><span class="tool-check">○</span></button><button class="tool-menu-action" id="researchModeBtn" onclick="toggleResearchMode()" aria-pressed="false"><span class="tool-menu-icon">✦</span><span><b>Research mode</b><small>Read sources and prepare a report</small></span><span class="tool-check">○</span></button><button class="tool-menu-action" onclick="showDashboard();toggleToolsMenu(false)"><span class="tool-menu-icon">▦</span><span><b>Dashboard studio</b><small>Build interactive data dashboards</small></span><span class="tool-check">↗</span></button></div><div class="compose-tools"><div class="tool-left"><button class="toolbtn attach-action" onclick="document.getElementById('chatFile').click()" title="Attach files and images" aria-label="Attach files">＋</button><button class="tools-trigger" id="toolsMenuToggle" onclick="toggleToolsMenu()" aria-expanded="false" aria-controls="toolsMenu"><span>☷</span> Tools <span class="tools-chevron">⌄</span></button></div><div class="tool-right"><button class="toolbtn" title="Voice input" onclick="voiceNotice()" aria-label="Voice input">♩</button><button class="send" id="sendBtn" onclick="sendMessage()" aria-label="Send message">↑</button></div></div></div><div class="hint">ZIVO can make mistakes. Check important information.</div></div>
  </div>
  <section class="dashboard-view" id="dashboardView">
   <div class="dash-head"><div><h2>Dashboard workspace</h2><p>Explore your data, build reports and turn numbers into decisions.</p></div><div class="dash-actions"><button class="secondary" onclick="showChat()">← Back to chat</button><button class="primary" onclick="saveDashboard()">Save report</button></div></div>
@@ -262,9 +285,11 @@ $("chatFile").addEventListener("change",async e=>{
  for(const file of files){try{if(pendingAttachments.length>=4)throw Error("Attach up to 4 files per message.");pendingAttachments.push(await readAttachment(file))}catch(err){alert(err.message)}}
  renderAttachments();
 });
-function toggleWebSearch(){const enabled=localStorage.getItem("zivoWebSearch")!=="true";localStorage.setItem("zivoWebSearch",String(enabled));const btn=$("webSearchBtn");btn.classList.toggle("active",enabled);btn.setAttribute("aria-pressed",String(enabled));btn.title=enabled?"Live web search is on":"Toggle live web search"}
-function toggleResearchMode(){const enabled=localStorage.getItem("zivoResearchMode")!=="true";localStorage.setItem("zivoResearchMode",String(enabled));if(enabled)localStorage.setItem("zivoWebSearch","true");const research=$("researchModeBtn"),web=$("webSearchBtn");research.classList.toggle("active",enabled);research.setAttribute("aria-pressed",String(enabled));research.title=enabled?"Research mode is on — detailed report and source checks":"Enable detailed research mode";web.classList.toggle("active",localStorage.getItem("zivoWebSearch")==="true");web.setAttribute("aria-pressed",String(localStorage.getItem("zivoWebSearch")==="true"))}
-(function(){const enabled=localStorage.getItem("zivoWebSearch")==="true";const btn=$("webSearchBtn");if(btn){btn.classList.toggle("active",enabled);btn.setAttribute("aria-pressed",String(enabled))}const research=localStorage.getItem("zivoResearchMode")==="true";const rb=$("researchModeBtn");if(rb){rb.classList.toggle("active",research);rb.setAttribute("aria-pressed",String(research))}})();
+function updateToolStates(){const web=localStorage.getItem("zivoWebSearch")==="true",research=localStorage.getItem("zivoResearchMode")==="true";for(const [id,on] of [["webSearchBtn",web],["researchModeBtn",research]]){const b=$(id);if(b){b.classList.toggle("active",on);b.setAttribute("aria-pressed",String(on));const check=b.querySelector(".tool-check");if(check)check.textContent=on?"✓":"○"}}}
+function toggleToolsMenu(force){const menu=$("toolsMenu"),btn=$("toolsMenuToggle");if(!menu)return;const open=typeof force==="boolean"?force:menu.hidden;menu.hidden=!open;if(btn)btn.setAttribute("aria-expanded",String(open))}
+function toggleWebSearch(){const enabled=localStorage.getItem("zivoWebSearch")!=="true";localStorage.setItem("zivoWebSearch",String(enabled));if(!enabled&&localStorage.getItem("zivoResearchMode")==="true")localStorage.setItem("zivoResearchMode","false");updateToolStates()}
+function toggleResearchMode(){const enabled=localStorage.getItem("zivoResearchMode")!=="true";localStorage.setItem("zivoResearchMode",String(enabled));if(enabled)localStorage.setItem("zivoWebSearch","true");updateToolStates()}
+(function(){updateToolStates();document.addEventListener("pointerdown",e=>{const menu=$("toolsMenu"),btn=$("toolsMenuToggle");if(menu&&!menu.hidden&&!menu.contains(e.target)&&!btn?.contains(e.target))toggleToolsMenu(false)})})();
 async function sendMessage(){
  const input=$("messageInput"),text=input.value.trim();
  if(!text&&!pendingAttachments.length)return;
@@ -275,7 +300,7 @@ async function sendMessage(){
  const displayText=(text||"Please analyze the attached file(s).")+(attachments.length?"\n\n📎 "+attachments.map(a=>a.name).join(", "):"");
  $("welcome").style.display="none";$("chatArea").style.display="block";
  messages.push({role:"user",content,displayContent:displayText});persistConversation();addMessage("user",displayText);
- const pending=addMessage("assistant","Thinking…");pending.classList.add("typing");$("sendBtn").disabled=true;
+ const pending=addMessage("assistant","Thinking…");pending.classList.add("typing");$("sendBtn").disabled=true;const startedAt=Date.now();
  try{
   const apiMessages=messages.slice(-12).map(m=>({role:m.role,content:m.content}));
   const response=await fetch(backendUrl+"/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:apiMessages,timezone:Intl.DateTimeFormat().resolvedOptions().timeZone||"UTC",webSearch:localStorage.getItem("zivoWebSearch")==="true"||localStorage.getItem("zivoResearchMode")==="true",researchMode:localStorage.getItem("zivoResearchMode")==="true"})});
@@ -285,7 +310,7 @@ async function sendMessage(){
   if(data.researchMode&&(!data.sources?.length)){reply+="\n\n*Research note: no relevant readable webpages were retrieved for this request.*"}
   pending.classList.remove("typing");renderMessageContent(pending,reply);if(data.sources?.length)renderResearchSources(pending,data.sources);messages.push({role:"assistant",content:reply,displayContent:reply});persistConversation();
  }catch(err){pending.classList.remove("typing");const errorText="I couldn't connect to the AI service: "+err.message;renderMessageContent(pending,errorText);messages.push({role:"assistant",content:errorText,displayContent:errorText});persistConversation()}
- finally{$("sendBtn").disabled=false;$("chatArea").scrollTop=$("chatArea").scrollHeight}
+ finally{$("sendBtn").disabled=false;$("chatArea").scrollTop=$("chatArea").scrollHeight;const elapsed=Math.max(1,Math.round((Date.now()-startedAt)/1000));if(pending&&!pending.querySelector(".response-time")){const meta=document.createElement("div");meta.className="response-time";meta.textContent="Answered in "+elapsed+"s";pending.appendChild(meta)}}
 }
 let chatMenuTimer=null,chatMenuNode=null,suppressHistoryClick=false;
 function closeChatMenu(){if(chatMenuNode){chatMenuNode.remove();chatMenuNode=null}}
