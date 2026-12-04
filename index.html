@@ -151,6 +151,46 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 .tool-menu-action.active .tool-check{color:#c9baff;font-weight:800}
 .tool-right{margin-left:auto;gap:10px}.tool-right .toolbtn{width:36px;height:36px;border-radius:11px}.tool-right .send{width:39px;height:39px;border-radius:13px}
 @media(max-width:560px){.compose-tools{align-items:center;flex-wrap:nowrap}.tool-left{width:auto;gap:8px}.tool-right{position:static;width:auto;margin:0;justify-content:flex-end}.composer{padding-bottom:11px}.tools-menu{margin-top:9px}.tool-menu-action{min-height:56px}}
+
+/* ChatGPT-style response actions */
+.message{align-items:flex-start}.message-body{min-width:0;max-width:min(88%,720px);flex:1}.message-body .bubble{max-width:100%}
+.assistant-actions{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin:12px 0 0;opacity:.88}
+.message-action{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:32px;padding:0 8px;border:1px solid transparent;border-radius:9px;background:transparent;color:#a7a7ad;font-size:12px;transition:background .15s,color .15s,border-color .15s}
+.message-action:hover{background:#292929;color:#f4f4f5;border-color:#3d3d3d}
+.message-action .action-icon{font-size:16px;line-height:1}.message-action .action-label{font-size:11px}
+.message-action.selected{background:#302746;color:#d8c8ff;border-color:#57447b}
+.more-action .action-icon{font-size:20px;letter-spacing:1px}
+.assistant-more-menu{position:fixed;z-index:1000;min-width:190px;padding:6px;border:1px solid #3b3b3b;border-radius:12px;background:#222;box-shadow:0 14px 38px #0009;display:grid;gap:2px}
+.assistant-more-menu button{border:0;border-radius:8px;background:transparent;color:#eee;text-align:left;padding:11px 12px;font-size:13px}
+.assistant-more-menu button:hover{background:#343434}
+.action-toast{position:fixed;z-index:1100;left:50%;bottom:24px;transform:translate(-50%,12px);padding:9px 14px;border:1px solid #444;border-radius:999px;background:#242424;color:#f5f5f5;font-size:12px;opacity:0;pointer-events:none;transition:.18s}
+.action-toast.visible{opacity:1;transform:translate(-50%,0)}
+.research-sources{margin:14px 0 4px 0;max-width:100%;border-radius:12px;background:#1d1d1d}
+.research-sources summary{font-size:12px}.source-item a{font-size:13px}.source-meta{font-size:11px}
+@media(max-width:560px){.message-body{max-width:calc(100% - 40px)}.assistant-actions{gap:2px;margin-top:10px}.message-action{padding:0 7px;min-height:34px}.message-action .action-label{font-size:10px}.message-action .action-icon{font-size:15px}.assistant-more-menu{min-width:185px}}
+
+/* Refined ChatGPT-like response layout */
+.message{display:flex;align-items:flex-start;gap:10px}
+.message-body{display:flex;flex-direction:column;align-items:stretch;min-width:0;max-width:min(88%,760px);flex:1}
+.message-body .bubble{max-width:100%;width:100%}
+.message.assistant .message-body{width:100%}
+.assistant-actions{position:static;display:flex;align-self:flex-start;order:2;flex-wrap:wrap;gap:5px;margin:10px 0 0 0;padding:0;width:100%;opacity:1}
+.message-action{min-width:34px;min-height:34px;padding:0 9px;border-radius:9px;color:#a7a7ad}
+.message-action .action-label{font-size:11px}
+.zivo-text-panel{margin:14px 0;border:1px solid #3a3a3a;border-radius:12px;background:#191919;overflow:hidden}
+.zivo-text-panel summary{display:flex;align-items:center;justify-content:space-between;gap:10px;list-style:none;cursor:pointer;min-height:44px;padding:8px 12px;color:#dedee4;font-size:12px;font-weight:600}
+.zivo-text-panel summary::-webkit-details-marker{display:none}
+.zivo-text-panel summary:after{content:"⌄";color:#a7a7ad;font-size:16px;order:2;margin-left:auto}
+.zivo-text-panel[open] summary:after{content:"⌃"}
+.zivo-text-panel .panel-name{display:flex;align-items:center;gap:8px}
+.zivo-text-panel .panel-name:before{content:"▤";color:#b9a5ed;font-size:14px}
+.zivo-text-panel .panel-copy{order:1;margin-left:auto;min-width:32px;height:30px;border:1px solid #424242;border-radius:8px;background:#252525;color:#e7e7ec;font-size:17px;cursor:pointer}
+.zivo-text-panel .panel-copy:hover{background:#343434}
+.zivo-text-panel .panel-editor{display:block;box-sizing:border-box;width:100%;min-height:110px;max-height:420px;resize:vertical;border:0;border-top:1px solid #363636;border-radius:0;background:#111;color:#e7e7ec;padding:13px;font:12px/1.65 ui-monospace,SFMono-Regular,Consolas,monospace;outline:none}
+.zivo-text-panel:not([open]) .panel-editor{display:none}
+.message.assistant .bubble>p:first-child{margin-top:0}
+.message.assistant .bubble>p:first-child strong:first-child{font-weight:700}
+@media(max-width:560px){.message-body{max-width:calc(100% - 40px)}.assistant-actions{gap:2px;margin-top:9px}.message-action{padding:0 7px;min-height:34px}.zivo-text-panel .panel-editor{min-height:100px}}
 </style></head>
 <body>
 <div class="shell">
@@ -234,9 +274,9 @@ window.addEventListener("DOMContentLoaded",()=>{if(window.pdfjsLib)pdfjsLib.Glob
 let conversations=loadConversations(),activeConversationId=null;
 const $=id=>document.getElementById(id);
 function loadConversations(){try{const saved=JSON.parse(localStorage.getItem("zivoConversations")||"[]");return Array.isArray(saved)?saved.filter(c=>c&&typeof c.id==="string"&&Array.isArray(c.messages)).slice(0,15):[]}catch(error){console.warn("ZIVO chat history could not be read:",error);return []}}
-function saveConversations(){try{const compact=conversations.slice(0,15).map(c=>({...c,messages:(c.messages||[]).slice(-30).map(m=>({role:m.role,content:String(m.content||"").slice(0,3000)}))}));localStorage.setItem("zivoConversations",JSON.stringify(compact));conversations=compact;return true}catch(error){console.warn("ZIVO could not save chat history:",error);return false}}
-function persistConversation(){if(!messages.length||localStorage.getItem("zivoAutoSave")==="false")return;let chat=conversations.find(c=>c.id===activeConversationId);if(!chat){chat={id:activeConversationId||("chat-"+Date.now()+"-"+Math.random().toString(36).slice(2,7)),title:"New conversation",updatedAt:Date.now(),messages:[]};activeConversationId=chat.id}chat.messages=messages.slice(-30).map(m=>({role:m.role,content:typeof m.content==="string"?m.content:(m.displayContent||"[Image attachment]").slice(0,3000)}));if(!chat.title||chat.title==="New conversation"){const first=messages.find(m=>m.role==="user");const firstText=typeof first?.content==="string"?first.content:(first?.displayContent||"New conversation");chat.title=firstText.replace(/\s+/g," ").trim().slice(0,55)||"New conversation"}chat.updatedAt=Date.now();conversations=conversations.filter(c=>c.id!==chat.id);conversations.unshift(chat);conversations=conversations.slice(0,15);saveConversations();renderHistory()}
-function openConversation(id){const chat=conversations.find(c=>c.id===id);if(!chat)return;activeConversationId=id;messages=chat.messages.map(m=>({...m}));$("welcome").style.display="none";$("chatArea").style.display="block";$("chatArea").innerHTML="";messages.forEach(m=>addMessage(m.role,m.content));showChat()}
+function saveConversations(){try{const compact=conversations.slice(0,15).map(c=>({...c,messages:(c.messages||[]).slice(-30).map(m=>({role:m.role,content:String(m.content||"").slice(0,3000),sources:Array.isArray(m.sources)?m.sources.slice(0,8):[]}))}));localStorage.setItem("zivoConversations",JSON.stringify(compact));conversations=compact;return true}catch(error){console.warn("ZIVO could not save chat history:",error);return false}}
+function persistConversation(){if(!messages.length||localStorage.getItem("zivoAutoSave")==="false")return;let chat=conversations.find(c=>c.id===activeConversationId);if(!chat){chat={id:activeConversationId||("chat-"+Date.now()+"-"+Math.random().toString(36).slice(2,7)),title:"New conversation",updatedAt:Date.now(),messages:[]};activeConversationId=chat.id}chat.messages=messages.slice(-30).map(m=>({role:m.role,content:typeof m.content==="string"?m.content:(m.displayContent||"[Image attachment]").slice(0,3000),sources:Array.isArray(m.sources)?m.sources.slice(0,8):[]}));if(!chat.title||chat.title==="New conversation"){const first=messages.find(m=>m.role==="user");const firstText=typeof first?.content==="string"?first.content:(first?.displayContent||"New conversation");chat.title=firstText.replace(/\s+/g," ").trim().slice(0,55)||"New conversation"}chat.updatedAt=Date.now();conversations=conversations.filter(c=>c.id!==chat.id);conversations.unshift(chat);conversations=conversations.slice(0,15);saveConversations();renderHistory()}
+function openConversation(id){const chat=conversations.find(c=>c.id===id);if(!chat)return;activeConversationId=id;messages=chat.messages.map(m=>({...m,displayContent:m.content}));$("welcome").style.display="none";$("chatArea").style.display="block";$("chatArea").innerHTML="";messages.forEach((m,i)=>{const bubble=addMessage(m.role,m.content);if(m.role==="assistant"&&m.sources?.length)renderResearchSources(bubble,m.sources)});showChat()}
 function toggleSidebar(){$("sidebar").classList.toggle("open");$("overlay").classList.toggle("show")}
 function showChat(){$("chatView").style.display="flex";$("dashboardView").style.display="none";$("dashboardView").classList.add("hidden");$("settingsView").classList.add("hidden");$("codeView").style.display="none";toggleSidebarIfMobile()}
 function showDashboard(){$("chatView").style.display="none";$("dashboardView").classList.remove("hidden");$("dashboardView").style.display="block";$("settingsView").classList.add("hidden");$("codeView").style.display="none";toggleSidebarIfMobile()}
@@ -246,9 +286,50 @@ function newChat(){persistConversation();messages=[];activeConversationId=null;$
 function usePrompt(text){$("messageInput").value=text;sendMessage()}
 function resizeInput(el){el.style.height="auto";el.style.height=Math.min(el.scrollHeight,160)+"px"}
 function inputKey(e){if(e.key==="Enter"&&!e.shiftKey&&localStorage.getItem("zivoEnterToSend")!=="false"){e.preventDefault();sendMessage()}}
-function renderResearchSources(bubble,sources){const wrap=document.createElement("details");wrap.className="research-sources";const summary=document.createElement("summary");const read=sources.filter(s=>s.pageRead).length;summary.textContent="Sources · "+sources.length+" checked · "+read+" pages read";wrap.appendChild(summary);const list=document.createElement("div");list.className="source-list";sources.forEach((s,i)=>{const item=document.createElement("div");item.className="source-item";const link=document.createElement("a");link.href=s.url;link.target="_blank";link.rel="noopener noreferrer";link.textContent=(i+1)+". "+(s.pageTitle||s.title||s.host||"Source");const meta=document.createElement("div");meta.className="source-meta";meta.textContent=(s.credibility||"Unverified source")+" · "+(s.pageRead?"Page content read":"Search snippet only")+" · "+(s.host||"");const status=document.createElement("span");status.className="source-status";status.textContent=s.pageRead?"Content retrieved":"Not fully retrieved";item.append(link,meta,status);list.appendChild(item)});wrap.appendChild(list);bubble.parentElement.appendChild(wrap)}
-function renderMessageContent(el,text){const value=String(text??"");if(window.marked&&window.DOMPurify){el.innerHTML=DOMPurify.sanitize(marked.parse(value,{gfm:true,breaks:true}));}else{el.textContent=value}}
-function addMessage(role,text){const item=document.createElement("div");item.className="message "+role;if(role==="assistant"){const av=document.createElement("div");av.className="mini-avatar";av.textContent="Z";item.appendChild(av)}const bubble=document.createElement("div");bubble.className="bubble";if(role==="assistant")renderMessageContent(bubble,text);else bubble.textContent=text;item.appendChild(bubble);$("chatArea").appendChild(item);$("chatArea").scrollTop=$("chatArea").scrollHeight;return bubble}
+function renderResearchSources(bubble,sources){const wrap=document.createElement("details");wrap.className="research-sources";const summary=document.createElement("summary");const read=sources.filter(s=>s.pageRead).length;summary.textContent="Sources · "+sources.length+" checked · "+read+" pages read";wrap.appendChild(summary);const list=document.createElement("div");list.className="source-list";sources.forEach((s,i)=>{const item=document.createElement("div");item.className="source-item";const link=document.createElement("a");link.href=s.url;link.target="_blank";link.rel="noopener noreferrer";link.textContent=(i+1)+". "+(s.pageTitle||s.title||s.host||"Source");const meta=document.createElement("div");meta.className="source-meta";meta.textContent=(s.credibility||"Unverified source")+" · "+(s.pageRead?"Full page read":"Search result only")+" · "+(s.host||"");const status=document.createElement("span");status.className="source-status";status.textContent=s.pageRead?"Page content retrieved":"Only search snippet available";item.append(link,meta,status);list.appendChild(item)});wrap.appendChild(list);bubble.after(wrap)}
+function renderMessageContent(el,text){const value=String(text??"");if(window.marked&&window.DOMPurify){el.innerHTML=DOMPurify.sanitize(marked.parse(value,{gfm:true,breaks:true}));decorateTextPanels(el);}else{el.textContent=value}}
+function decorateTextPanels(root){
+ const blocks=[...root.querySelectorAll("pre,blockquote")];
+ blocks.forEach((block,index)=>{
+  if(block.closest(".zivo-text-panel"))return;
+  const content=block.tagName==="PRE"?(block.querySelector("code")?.innerText||block.innerText):block.innerText;
+  const panel=document.createElement("details");panel.className="zivo-text-panel";
+  const head=document.createElement("summary");const name=document.createElement("span");name.className="panel-name";name.textContent=block.tagName==="PRE"?"Code block":"Text passage";
+  const copy=document.createElement("button");copy.type="button";copy.className="panel-copy";copy.title="Copy text";copy.setAttribute("aria-label","Copy text");copy.innerHTML="▢";
+  head.append(name,copy);panel.appendChild(head);
+  const area=document.createElement("textarea");area.className="panel-editor";area.value=content;area.setAttribute("aria-label","Editable text panel");area.spellcheck=true;
+  panel.appendChild(area);
+  copy.onclick=async e=>{e.preventDefault();e.stopPropagation();await copyTextValue(area.value,copy)};
+  block.replaceWith(panel);
+ });
+}
+async function copyTextValue(value,button){try{await navigator.clipboard.writeText(String(value));showActionToast("Copied to clipboard")}catch(e){const area=document.createElement("textarea");area.value=String(value);document.body.appendChild(area);area.select();try{document.execCommand("copy");showActionToast("Copied to clipboard")}catch(_){showActionToast("Copy is unavailable")}area.remove()}}
+function addMessage(role,text){const item=document.createElement("div");item.className="message "+role;const messageIndex=$("chatArea").querySelectorAll(".message").length;item.dataset.messageIndex=String(messageIndex);if(role==="assistant"){const av=document.createElement("div");av.className="mini-avatar";av.textContent="Z";item.appendChild(av)}const body=document.createElement("div");body.className="message-body";const bubble=document.createElement("div");bubble.className="bubble";if(role==="assistant")renderMessageContent(bubble,text);else bubble.textContent=text;body.appendChild(bubble);item.appendChild(body);$("chatArea").appendChild(item);if(role==="assistant")renderAssistantActions(item,bubble,messageIndex);$("chatArea").scrollTop=$("chatArea").scrollHeight;return bubble}
+function cleanPassage(text){return String(text||"").replace(/\n{3,}/g,"\n\n").trim()}
+function renderAssistantActions(item,bubble,index){
+ const bar=document.createElement("div");bar.className="assistant-actions";bar.setAttribute("aria-label","Message actions");
+ const add=(label,icon,fn,extra="")=>{const b=document.createElement("button");b.type="button";b.className="message-action "+extra;b.title=label;b.setAttribute("aria-label",label);b.innerHTML='<span class="action-icon">'+icon+'</span><span class="action-label">'+label+'</span>';b.onclick=fn;bar.appendChild(b);return b};
+ add("Copy","▢",()=>copyAssistantText(bubble));
+ const like=add("Like","♡",()=>toggleMessageFeedback(like,dislike,"like"),"feedback-action");
+ const dislike=add("Dislike","♧",()=>toggleMessageFeedback(dislike,like,"dislike"),"feedback-action");
+ add("Read aloud","◖",()=>readAssistantText(bubble));
+ add("Share","↗",()=>shareAssistantText(bubble));
+ const more=add("More","···",()=>showAssistantMenu(more,index),"more-action");
+ const body=item.querySelector(".message-body");
+ if(body)body.appendChild(bar);
+}
+function toggleMessageFeedback(active,other,value){const was=active.classList.contains("selected");active.classList.toggle("selected",!was);active.setAttribute("aria-pressed",String(!was));other.classList.remove("selected");other.setAttribute("aria-pressed","false");}
+async function copyAssistantText(bubble){const value=cleanPassage(bubble.innerText);await copyTextValue(value,null)}
+function readAssistantText(bubble){if(!("speechSynthesis" in window)){showActionToast("Read aloud is not supported here");return}if(speechSynthesis.speaking){speechSynthesis.cancel();showActionToast("Reading stopped");return}const text=cleanPassage(bubble.innerText);if(!text)return;const utterance=new SpeechSynthesisUtterance(text);utterance.rate=1;speechSynthesis.speak(utterance);showActionToast("Reading aloud · tap again to stop")}
+async function shareAssistantText(bubble){const text=cleanPassage(bubble.innerText);try{if(navigator.share)await navigator.share({title:"ZIVO AI response",text});else{await navigator.clipboard.writeText(text);showActionToast("Response copied · ready to share")}}catch(e){if(e.name!=="AbortError")showActionToast("Sharing is unavailable")}}
+function showActionToast(message){let toast=document.getElementById("zivoActionToast");if(!toast){toast=document.createElement("div");toast.id="zivoActionToast";toast.className="action-toast";document.body.appendChild(toast)}toast.textContent=message;toast.classList.add("visible");clearTimeout(toast._hide);toast._hide=setTimeout(()=>toast.classList.remove("visible"),1900)}
+let assistantMenuNode=null;
+function closeAssistantMenu(){if(assistantMenuNode){assistantMenuNode.remove();assistantMenuNode=null}}
+function showAssistantMenu(anchor,index){closeAssistantMenu();const menu=document.createElement("div");menu.className="assistant-more-menu";const options=[["Branch in chat",()=>branchConversation(index)],["Retry",()=>retryAssistant(index)],["Remove web results",()=>removeWebResults(index)]];options.forEach(([label,action])=>{const b=document.createElement("button");b.type="button";b.textContent=label;b.onclick=()=>{closeAssistantMenu();action()};menu.appendChild(b)});document.body.appendChild(menu);const r=anchor.getBoundingClientRect();menu.style.left=Math.max(8,Math.min(r.right-menu.offsetWidth,innerWidth-menu.offsetWidth-8))+"px";menu.style.top=Math.max(8,Math.min(r.bottom+6,innerHeight-menu.offsetHeight-8))+"px";assistantMenuNode=menu;setTimeout(()=>document.addEventListener("pointerdown",outsideAssistantMenu,{once:true}),0)}
+function outsideAssistantMenu(e){if(assistantMenuNode&&!assistantMenuNode.contains(e.target)){closeAssistantMenu()}else if(assistantMenuNode){setTimeout(()=>document.addEventListener("pointerdown",outsideAssistantMenu,{once:true}),0)}}
+function branchConversation(index){const prefix=messages.slice(0,index).map(m=>({...m}));if(!prefix.length){showActionToast("There is no earlier conversation to branch");return}persistConversation();messages=prefix;activeConversationId=null;$("chatArea").innerHTML="";messages.forEach((m)=>{const bubble=addMessage(m.role,m.displayContent||m.content);if(m.role==="assistant"&&m.sources?.length)renderResearchSources(bubble,m.sources)});persistConversation();showActionToast("Branched into a new chat")}
+function removeWebResults(index){const item=$("chatArea").querySelector('[data-message-index="'+index+'"]');if(!item)return;item.querySelectorAll(".research-sources").forEach(el=>el.remove());const message=messages[index];if(message)message.sources=[];persistConversation();showActionToast("Web source results removed")}
+async function retryAssistant(index){const prefix=messages.slice(0,index).map(m=>({...m}));if(!prefix.some(m=>m.role==="user")){showActionToast("No user prompt found to retry");return}messages=prefix;$("chatArea").querySelectorAll(".message").forEach(el=>{if(Number(el.dataset.messageIndex)>=index)el.remove()});const bubble=addMessage("assistant","Thinking…");bubble.classList.add("typing");const started=Date.now();try{const response=await fetch(backendUrl+"/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:messages.slice(-12).map(m=>({role:m.role,content:m.content})),timezone:Intl.DateTimeFormat().resolvedOptions().timeZone||"UTC",webSearch:localStorage.getItem("zivoWebSearch")==="true"||localStorage.getItem("zivoResearchMode")==="true",researchMode:localStorage.getItem("zivoResearchMode")==="true"})});const data=await response.json();if(!response.ok)throw Error(data.error||"HTTP "+response.status);const reply=data.reply||data.response||"I couldn't create a response. Please try again.";bubble.classList.remove("typing");renderMessageContent(bubble,reply);if(data.sources?.length)renderResearchSources(bubble,data.sources);messages.push({role:"assistant",content:reply,displayContent:reply,sources:data.sources||[]});persistConversation();showActionToast("Response regenerated")}catch(e){bubble.classList.remove("typing");renderMessageContent(bubble,"I couldn't connect to the AI service: "+e.message);messages.push({role:"assistant",content:"I couldn't connect to the AI service: "+e.message});persistConversation()}finally{const meta=document.createElement("div");meta.className="response-time";meta.textContent="Answered in "+Math.max(1,Math.round((Date.now()-started)/1000))+"s";bubble.appendChild(meta)}}
 async function readAttachment(file){
  const name=file.name.toLowerCase();
  if(file.size>8*1024*1024)throw Error(file.name+" is larger than the 8 MB per-file limit.");
@@ -290,6 +371,41 @@ function toggleToolsMenu(force){const menu=$("toolsMenu"),btn=$("toolsMenuToggle
 function toggleWebSearch(){const enabled=localStorage.getItem("zivoWebSearch")!=="true";localStorage.setItem("zivoWebSearch",String(enabled));if(!enabled&&localStorage.getItem("zivoResearchMode")==="true")localStorage.setItem("zivoResearchMode","false");updateToolStates()}
 function toggleResearchMode(){const enabled=localStorage.getItem("zivoResearchMode")!=="true";localStorage.setItem("zivoResearchMode",String(enabled));if(enabled)localStorage.setItem("zivoWebSearch","true");updateToolStates()}
 (function(){updateToolStates();document.addEventListener("pointerdown",e=>{const menu=$("toolsMenu"),btn=$("toolsMenuToggle");if(menu&&!menu.hidden&&!menu.contains(e.target)&&!btn?.contains(e.target))toggleToolsMenu(false)})})();
+async function readChatResponse(response,onPartial){
+ const contentType=response.headers.get("content-type")||"";
+ if(!contentType.includes("text/event-stream")){
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok)throw Error(data.error||"HTTP "+response.status);
+  return data;
+ }
+ if(!response.ok)throw Error("HTTP "+response.status);
+ const data={reply:"",sources:[],searchProviders:[],researchMode:false};
+ const reader=response.body.getReader(),decoder=new TextDecoder();
+ let buffer="";
+ function consume(block){
+  if(!block.trim())return;
+  let event="message";const lines=block.split(/\r?\n/);const payload=[];
+  for(const line of lines){if(line.startsWith("event:"))event=line.slice(6).trim();else if(line.startsWith("data:"))payload.push(line.slice(5).trimStart());}
+  const raw=payload.join("\n");
+  if(!raw||raw==="[DONE]")return;
+  let parsed;try{parsed=JSON.parse(raw)}catch{parsed=raw}
+  if(event==="meta"&&parsed&&typeof parsed==="object"){Object.assign(data,parsed);return}
+  if(event==="error")throw Error(parsed?.error||"The AI stream was interrupted.");
+  const piece=typeof parsed==="string"?parsed:(parsed?.response??parsed?.choices?.[0]?.delta?.content??parsed?.delta?.content??parsed?.output_text??"");
+  if(typeof piece==="string"&&piece){data.reply+=piece;onPartial?.(data.reply)}
+ }
+ while(true){
+  const part=await reader.read();
+  if(part.done)break;
+  buffer+=decoder.decode(part.value,{stream:true});
+  const blocks=buffer.split(/\r?\n\r?\n/);buffer=blocks.pop()||"";
+  for(const block of blocks)consume(block);
+ }
+ buffer+=decoder.decode();
+ if(buffer.trim())consume(buffer);
+ if(!data.reply.trim())throw Error("The AI stream ended without a response. Please retry.");
+ return data;
+}
 async function sendMessage(){
  const input=$("messageInput"),text=input.value.trim();
  if(!text&&!pendingAttachments.length)return;
@@ -303,12 +419,12 @@ async function sendMessage(){
  const pending=addMessage("assistant","Thinking…");pending.classList.add("typing");$("sendBtn").disabled=true;const startedAt=Date.now();
  try{
   const apiMessages=messages.slice(-12).map(m=>({role:m.role,content:m.content}));
-  const response=await fetch(backendUrl+"/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:apiMessages,timezone:Intl.DateTimeFormat().resolvedOptions().timeZone||"UTC",webSearch:localStorage.getItem("zivoWebSearch")==="true"||localStorage.getItem("zivoResearchMode")==="true",researchMode:localStorage.getItem("zivoResearchMode")==="true"})});
-  const data=await response.json();if(!response.ok)throw Error(data.error||"HTTP "+response.status);
+  const response=await fetch(backendUrl+"/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:apiMessages,timezone:Intl.DateTimeFormat().resolvedOptions().timeZone||"UTC",webSearch:localStorage.getItem("zivoWebSearch")==="true"||localStorage.getItem("zivoResearchMode")==="true",researchMode:localStorage.getItem("zivoResearchMode")==="true",stream:true})});
+  const data=await readChatResponse(response,partial=>{pending.classList.remove("typing");pending.textContent=partial;});
   let reply=data.reply||data.response||"I couldn't create a response. Please try again.";
   
   if(data.researchMode&&(!data.sources?.length)){reply+="\n\n*Research note: no relevant readable webpages were retrieved for this request.*"}
-  pending.classList.remove("typing");renderMessageContent(pending,reply);if(data.sources?.length)renderResearchSources(pending,data.sources);messages.push({role:"assistant",content:reply,displayContent:reply});persistConversation();
+  pending.classList.remove("typing");renderMessageContent(pending,reply);if(data.sources?.length)renderResearchSources(pending,data.sources);messages.push({role:"assistant",content:reply,displayContent:reply,sources:data.sources||[]});persistConversation();
  }catch(err){pending.classList.remove("typing");const errorText="I couldn't connect to the AI service: "+err.message;renderMessageContent(pending,errorText);messages.push({role:"assistant",content:errorText,displayContent:errorText});persistConversation()}
  finally{$("sendBtn").disabled=false;$("chatArea").scrollTop=$("chatArea").scrollHeight;const elapsed=Math.max(1,Math.round((Date.now()-startedAt)/1000));if(pending&&!pending.querySelector(".response-time")){const meta=document.createElement("div");meta.className="response-time";meta.textContent="Answered in "+elapsed+"s";pending.appendChild(meta)}}
 }
