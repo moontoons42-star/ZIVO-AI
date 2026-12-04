@@ -313,7 +313,7 @@ async function chat(request, env) {
     creative:"Bring fresh ideas and imaginative approaches. Use expressive language when appropriate while keeping factual answers accurate.",
     analytical:"Prioritize precision, logical reasoning and evidence. Organize complex answers clearly, distinguish facts from assumptions, and explain calculations when useful."
   };
-  const personalityContext="\\n\\nUSER-SELECTED AI PERSONALITY: "+(personalityInstructions[personality]||personalityInstructions.balanced);
+  const personalityContext="\n\nUSER-SELECTED AI PERSONALITY: "+(personalityInstructions[personality]||personalityInstructions.balanced);
   const useWebSearch=body.webSearch===true||researchMode;
   if(useWebSearch){
     const last=messages[messages.length-1];
