@@ -484,7 +484,7 @@ async function readChatResponse(response,onPartial){
  return data;
 }
 async function sendMessage(){
- const input=$("messageInput"),rawText=input.value.trim();const parsed=parseZivoCommands(rawText);if(parsed.cancel){input.value="";$("commandPalette").hidden=true;return;}const text=parsed.text;if(parsed.notice)showCommandNotice(parsed.notice);const imageIntent=detectImageRequest(text);if(imageIntent){await handleImageRequest(text,imageIntent);return;}
+ const input=$("messageInput"),rawText=input.value.trim();const directImageIntent=detectImageRequest(rawText);if(directImageIntent){await handleImageRequest(rawText,directImageIntent);return;}const parsed=parseZivoCommands(rawText);if(parsed.cancel){input.value="";$("commandPalette").hidden=true;return;}const text=parsed.text;if(parsed.notice)showCommandNotice(parsed.notice);const imageIntent=detectImageRequest(text);if(imageIntent){await handleImageRequest(text,imageIntent);return;}
  if(!text&&!pendingAttachments.length)return;
  const attachments=pendingAttachments.splice(0);renderAttachments();input.value="";resizeInput(input);
  const textFiles=attachments.filter(a=>a.kind==="text"),images=attachments.filter(a=>a.kind==="image");
@@ -507,33 +507,50 @@ async function sendMessage(){
  finally{$("sendBtn").disabled=false;$("chatArea").scrollTop=$("chatArea").scrollHeight;const elapsed=Math.max(1,Math.round((Date.now()-startedAt)/1000));if(pending&&!pending.querySelector(".response-time")){const meta=document.createElement("div");meta.className="response-time";meta.textContent="Answered in "+elapsed+"s";pending.appendChild(meta)}}
 }
 function detectImageRequest(text){
- const value=String(text||"").trim();
- if(!value)return null;
- const priorEdit=/^(make it|change it|edit it|add |remove |replace |change the|make the|try a|another version|different style|brighter|darker|more realistic|less realistic)/i.test(value);
- if(priorEdit){const prior=[...messages].reverse().find(m=>m.role==="assistant"&&String(m.content||"").startsWith("[Generated image:"));if(prior){const match=String(prior.content).match(/^\[Generated image: ([\s\S]*?)\]$/);if(match)return{prompt:match[1]+". Apply this change: "+value};}}
+ const value=String(text||"").trim();if(!value)return null;
+ const hasVisualNoun=/\b(image|picture|photo|photograph|artwork|illustration|drawing|painting|logo|poster|wallpaper|thumbnail|banner|icon|avatar|portrait|cover|sticker|graphic|visual|scene|character|mockup|background|landscape|dragon|animal|person|building|city|design|art)\b/i.test(value);
+ const priorEdit=/^(make it|change it|edit it|add |remove |replace |change the|make the|try a|another version|different style|brighter|darker|more realistic|less realistic|put |turn it|convert it|keep the|give it)/i.test(value);
+ const priorImage=[...$("chatArea").querySelectorAll(".image-result img")].at(-1)?.src||"";
+ if(priorEdit&&priorImage)return{prompt:"Edit the supplied reference image. Preserve the original subject, identity, composition and details unless the user explicitly asks to change them. Apply only this requested change: "+value,referenceImage:priorImage};
  const startsWithVisualVerb=/^(please\s+)?(draw|paint|illustrate|render|generate|create|make|design|produce)\b/i.test(value);
- const hasVisualNoun=/\b(image|picture|photo|photograph|artwork|illustration|drawing|painting|logo|poster|wallpaper|thumbnail|banner|icon|avatar|portrait|cover|sticker|graphic|visual|scene|character|mockup|background|landscape|dragon|animal|person|building|city)\b/i.test(value);
+ const explicitImage=/\b(create|generate|draw|make|design|paint|illustrate|render)\b[\s\S]{0,100}\b(image|picture|photo|artwork|illustration|drawing|painting|logo|poster|wallpaper|thumbnail|banner|icon|avatar|portrait|sticker|graphic|scene|character|background|landscape)\b/i.test(value);
  const slashImage=/^\/image\b/i.test(value);
- if(!slashImage&&!startsWithVisualVerb&&!(hasVisualNoun&&/\b(want|need|show|create|generate|make)\b/i.test(value)))return null;
- return{prompt:value.replace(/^\/image\s*/i,"").slice(0,1800)};
+ if(!slashImage&&!startsWithVisualVerb&&!(hasVisualNoun&&/\b(want|need|show|create|generate|make|draw|design)\b/i.test(value))&&!explicitImage)return null;
+ return{prompt:value.replace(/^\/image\s*/i,"").slice(0,2200)};
+}
+async function prepareImageReference(dataUrl){
+ const image=new Image();image.src=dataUrl;
+ if(typeof image.decode==="function")await image.decode();else await new Promise((resolve,reject)=>{image.onload=resolve;image.onerror=reject});
+ const scale=Math.min(1,512/image.naturalWidth,512/image.naturalHeight);
+ const canvas=document.createElement("canvas");canvas.width=Math.max(1,Math.round(image.naturalWidth*scale));canvas.height=Math.max(1,Math.round(image.naturalHeight*scale));
+ canvas.getContext("2d").drawImage(image,0,0,canvas.width,canvas.height);
+ return canvas.toDataURL("image/jpeg",0.88);
 }
 async function handleImageRequest(text,intent){
  const attachments=pendingAttachments.splice(0);renderAttachments();const images=attachments.filter(a=>a.kind==="image");const textFiles=attachments.filter(a=>a.kind==="text");
+ const previousImage=intent.referenceImage||[...$("chatArea").querySelectorAll(".image-result img")].at(-1)?.src||"";
  const display=(text||"Create an image")+(attachments.length?"\n\n📎 "+attachments.map(a=>a.name).join(", "):"");
  $("messageInput").value="";resizeInput($("messageInput"));$("welcome").style.display="none";$("chatArea").style.display="block";
  const userContent=images.length?[{type:"text",text:display},...images.map(a=>({type:"image_url",image_url:{url:a.dataUrl}}))]:display;
  messages.push({role:"user",content:userContent,displayContent:display});persistConversation();addMessage("user",display);
- const pending=addMessage("assistant","Creating your image…");pending.classList.add("typing");$("sendBtn").disabled=true;
+ const pending=addMessage("assistant","Preparing your image…");pending.classList.add("typing");$("sendBtn").disabled=true;
  try{
   let prompt=intent.prompt;
-  if(images.length){pending.textContent="Analysing your uploaded image…";const analysis=await fetch(backendUrl+"/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:[{role:"user",content:[{type:"text",text:"Study the attached image and the user's request. Describe its subject, composition, colors, style and important details, then write one detailed image-generation prompt following the request. Return only that prompt. User request: "+text},...images.map(a=>({type:"image_url",image_url:{url:a.dataUrl}}))]}],timezone:Intl.DateTimeFormat().resolvedOptions().timeZone||"UTC",stream:false})});const analysisData=await analysis.json();if(!analysis.ok)throw Error(analysisData.error||"Could not analyse the uploaded image.");prompt=String(analysisData.reply||"").trim()||prompt;}
-  else if(textFiles.length)prompt+="\nReference text: "+textFiles.map(a=>a.text).join("\n").slice(0,5000);
-  pending.textContent="Generating your image…";const response=await fetch(backendUrl+"/api/image",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt})});const data=await response.json();if(!response.ok)throw Error(data.error||"Image generation failed.");if(!data.image)throw Error("The image service returned no image.");
-  pending.classList.remove("typing");pending.textContent="Here’s your image:";const card=document.createElement("div");card.className="image-result";const img=document.createElement("img");img.src=data.image;img.alt=prompt;img.loading="lazy";const footer=document.createElement("div");footer.className="image-result-footer";const caption=document.createElement("span");caption.textContent="Created with ZIVO AI";const download=document.createElement("a");download.href=data.image;download.download="zivo-ai-image.png";download.textContent="↓ Download";footer.append(caption,download);card.append(img,footer);pending.append(card);
+  if(textFiles.length)prompt+="\nReference text: "+textFiles.map(a=>a.text).join("\n").slice(0,5000);
+  const sourceImages=images.length?images.slice(0,4).map(a=>a.dataUrl):(previousImage?[previousImage]:[]);
+  const inputImages=[];for(const source of sourceImages)inputImages.push(await prepareImageReference(source));
+  pending.textContent=inputImages.length?"Editing with your reference image…":"Generating your image…";
+  const response=await fetch(backendUrl+"/api/image",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt,inputImages})});
+  const data=await response.json();if(!response.ok)throw Error(data.error||"Image generation failed.");if(!data.image)throw Error("The image service returned no image.");
+  pending.classList.remove("typing");pending.textContent=inputImages.length?"Here’s your edited image:":"Here’s your image:";
+  const card=document.createElement("div");card.className="image-result";const img=document.createElement("img");img.src=data.image;img.alt=prompt;img.loading="lazy";
+  const footer=document.createElement("div");footer.className="image-result-footer";const caption=document.createElement("span");caption.textContent=inputImages.length?"Edited with your reference":"Created with ZIVO AI";
+  const download=document.createElement("a");download.href=data.image;download.download="zivo-ai-image.png";download.textContent="↓ Download";footer.append(caption,download);card.append(img,footer);pending.append(card);
   messages.push({role:"assistant",content:"[Generated image: "+prompt.slice(0,700)+"]",displayContent:"Generated an image: "+prompt.slice(0,300)});persistConversation();
  }catch(error){pending.classList.remove("typing");pending.textContent="I couldn't create that image: "+error.message;messages.push({role:"assistant",content:pending.textContent,displayContent:pending.textContent});persistConversation();}
  finally{$("sendBtn").disabled=false;$("chatArea").scrollTop=$("chatArea").scrollHeight;}
 }
+
 let chatMenuTimer=null,chatMenuNode=null,suppressHistoryClick=false;
 function closeChatMenu(){if(chatMenuNode){chatMenuNode.remove();chatMenuNode=null}}
 function showChatMenu(chatId,x,y){
