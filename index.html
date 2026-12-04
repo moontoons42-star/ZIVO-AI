@@ -497,6 +497,13 @@ async function sendMessage(){
  const pending=addMessage("assistant","Thinking…");pending.classList.add("typing");$("sendBtn").disabled=true;const startedAt=Date.now();
  try{
   const apiMessages=messages.slice(-12).map(m=>({role:m.role,content:m.content}));
+  // Send the most recently generated image with the user's follow-up so the vision model can actually inspect it.
+  const lastGeneratedImage=sessionStorage.getItem("zivoLastImage:"+(activeConversationId||"new"))||"";
+  const lastApiMessage=apiMessages.at(-1);
+  if(lastGeneratedImage&&lastApiMessage?.role==="user"&&/^data:image\/(png|jpeg|webp|gif);base64,/i.test(lastGeneratedImage)&&lastGeneratedImage.length<=5600000){
+   if(typeof lastApiMessage.content==="string")lastApiMessage.content=[{type:"text",text:lastApiMessage.content},{type:"image_url",image_url:{url:lastGeneratedImage}}];
+   else if(Array.isArray(lastApiMessage.content)&&!lastApiMessage.content.some(p=>p?.type==="image_url"))lastApiMessage.content.push({type:"image_url",image_url:{url:lastGeneratedImage}});
+  }
   const response=await fetch(backendUrl+"/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:apiMessages,timezone:Intl.DateTimeFormat().resolvedOptions().timeZone||"UTC",webSearch:localStorage.getItem("zivoWebSearch")==="true"||localStorage.getItem("zivoResearchMode")==="true",researchMode:localStorage.getItem("zivoResearchMode")==="true",personalitySettings:getAIPersonalitySettings(),stream:true})});
   const data=await readChatResponse(response,partial=>{pending.classList.remove("typing");pending.textContent=partial;});
   let reply=data.reply||data.response||"I couldn't create a response. Please try again.";
