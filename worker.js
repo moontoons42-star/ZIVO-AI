@@ -546,7 +546,7 @@ async function generateImage(request, env) {
 
 async function createRealtimeSession(request,env){
  if(!env.OPENAI_API_KEY)return json({error:"Realtime voice is not configured yet. Add an OPENAI_API_KEY secret to the ZIVO AI Worker in Cloudflare to enable full-duplex voice."},503);
- const session={type:"realtime",model:"gpt-realtime-2.1",instructions:"You are ZIVO, a friendly and helpful voice assistant. Keep spoken answers natural, clear and concise. Match the user's language. Never claim certainty when unsure.",audio:{input:{transcription:{model:"whisper-1"},turn_detection:{type:"server_vad",create_response:true,interrupt_response:true}},output:{voice:"marin"}}};
+ const session={type:"realtime",model:"gpt-realtime-2.1-mini",instructions:"You are ZIVO, a friendly and helpful voice assistant. Keep spoken answers natural, clear and concise. Match the user's language. Never claim certainty when unsure.",audio:{input:{transcription:{model:"whisper-1"},turn_detection:{type:"server_vad",create_response:true,interrupt_response:true}},output:{voice:"marin"}}};
  try{
   const response=await fetch("https://api.openai.com/v1/realtime/client_secrets",{method:"POST",headers:{"authorization":"Bearer "+env.OPENAI_API_KEY,"content-type":"application/json"},body:JSON.stringify({session})});
   const data=await response.json().catch(()=>({}));if(!response.ok)return json({error:"Could not create a Realtime session: "+String(data.error?.message||response.statusText).slice(0,220)},502);
