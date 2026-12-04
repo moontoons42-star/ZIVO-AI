@@ -334,7 +334,7 @@ async function chat(request, env) {
     if (body.stream === true) {
       let reader;
       const encoder = new TextEncoder();
-      const metaFrame = "event: meta\\ndata: " + JSON.stringify({sources,searchProviders,researchMode}) + "\\n\\n";
+      const metaFrame = "event: meta\ndata: " + JSON.stringify({sources,searchProviders,researchMode}) + "\n\n";
       const stream = new ReadableStream({
         async start(controller) {
           controller.enqueue(encoder.encode(metaFrame));
@@ -348,12 +348,12 @@ async function chat(request, env) {
               }
             } else {
               const text = typeof result === "string" ? result : JSON.stringify(result);
-              controller.enqueue(encoder.encode("data: " + JSON.stringify({response:text}) + "\\n\\n"));
+              controller.enqueue(encoder.encode("data: " + JSON.stringify({response:text}) + "\n\n"));
             }
-            controller.enqueue(encoder.encode("data: [DONE]\\n\\n"));
+            controller.enqueue(encoder.encode("data: [DONE]\n\n"));
             controller.close();
           } catch (error) {
-            controller.enqueue(encoder.encode("event: error\\ndata: " + JSON.stringify({error:String(error?.message || error).slice(0,200)}) + "\\n\\n"));
+            controller.enqueue(encoder.encode("event: error\ndata: " + JSON.stringify({error:String(error?.message || error).slice(0,200)}) + "\n\n"));
             controller.close();
           }
         },
