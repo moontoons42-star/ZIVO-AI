@@ -341,8 +341,31 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
  .live-talk-btn{padding:0 10px}
 }
 
+
+/* ZIVO animated launch screen */
+#zivoSplash{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 43%,#24213f 0%,#151522 38%,#0b0d13 78%);opacity:1;visibility:visible;transition:opacity .55s ease,visibility .55s ease}
+#zivoSplash.is-leaving{opacity:0;visibility:hidden;pointer-events:none}
+.zs-content{display:flex;flex-direction:column;align-items:center;gap:17px;transform:translateY(8px);animation:zs-rise .8s cubic-bezier(.2,.8,.2,1) both}
+.zs-orbit{width:104px;height:104px;position:relative;display:grid;place-items:center}
+.zs-ring{position:absolute;inset:3px;border:1px solid rgba(157,139,255,.45);border-radius:29px;transform:rotate(45deg);animation:zs-spin 5s linear infinite}
+.zs-ring:before,.zs-ring:after{content:"";position:absolute;width:7px;height:7px;border-radius:50%;background:#b9aaff;box-shadow:0 0 15px #9b83ff}
+.zs-ring:before{top:-4px;left:calc(50% - 3px)}.zs-ring:after{bottom:-4px;right:calc(50% - 3px)}
+.zs-core{width:76px;height:76px;border-radius:23px;display:grid;place-items:center;background:linear-gradient(145deg,#9d8cff,#6552ed 62%,#4030b6);box-shadow:0 0 32px rgba(126,102,255,.48),inset 0 1px 0 rgba(255,255,255,.4);color:white;font-size:49px;font-weight:900;letter-spacing:-5px;padding:0 5px 6px 0;animation:zs-pulse 1.8s ease-in-out infinite}
+.zs-wordmark{font-size:27px;font-weight:850;letter-spacing:5px;color:#f7f6ff;margin-left:5px}
+.zs-wordmark span{color:#a99aff}
+.zs-tagline{font-size:11px;letter-spacing:2.8px;color:#9995b6;text-transform:uppercase;margin-top:-9px}
+.zs-loader{display:flex;gap:6px;margin-top:13px}
+.zs-loader i{width:5px;height:5px;border-radius:50%;background:#a99aff;animation:zs-dot .9s ease-in-out infinite}
+.zs-loader i:nth-child(2){animation-delay:.15s}.zs-loader i:nth-child(3){animation-delay:.3s}
+@keyframes zs-spin{to{transform:rotate(405deg)}}@keyframes zs-pulse{50%{transform:scale(1.055);box-shadow:0 0 46px rgba(126,102,255,.72),inset 0 1px 0 rgba(255,255,255,.4)}}
+@keyframes zs-rise{from{opacity:0;transform:translateY(22px) scale(.94)}to{opacity:1;transform:translateY(8px) scale(1)}}
+@keyframes zs-dot{0%,80%,100%{opacity:.25;transform:translateY(0)}40%{opacity:1;transform:translateY(-5px)}}
+@media(prefers-reduced-motion:reduce){#zivoSplash,.zs-content,.zs-ring,.zs-core,.zs-loader i{animation:none;transition:none}}
+
 </style></head>
 <body>
+<div id="zivoSplash" role="status" aria-label="Loading ZIVO AI"><div class="zs-content"><div class="zs-orbit"><div class="zs-ring"></div><div class="zs-core">Z</div></div><div class="zs-wordmark">ZIVO <span>AI</span></div><div class="zs-tagline">Think beyond limits</div><div class="zs-loader" aria-hidden="true"><i></i><i></i><i></i></div></div></div>
+
 <div class="shell">
 <aside class="sidebar" id="sidebar">
  <div class="brandrow"><div class="brand-lockup"><div class="brand-mark">Z</div><div class="brand">ZIVO<span> AI</span></div></div><button class="iconbtn sidebar-close" onclick="toggleSidebar()" aria-label="Close menu">×</button></div>
@@ -865,4 +888,6 @@ function parseZivoCommands(raw){const words=String(raw||"").trim().split(/\s+/),
 function showCommandNotice(message){const hint=$("commandHint");if(hint)hint.textContent=message;}
 $("messageInput").addEventListener("input",()=>{paletteIndex=0;renderCommandPalette();});
 $("messageInput").addEventListener("keydown",handleCommandKeys);
+/* ZIVO splash screen lifecycle */
+(function zivoSplashLaunch(){const splash=document.getElementById("zivoSplash");if(!splash)return;const dismiss=()=>splash.classList.add("is-leaving");window.addEventListener("load",()=>setTimeout(dismiss,1550),{once:true});setTimeout(dismiss,3600);})();
 </script></body></html>
