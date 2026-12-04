@@ -305,6 +305,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 
 .voice-language{height:35px;max-width:76px;padding:0 7px;border:1px solid #414141;border-radius:10px;background:#252525;color:#ddd;font-size:11px;outline:none}.voice-language:disabled{opacity:.55}.voice-btn.recording{background:#5b252d!important;color:#fff!important;box-shadow:0 0 0 3px #ef444433;animation:zivoMicPulse 1.2s ease-in-out infinite}.voice-btn{font-size:16px!important}@keyframes zivoMicPulse{50%{box-shadow:0 0 0 6px #ef444422}}
+
+.live-talk-btn,.realtime-talk-btn{height:34px;border:1px solid #494949;border-radius:18px;padding:0 11px;background:#292929;color:#ddd;font-size:11px;font-weight:650;white-space:nowrap}.realtime-talk-btn{width:34px;padding:0;font-size:15px}.live-talk-btn.active,.realtime-talk-btn.active{background:#34264c;border-color:#8b5cf6;color:#e4d9ff}.live-talk-btn:disabled,.realtime-talk-btn:disabled{opacity:.5}.voice-language{max-width:70px}@media(max-width:430px){.tool-right{gap:4px}.live-talk-btn{padding:0 8px}.voice-language{max-width:58px;font-size:10px}}
 </style></head>
 <body>
 <div class="shell">
@@ -332,7 +334,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
    </div>
   </section>
   <section class="chat-area" id="chatArea" aria-live="polite"></section>
-  <div class="composer-wrap"><div class="composer"><textarea id="messageInput" rows="1" placeholder="Message ZIVO AI..." oninput="resizeInput(this)" onkeydown="inputKey(event)"></textarea><div id="commandPalette" class="command-palette" hidden role="listbox" aria-label="Commands"></div><div id="commandHint" class="command-hint">Type @ for tools or / for response commands</div><input id="chatFile" type="file" multiple hidden accept="image/*,.pdf,.docx,.xlsx,.xls,.csv,.json,.txt,.md,.html,.xml,.js,.ts,.jsx,.tsx,.css,.py,.java,.c,.cpp,.h,.sql,.log,.yaml,.yml,.toml,.ini"><div id="attachmentList" style="display:none;gap:6px;flex-wrap:wrap;padding:5px 4px;color:#c7cad2;font-size:12px"></div><div class="tools-menu" id="toolsMenu" hidden><div class="tools-menu-head"><span>Workspace tools</span><span class="tools-menu-sub">Choose what ZIVO can use</span></div><button class="tool-menu-action" id="webSearchBtn" onclick="toggleWebSearch()" aria-pressed="false"><span class="tool-menu-icon">⌕</span><span><b>Web search</b><small>Find current information online</small></span><span class="tool-check">○</span></button><button class="tool-menu-action" id="researchModeBtn" onclick="toggleResearchMode()" aria-pressed="false"><span class="tool-menu-icon">✦</span><span><b>Research mode</b><small>Read sources and prepare a report</small></span><span class="tool-check">○</span></button><button class="tool-menu-action" onclick="showDashboard();toggleToolsMenu(false)"><span class="tool-menu-icon">▦</span><span><b>Dashboard studio</b><small>Build interactive data dashboards</small></span><span class="tool-check">↗</span></button></div><div class="compose-tools"><div class="tool-left"><button class="toolbtn attach-action" onclick="document.getElementById('chatFile').click()" title="Attach files and images" aria-label="Attach files">＋</button><button class="tools-trigger" id="toolsMenuToggle" onclick="toggleToolsMenu()" aria-expanded="false" aria-controls="toolsMenu"><span>☷</span> Tools <span id="toolsStatus" class="tools-status"></span> <span class="tools-chevron">⌄</span></button></div><div class="tool-right"><select id="voiceLanguage" class="voice-language" aria-label="Speech recognition language" title="Speech language"><option value="en-IN">EN</option><option value="ta-IN">தமிழ்</option><option value="hi-IN">हिन्दी</option></select><button class="toolbtn voice-btn" id="voiceInputBtn" title="Start voice typing" onclick="voiceNotice()" aria-label="Start voice typing" aria-pressed="false">🎙</button><button class="send" id="sendBtn" onclick="sendMessage()" aria-label="Send message">↑</button></div></div></div><div class="hint">ZIVO can make mistakes. Check important information.</div></div>
+  <div class="composer-wrap"><div class="composer"><textarea id="messageInput" rows="1" placeholder="Message ZIVO AI..." oninput="resizeInput(this)" onkeydown="inputKey(event)"></textarea><div id="commandPalette" class="command-palette" hidden role="listbox" aria-label="Commands"></div><div id="commandHint" class="command-hint">Type @ for tools or / for response commands</div><input id="chatFile" type="file" multiple hidden accept="image/*,.pdf,.docx,.xlsx,.xls,.csv,.json,.txt,.md,.html,.xml,.js,.ts,.jsx,.tsx,.css,.py,.java,.c,.cpp,.h,.sql,.log,.yaml,.yml,.toml,.ini"><div id="attachmentList" style="display:none;gap:6px;flex-wrap:wrap;padding:5px 4px;color:#c7cad2;font-size:12px"></div><div class="tools-menu" id="toolsMenu" hidden><div class="tools-menu-head"><span>Workspace tools</span><span class="tools-menu-sub">Choose what ZIVO can use</span></div><button class="tool-menu-action" id="webSearchBtn" onclick="toggleWebSearch()" aria-pressed="false"><span class="tool-menu-icon">⌕</span><span><b>Web search</b><small>Find current information online</small></span><span class="tool-check">○</span></button><button class="tool-menu-action" id="researchModeBtn" onclick="toggleResearchMode()" aria-pressed="false"><span class="tool-menu-icon">✦</span><span><b>Research mode</b><small>Read sources and prepare a report</small></span><span class="tool-check">○</span></button><button class="tool-menu-action" onclick="showDashboard();toggleToolsMenu(false)"><span class="tool-menu-icon">▦</span><span><b>Dashboard studio</b><small>Build interactive data dashboards</small></span><span class="tool-check">↗</span></button></div><div class="compose-tools"><div class="tool-left"><button class="toolbtn attach-action" onclick="document.getElementById('chatFile').click()" title="Attach files and images" aria-label="Attach files">＋</button><button class="tools-trigger" id="toolsMenuToggle" onclick="toggleToolsMenu()" aria-expanded="false" aria-controls="toolsMenu"><span>☷</span> Tools <span id="toolsStatus" class="tools-status"></span> <span class="tools-chevron">⌄</span></button></div><div class="tool-right"><select id="voiceLanguage" class="voice-language" aria-label="Speech recognition language" title="Speech language"><option value="en-IN">EN</option><option value="ta-IN">தமிழ்</option><option value="hi-IN">हिन्दी</option></select><button class="toolbtn voice-btn" id="voiceInputBtn" title="Voice typing" onclick="voiceNotice()" aria-label="Voice typing" aria-pressed="false">🎙</button><button class="live-talk-btn" id="liveTalkBtn" onclick="toggleLiveTalk()" title="Hands-free Live Talk">Live</button><button class="realtime-talk-btn" id="realtimeTalkBtn" onclick="toggleRealtimeTalk()" title="Low-latency Realtime voice">⚡</button><button class="send" id="sendBtn" onclick="sendMessage()" aria-label="Send message">↑</button></div></div></div><div class="hint">ZIVO can make mistakes. Check important information.</div></div>
  </div>
  <section class="dashboard-view" id="dashboardView">
   <div class="dash-head"><div><h2>Dashboard workspace</h2><p>Explore your data, build reports and turn numbers into decisions.</p></div><div class="dash-actions"><button class="secondary" onclick="showChat()">← Back to chat</button><button class="primary" onclick="saveDashboard()">Save report</button></div></div>
@@ -578,8 +580,8 @@ async function sendMessage(){
   let reply=data.reply||data.response||"I couldn't create a response. Please try again.";
   
   if(data.researchMode&&(!data.sources?.length)){reply+="\n\n*Research note: no relevant readable webpages were retrieved for this request.*"}
-  pending.classList.remove("typing");renderMessageContent(pending,reply);if(data.sources?.length)renderResearchSources(pending,data.sources);messages.push({role:"assistant",content:reply,displayContent:reply,sources:data.sources||[]});persistConversation();
- }catch(err){pending.classList.remove("typing");const errorText="I couldn't connect to the AI service: "+err.message;renderMessageContent(pending,errorText);messages.push({role:"assistant",content:errorText,displayContent:errorText});persistConversation()}
+  pending.classList.remove("typing");renderMessageContent(pending,reply);if(data.sources?.length)renderResearchSources(pending,data.sources);messages.push({role:"assistant",content:reply,displayContent:reply,sources:data.sources||[]});persistConversation();if(liveTalkActive)speakLiveTalkReply(reply);
+ }catch(err){pending.classList.remove("typing");const errorText="I couldn't connect to the AI service: "+err.message;renderMessageContent(pending,errorText);messages.push({role:"assistant",content:errorText,displayContent:errorText});persistConversation();if(liveTalkActive)speakLiveTalkReply(errorText)}
  finally{$("sendBtn").disabled=false;$("chatArea").scrollTop=$("chatArea").scrollHeight;const elapsed=Math.max(1,Math.round((Date.now()-startedAt)/1000));if(pending&&!pending.querySelector(".response-time")){const meta=document.createElement("div");meta.className="response-time";meta.textContent="Answered in "+elapsed+"s";pending.appendChild(meta)}}
 }
 function detectImageRequest(text){
@@ -670,6 +672,68 @@ function voiceNotice(){
  recognition.onend=()=>{if(zivoSpeechRecognition===recognition)zivoSpeechRecognition=null;setRecording(false);resizeInput(input);input.focus();};
  try{recognition.start();}catch(error){zivoSpeechRecognition=null;setRecording(false);alert("Could not start voice typing. Please try again.");}
 }
+
+let liveTalkActive=false,liveTalkWaiting=false,liveTalkRecognition=null;
+function setLiveTalkUI(active){const b=$("liveTalkBtn");if(b){b.classList.toggle("active",active);b.textContent=active?"Stop":"Live";b.title=active?"Stop Live Talk":"Start hands-free Live Talk";}const lang=$("voiceLanguage");if(lang)lang.disabled=active;}
+function stopLiveTalk(){liveTalkActive=false;liveTalkWaiting=false;if(liveTalkRecognition){try{liveTalkRecognition.onend=null;liveTalkRecognition.stop();}catch(_){}liveTalkRecognition=null;}if("speechSynthesis"in window)speechSynthesis.cancel();setLiveTalkUI(false);}
+function startLiveTalkListening(){
+ if(!liveTalkActive||liveTalkWaiting||liveTalkRecognition)return;
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){stopLiveTalk();alert("Live Talk needs speech recognition. Try Google Chrome on Android.");return;}
+ const rec=new SR();liveTalkRecognition=rec;rec.lang=$("voiceLanguage")?.value||"en-IN";rec.continuous=false;rec.interimResults=false;rec.maxAlternatives=1;
+ let gotSpeech=false;
+ rec.onstart=()=>{const b=$("liveTalkBtn");if(b)b.textContent="Listening…";};
+ rec.onresult=e=>{const spoken=Array.from(e.results).map(r=>r[0]?.transcript||"").join(" ").trim();if(!spoken)return;gotSpeech=true;liveTalkWaiting=true;const input=$("messageInput");input.value=spoken;resizeInput(input);sendMessage();};
+ rec.onerror=e=>{if(e.error==="not-allowed"||e.error==="service-not-allowed"){stopLiveTalk();alert("Allow microphone access for ZIVO to use Live Talk.");}else if(e.error==="audio-capture"){stopLiveTalk();alert("No microphone was detected.");}else if(e.error!=="no-speech"&&e.error!=="aborted"){showActionToast("Live Talk microphone error: "+e.error);}};
+ rec.onend=()=>{if(liveTalkRecognition===rec)liveTalkRecognition=null;if(liveTalkActive&&!liveTalkWaiting)setTimeout(startLiveTalkListening,gotSpeech?150:450);};
+ try{rec.start();}catch(e){liveTalkRecognition=null;if(liveTalkActive)setTimeout(startLiveTalkListening,700);}
+}
+function speakLiveTalkReply(text){
+ if(!liveTalkActive)return;
+ if(!("speechSynthesis"in window)){stopLiveTalk();alert("Spoken replies are not supported in this browser.");return;}
+ speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(String(text||""));
+ utterance.lang=$("voiceLanguage")?.value||"en-IN";utterance.rate=1;utterance.onend=()=>{if(liveTalkActive){liveTalkWaiting=false;startLiveTalkListening();}};utterance.onerror=()=>{if(liveTalkActive){liveTalkWaiting=false;startLiveTalkListening();}};
+ speechSynthesis.speak(utterance);const b=$("liveTalkBtn");if(b)b.textContent="Speaking…";
+}
+function toggleLiveTalk(){
+ if(liveTalkActive){stopLiveTalk();return;}
+ if(!(window.SpeechRecognition||window.webkitSpeechRecognition)||!("speechSynthesis"in window)){alert("Live Talk needs speech recognition and speech synthesis. Try the latest Chrome browser.");return;}
+ stopRealtimeTalk();liveTalkActive=true;liveTalkWaiting=false;setLiveTalkUI(true);startLiveTalkListening();
+}
+let zivoRealtime={pc:null,dc:null,stream:null,audio:null,active:false};
+function stopRealtimeTalk(){
+ const old=zivoRealtime;zivoRealtime={pc:null,dc:null,stream:null,audio:null,active:false};
+ try{old.dc?.close();old.pc?.close();old.stream?.getTracks().forEach(t=>t.stop());if(old.audio){old.audio.pause();old.audio.srcObject=null;old.audio.remove();}}catch(_){}
+ const b=$("realtimeTalkBtn");if(b){b.classList.remove("active");b.textContent="⚡";b.title="Start Realtime voice";}
+}
+function waitForIce(pc){if(pc.iceGatheringState==="complete")return Promise.resolve();return new Promise(resolve=>{const done=()=>{if(pc.iceGatheringState==="complete"){pc.removeEventListener("icegatheringstatechange",done);resolve();}};pc.addEventListener("icegatheringstatechange",done);setTimeout(resolve,5000);});}
+function handleRealtimeEvent(event){
+ if(event.type==="conversation.item.input_audio_transcription.completed"&&event.transcript){const t=event.transcript.trim();if(t){messages.push({role:"user",content:t,displayContent:t});persistConversation();addMessage("user",t);}}
+ if(event.type==="response.output_audio_transcript.done"&&event.transcript){const t=event.transcript.trim();if(t){messages.push({role:"assistant",content:t,displayContent:t});persistConversation();addMessage("assistant",t);}}
+ if(event.type==="error"){const msg=event.error?.message||"Realtime voice error";showActionToast(msg.slice(0,140));}
+}
+async function toggleRealtimeTalk(){
+ if(zivoRealtime.active){stopRealtimeTalk();return;}
+ stopLiveTalk();const button=$("realtimeTalkBtn");button.disabled=true;button.textContent="…";
+ try{
+  const tokenResponse=await fetch(backendUrl+"/api/realtime/session",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({})});
+  const tokenData=await tokenResponse.json();if(!tokenResponse.ok)throw Error(tokenData.error||"Realtime voice is not configured.");
+  if(!tokenData.client_secret)throw Error("Realtime service did not return a temporary session key.");
+  if(!navigator.mediaDevices?.getUserMedia||!window.RTCPeerConnection)throw Error("This browser does not support realtime audio. Use a recent Chrome browser.");
+  const stream=await navigator.mediaDevices.getUserMedia({audio:true});const pc=new RTCPeerConnection();stream.getTracks().forEach(track=>pc.addTrack(track,stream));
+  const audio=document.createElement("audio");audio.autoplay=true;audio.playsInline=true;audio.style.display="none";document.body.appendChild(audio);
+  pc.ontrack=e=>{audio.srcObject=e.streams[0];audio.play().catch(()=>{});};
+  const dc=pc.createDataChannel("oai-events");dc.onmessage=e=>{try{handleRealtimeEvent(JSON.parse(e.data));}catch(_){}};
+  zivoRealtime={pc,dc,stream,audio,active:false};const offer=await pc.createOffer();await pc.setLocalDescription(offer);await waitForIce(pc);
+  const answer=await fetch("https://api.openai.com/v1/realtime/calls",{method:"POST",headers:{"Authorization":"Bearer "+tokenData.client_secret,"Content-Type":"application/sdp"},body:pc.localDescription.sdp});
+  const answerSdp=await answer.text();if(!answer.ok)throw Error("Realtime connection failed ("+answer.status+"): "+answerSdp.slice(0,180));
+  await pc.setRemoteDescription({type:"answer",sdp:answerSdp});zivoRealtime.active=true;
+  button.classList.add("active");button.textContent="■";button.title="Stop Realtime voice";pc.onconnectionstatechange=()=>{if(["failed","closed"].includes(pc.connectionState))stopRealtimeTalk();};
+  showActionToast("Realtime voice connected. Start speaking.");
+ }catch(error){stopRealtimeTalk();alert(error.message||"Could not start Realtime voice.");}
+ finally{button.disabled=false;}
+}
+
 function showFiles(){showDashboard();setTimeout(()=>$("file")?.click(),100)}
 function escapeHTML(v){return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 $("file").addEventListener("change",async e=>{const file=e.target.files[0];if(!file)return;try{const buffer=await file.arrayBuffer();let data;if(file.name.toLowerCase().endsWith(".json")){const parsed=JSON.parse(new TextDecoder().decode(buffer));data=Array.isArray(parsed)?parsed:parsed.data||parsed.records}else{const wb=XLSX.read(buffer,{type:"array"});data=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:null})}if(!Array.isArray(data)||!data.length)throw Error("No tabular records found.");rows=data;headers=Object.keys(rows[0]);filtered=rows;$("status").textContent="Loaded "+file.name+": "+rows.length+" rows and "+headers.length+" columns. Ready to analyze.";await generate()}catch(err){$("status").textContent="Upload error: "+err.message}});
