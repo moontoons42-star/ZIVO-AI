@@ -141,27 +141,27 @@ async function searchWeb(query) {
   const q=String(query||"").trim().slice(0,240);
   if(!q) return {results:[],providers:[],error:"No search query provided."};
   const decode=s=>String(s||"")
-    .replace(/<script[\\s\\S]*?<\\/script>/gi," ")
-    .replace(/<style[\\s\\S]*?<\\/style>/gi," ")
+    .replace(/<script[\s\S]*?<\/script>/gi," ")
+    .replace(/<style[\s\S]*?<\/style>/gi," ")
     .replace(/<[^>]*>/g," ")
     .replace(/&amp;/g,"&").replace(/&quot;/g,'"')
     .replace(/&#x27;|&#39;/g,"'").replace(/&lt;/g,"<").replace(/&gt;/g,">")
-    .replace(/&#(\\d+);/g,(_,n)=>String.fromCodePoint(Number(n)))
-    .replace(/\\s+/g," ").trim();
+    .replace(/&#(\d+);/g,(_,n)=>String.fromCodePoint(Number(n)))
+    .replace(/\s+/g," ").trim();
   const headers={"user-agent":"Mozilla/5.0 (compatible; ZIVOAI/1.0; +https://zivo-ai.moontoons42.workers.dev)","accept":"text/html,application/json"};
   const jobs=[
     (async()=>{
       const r=await fetch("https://html.duckduckgo.com/html/?q="+encodeURIComponent(q),{headers,signal:AbortSignal.timeout(6500)});
       if(!r.ok)throw Error("HTTP "+r.status);
       const html=(await r.text()).slice(0,900000),out=[];
-      const re=/<a[^>]*class=["'][^"']*result__a[^"']*["'][^>]*href=["']([^"']+)["'][^>]*>([\\s\\S]*?)<\\/a>/gi;
+      const re=/<a[^>]*class=["'][^"']*result__a[^"']*["'][^>]*href=["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi;
       let m;
       while((m=re.exec(html))&&out.length<6){
         let url=m[1].replace(/&amp;/g,"&");
         try{const u=new URL(url,"https://duckduckgo.com");url=u.searchParams.get("uddg")||url;}catch{}
-        if(!/^https?:\\/\\//i.test(url))continue;
+        if(!/^https?:\/\//i.test(url))continue;
         const tail=html.slice(re.lastIndex,re.lastIndex+1800);
-        const sm=tail.match(/class=["'][^"']*result__snippet[^"']*["'][^>]*>([\\s\\S]*?)<\\/[^>]+>/i);
+        const sm=tail.match(/class=["'][^"']*result__snippet[^"']*["'][^>]*>([\s\S]*?)<\/[^>]+>/i);
         out.push({title:decode(m[2]).slice(0,180),url,snippet:decode(sm?.[1]||"").slice(0,420),provider:"DuckDuckGo"});
       }
       return {provider:"DuckDuckGo",results:out};
@@ -170,11 +170,11 @@ async function searchWeb(query) {
       const r=await fetch("https://www.bing.com/search?q="+encodeURIComponent(q),{headers,signal:AbortSignal.timeout(6500)});
       if(!r.ok)throw Error("HTTP "+r.status);
       const html=(await r.text()).slice(0,900000),out=[];
-      const blocks=html.match(/<li[^>]*class=["'][^"']*b_algo[^"']*["'][^>]*>[\\s\\S]*?<\\/li>/gi)||[];
+      const blocks=html.match(/<li[^>]*class=["'][^"']*b_algo[^"']*["'][^>]*>[\s\S]*?<\/li>/gi)||[];
       for(const block of blocks.slice(0,6)){
-        const a=block.match(/<h2[^>]*>\\s*<a[^>]*href=["'](https?:[^"']+)["'][^>]*>([\\s\\S]*?)<\\/a>/i);
+        const a=block.match(/<h2[^>]*>\s*<a[^>]*href=["'](https?:[^"']+)["'][^>]*>([\s\S]*?)<\/a>/i);
         if(!a)continue;
-        const p=block.match(/<p[^>]*>([\\s\\S]*?)<\\/p>/i);
+        const p=block.match(/<p[^>]*>([\s\S]*?)<\/p>/i);
         out.push({title:decode(a[2]).slice(0,180),url:a[1].replace(/&amp;/g,"&"),snippet:decode(p?.[1]||"").slice(0,420),provider:"Bing"});
       }
       return {provider:"Bing",results:out};
@@ -199,7 +199,7 @@ async function searchWeb(query) {
   const seen=new Set(),results=[];
   for(const item of all){
     let key;
-    try{const u=new URL(item.url);u.hash="";key=u.hostname.replace(/^www\\./,"")+u.pathname.replace(/\\/$/,"");}catch{continue;}
+    try{const u=new URL(item.url);u.hash="";key=u.hostname.replace(/^www\./,"")+u.pathname.replace(/\/$/,"");}catch{continue;}
     if(seen.has(key))continue;
     seen.add(key);results.push(item);
   }
