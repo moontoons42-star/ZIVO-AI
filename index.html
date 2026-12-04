@@ -498,12 +498,13 @@ async function sendMessage(){
  try{
   const apiMessages=messages.slice(-12).map(m=>({role:m.role,content:m.content}));
   // Send the most recently generated image with the user's follow-up so the vision model can actually inspect it.
-  const lastGeneratedImage=sessionStorage.getItem("zivoLastImage:"+(activeConversationId||"new"))||"";
-  const lastApiMessage=apiMessages.at(-1);
-  if(lastGeneratedImage&&lastApiMessage?.role==="user"&&/^data:image\/(png|jpeg|webp|gif);base64,/i.test(lastGeneratedImage)&&lastGeneratedImage.length<=5600000){
-   if(typeof lastApiMessage.content==="string")lastApiMessage.content=[{type:"text",text:lastApiMessage.content},{type:"image_url",image_url:{url:lastGeneratedImage}}];
-   else if(Array.isArray(lastApiMessage.content)&&!lastApiMessage.content.some(p=>p?.type==="image_url"))lastApiMessage.content.push({type:"image_url",image_url:{url:lastGeneratedImage}});
-  }
+   const lastGeneratedImage=sessionStorage.getItem("zivoLastImage:"+(activeConversationId||"new"))||"";
+   const lastApiMessage=apiMessages.at(-1);
+   // Compress the generated image before sending it to the vision model to keep requests small.
+   if(lastGeneratedImage&&lastApiMessage?.role==="user"&&!Array.isArray(lastApiMessage.content)){
+    const visionImage=await prepareImageReference(lastGeneratedImage);
+    if(visionImage&&visionImage.length<=1800000)lastApiMessage.content=[{type:"text",text:lastApiMessage.content},{type:"image_url",image_url:{url:visionImage}}];
+   }
   const response=await fetch(backendUrl+"/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:apiMessages,timezone:Intl.DateTimeFormat().resolvedOptions().timeZone||"UTC",webSearch:localStorage.getItem("zivoWebSearch")==="true"||localStorage.getItem("zivoResearchMode")==="true",researchMode:localStorage.getItem("zivoResearchMode")==="true",personalitySettings:getAIPersonalitySettings(),stream:true})});
   const data=await readChatResponse(response,partial=>{pending.classList.remove("typing");pending.textContent=partial;});
   let reply=data.reply||data.response||"I couldn't create a response. Please try again.";
@@ -516,7 +517,7 @@ async function sendMessage(){
 function detectImageRequest(text){
  const value=String(text||"").trim();if(!value)return null;
  const hasVisualNoun=/\b(image|picture|photo|photograph|artwork|illustration|drawing|painting|logo|poster|wallpaper|thumbnail|banner|icon|avatar|portrait|cover|sticker|graphic|visual|scene|character|mockup|background|landscape|dragon|animal|person|building|city|design|art)\b/i.test(value);
- const priorEdit=/^(please\\s+)?(make it|make this|change it|change the|edit it|add\\b|remove\\b|replace\\b|try\\b|another version|different style|brighter|darker|more realistic|less realistic|put\\b|turn it|convert it|keep the|give it|do that|same but|instead|something different|different one|new version)/i.test(value);
+  const priorEdit=/^(please\s+)?(make it|make this|change it|change the|edit it|add\b|remove\b|replace\b|try\b|another version|different style|brighter|darker|more realistic|less realistic|put\b|turn it|convert it|keep the|give it|do that|same but|instead|something different|different one|new version)/i.test(value);
  const priorImage=[...$("chatArea").querySelectorAll(".image-result img")].at(-1)?.src||sessionStorage.getItem("zivoLastImage:"+(activeConversationId||"new"))||"";
  if(priorEdit&&priorImage)return{prompt:"Edit the supplied reference image. Preserve the original subject, identity, composition and details unless the user explicitly asks to change them. Apply only this requested change: "+value,referenceImage:priorImage};
  const startsWithVisualVerb=/^(please\s+)?(draw|paint|illustrate|render|generate|create|make|design|produce)\b/i.test(value);
