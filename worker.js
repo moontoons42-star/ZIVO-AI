@@ -231,7 +231,8 @@ async function chat(request, env) {
   }).filter(Boolean);
   if(!messages.length||messages[messages.length-1].role!=="user")return json({error:"Enter a message or attach a supported file."},400);
   let sources=[];
-  let webContext="";\n  let searchProviders=[];
+  let webContext="";
+  let searchProviders=[];
   if(body.webSearch===true){
     const last=messages[messages.length-1];
     const query=typeof last.content==="string"?last.content:(Array.isArray(last.content)?last.content.find(p=>p?.type==="text")?.text:"");
