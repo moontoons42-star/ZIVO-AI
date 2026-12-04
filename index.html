@@ -508,12 +508,14 @@ async function sendMessage(){
 }
 function detectImageRequest(text){
  const value=String(text||"").trim();
- const followup=/^(make it|change it|edit it|add |remove |replace |change the|make the|try a|another version|different style|brighter|darker|more realistic|less realistic)/i.test(value);
- if(followup){const prior=[...messages].reverse().find(m=>m.role==="assistant"&&String(m.content||"").startsWith("[Generated image:"));if(prior){const match=String(prior.content).match(/^\[Generated image: ([\s\S]*?)\]$/);return match?{prompt:match[1]+". Apply this change: "+value}:null;}}
- const intent=/\b(create|generate|draw|design|make|illustrate|paint|render|produce)\b/i.test(value)||/^\/image\b/i.test(value);
- const subject=/\b(image|picture|photo|photograph|artwork|illustration|drawing|painting|logo|poster|wallpaper|thumbnail|banner|icon|avatar|portrait|cover|sticker|graphic|visual|scene|character|mockup)\b/i.test(value);
- if(!intent||(!subject&&!/\b(draw|paint|illustrate|render)\b/i.test(value)))return null;
- return {prompt:value.replace(/^\/image\s*/i,"").slice(0,1800)};
+ if(!value)return null;
+ const priorEdit=/^(make it|change it|edit it|add |remove |replace |change the|make the|try a|another version|different style|brighter|darker|more realistic|less realistic)/i.test(value);
+ if(priorEdit){const prior=[...messages].reverse().find(m=>m.role==="assistant"&&String(m.content||"").startsWith("[Generated image:"));if(prior){const match=String(prior.content).match(/^\[Generated image: ([\s\S]*?)\]$/);if(match)return{prompt:match[1]+". Apply this change: "+value};}}
+ const startsWithVisualVerb=/^(please\s+)?(draw|paint|illustrate|render|generate|create|make|design|produce)\b/i.test(value);
+ const hasVisualNoun=/\b(image|picture|photo|photograph|artwork|illustration|drawing|painting|logo|poster|wallpaper|thumbnail|banner|icon|avatar|portrait|cover|sticker|graphic|visual|scene|character|mockup|background|landscape|dragon|animal|person|building|city)\b/i.test(value);
+ const slashImage=/^\/image\b/i.test(value);
+ if(!slashImage&&!startsWithVisualVerb&&!(hasVisualNoun&&/\b(want|need|show|create|generate|make)\b/i.test(value)))return null;
+ return{prompt:value.replace(/^\/image\s*/i,"").slice(0,1800)};
 }
 async function handleImageRequest(text,intent){
  const attachments=pendingAttachments.splice(0);renderAttachments();const images=attachments.filter(a=>a.kind==="image");const textFiles=attachments.filter(a=>a.kind==="text");
