@@ -200,7 +200,7 @@ function extractPage(raw,type,url) {
   return {read:!!text,text:text.slice(0,5600),title,url};
 }
 const ZIVO_CODE_SEARCH_CACHE = new Map();
-async function searchWeb(query, researchMode=false, fastOnly=false) {
+async function searchWeb(query, researchMode=false, fastOnly=false, publicSearch=false) {
   const q=String(query||"").trim().slice(0,240);
   if(!q)return {results:[],providers:[],error:"No search query provided."};
   const cacheKey=q.toLowerCase();
@@ -270,8 +270,8 @@ async function searchWeb(query, researchMode=false, fastOnly=false) {
   ranked.sort((a,b)=>b.relevanceScore-a.relevanceScore||b.trustScore-a.trustScore);
   const minimum=isIscSyllabus?1:(terms.length>=3?2:1);
   const filtered=ranked.filter(x=>x.matchedTerms>=minimum);
-  const chosen=filtered.slice(0,researchMode?3:2);
-  if(fastOnly){const value={results:chosen.slice(0,3).map(x=>({...x,pageRead:false,pageText:""})),providers,error:chosen.length?null:"No relevant code references found."};ZIVO_CODE_SEARCH_CACHE.set(cacheKey,{time:Date.now(),value});if(ZIVO_CODE_SEARCH_CACHE.size>60)ZIVO_CODE_SEARCH_CACHE.delete(ZIVO_CODE_SEARCH_CACHE.keys().next().value);return value;}
+  const chosen=filtered.slice(0,publicSearch?8:(researchMode?3:2));
+  if(fastOnly){const value={results:chosen.slice(0,publicSearch?8:3).map(x=>({...x,pageRead:false,pageText:""})),providers,error:chosen.length?null:"No relevant code references found."};ZIVO_CODE_SEARCH_CACHE.set(cacheKey,{time:Date.now(),value});if(ZIVO_CODE_SEARCH_CACHE.size>60)ZIVO_CODE_SEARCH_CACHE.delete(ZIVO_CODE_SEARCH_CACHE.keys().next().value);return value;}
   const pages=await Promise.all(chosen.map(async item=>{
     const page=await readWebPage(item.url);
     return {...item,pageRead:page.read,pageTitle:page.title||"",pageText:page.read?page.text:"",pageReadNote:page.reason||""};
@@ -601,6 +601,12 @@ export default {
     }
     if (url.pathname === "/health" && request.method === "GET") {
       return json({ status: "ok", service: APP_NAME, ai_configured: Boolean(env.AI || env.OPENAI_API_KEY) });
+    }
+    if (url.pathname === "/api/search" && request.method === "GET") {
+      const query = (url.searchParams.get("q") || "").trim().slice(0, 240);
+      if (!query) return json({error:"Enter something to search."},400);
+      try { const found = await searchWeb(query, false, true, true); return json({query,results:found.results||[],providers:found.providers||[],error:found.error||null}); }
+      catch (error) { return json({query,results:[],error:"Search is temporarily unavailable. Try again."},502); }
     }
     if (url.pathname === "/api/chat" && request.method === "POST") return chat(request, env);
     if (url.pathname === "/api/realtime/session" && request.method === "POST") return createRealtimeSession(request, env);
