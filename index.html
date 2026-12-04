@@ -408,6 +408,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
  <button class="side-action primary-side" onclick="newChat()"><span class="ico">＋</span> New chat</button>
  <div class="nav-section"><div class="side-label">Workspace</div>
   <button class="side-action" onclick="showDashboard()"><span class="ico">▦</span> Dashboard studio</button>
+  <a class="side-action" href="/apps"><span class="ico">▣</span> ZIVO Apps store</a>
   <button class="side-action" onclick="showCodeStudio()"><span class="ico">⌘</span> Code studio</button>
   <button class="side-action" onclick="showFiles()"><span class="ico">↥</span> Files & analysis</button><button class="side-action" onclick="showPlugins()"><span class="ico">✧</span> Plugins & GPTs</button>
  </div>
@@ -416,7 +417,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 </aside>
 <div class="mobile-overlay" id="overlay" onclick="toggleSidebar()"></div>
 <main class="main">
- <header class="topbar"><div class="top-left"><button class="iconbtn mobile-menu" onclick="toggleSidebar()" aria-label="Open menu">☰</button><button class="model-select" onclick="showChat()">ZIVO AI <span class="model-caret">⌄</span></button><span class="topbar-context">Assistant</span></div><div class="top-actions"><button class="topbar-link" onclick="showSettings()">Workspace settings</button><button class="iconbtn top-new-chat" onclick="newChat()" aria-label="New chat" title="New chat">＋</button></div></header>
+ <header class="topbar"><div class="top-left"><button class="iconbtn mobile-menu" onclick="toggleSidebar()" aria-label="Open menu">☰</button><button class="model-select" onclick="showChat()">ZIVO AI <span class="model-caret">⌄</span></button><span class="topbar-context">Assistant</span></div><div class="top-actions"><a class="topbar-link" href="/apps" style="text-decoration:none">ZIVO Apps</a><button class="topbar-link" onclick="showSettings()">Workspace settings</button><button class="iconbtn top-new-chat" onclick="newChat()" aria-label="New chat" title="New chat">＋</button></div></header>
  <div class="content" id="chatView">
   <section class="welcome" id="welcome"><div class="orb">✦</div><h1>AI chat, dashboards and coding in one workspace</h1><p>Chat with AI, analyze files and images, build interactive dashboards, and get coding help in one workspace.</p>
    <div class="suggestions">
