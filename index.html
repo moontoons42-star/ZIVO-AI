@@ -546,7 +546,7 @@ async function handleImageRequest(text,intent){
   const card=document.createElement("div");card.className="image-result";const img=document.createElement("img");img.src=data.image;img.alt=prompt;img.loading="lazy";
   const footer=document.createElement("div");footer.className="image-result-footer";const caption=document.createElement("span");caption.textContent=inputImages.length?"Edited with your reference":"Created with ZIVO AI";
   const download=document.createElement("a");download.href=data.image;download.download="zivo-ai-image.png";download.textContent="↓ Download";footer.append(caption,download);card.append(img,footer);pending.append(card);
-  try{sessionStorage.setItem("zivoLastImage:"+(activeConversationId||"new"),data.image)}catch(_){}messages.push({role:"assistant",content:"[Generated image: "+prompt.slice(0,700)+"]",displayContent:"Generated an image: "+prompt.slice(0,300)});persistConversation();
+  messages.push({role:"assistant",content:"[Generated image: "+prompt.slice(0,700)+"]",displayContent:"Generated an image: "+prompt.slice(0,300)});persistConversation();try{sessionStorage.setItem("zivoLastImage:"+(activeConversationId||"new"),data.image)}catch(_){}
  }catch(error){pending.classList.remove("typing");pending.textContent="I couldn't create that image: "+error.message;messages.push({role:"assistant",content:pending.textContent,displayContent:pending.textContent});persistConversation();}
  finally{$("sendBtn").disabled=false;$("chatArea").scrollTop=$("chatArea").scrollHeight;}
 }
