@@ -509,11 +509,15 @@ async function generateImage(request, env) {
     if (!prompt) return json({ error: "Please provide an image description." }, 400);
     if (!env.AI) return json({ error: "Cloudflare Workers AI is not configured for this app." }, 503);
     const inputImages = Array.isArray(body.inputImages) ? body.inputImages.slice(0, 4) : [];
+    const hasReference = inputImages.length > 0;
+    const modelPrompt = (hasReference
+      ? "Edit the provided reference image. Treat image 0 as the primary source. Preserve the same main subject, identity, facial features, clothing, pose, framing, and visual style unless the user explicitly requests a change. Make only the requested changes. "
+      : "Create a polished, high-quality image. Follow the user's requested subject, scene, composition, style, colors, and details as closely as possible. Do not add unrelated objects or text. ") + prompt;
     const form = new FormData();
-    form.append("prompt", prompt);
+    form.append("prompt", modelPrompt.slice(0, 3000));
     form.append("width", "1024");
     form.append("height", "768");
-    form.append("guidance", "4.5");
+    form.append("guidance", "6.5");
     for (let i = 0; i < inputImages.length; i++) {
       const value = String(inputImages[i] || "");
       const match = value.match(/^data:(image\/(?:png|jpeg|webp));base64,([A-Za-z0-9+/=]+)$/i);
@@ -524,7 +528,7 @@ async function generateImage(request, env) {
       form.append("input_image_" + i, new Blob([bytes], { type: match[1] }), "reference-" + i + ".jpg");
     }
     const formResponse = new Response(form);
-    const result = await env.AI.run("@cf/black-forest-labs/flux-2-klein-4b", {
+    const result = await env.AI.run("@cf/black-forest-labs/flux-2-klein-9b", {
       multipart: { body: formResponse.body, contentType: formResponse.headers.get("content-type") }
     });
     let image = result?.image || result?.result?.image || result?.output?.image;
@@ -535,8 +539,8 @@ async function generateImage(request, env) {
       image = btoa(binary);
     }
     if (typeof image !== "string" || !image.length) return json({ error: "The image model returned an unexpected response. Please try again." }, 502);
-    if (image.startsWith("data:")) return json({ image, model: "@cf/black-forest-labs/flux-2-klein-4b" });
-    return json({ image: "data:image/png;base64," + image, model: "@cf/black-forest-labs/flux-2-klein-4b" });
+    if (image.startsWith("data:")) return json({ image, model: "@cf/black-forest-labs/flux-2-klein-9b" });
+    return json({ image: "data:image/png;base64," + image, model: "@cf/black-forest-labs/flux-2-klein-9b" });
   } catch (error) {
     return json({ error: "Image generation failed: " + String(error?.message || error).slice(0, 220) }, 500);
   }
