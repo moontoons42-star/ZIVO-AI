@@ -258,7 +258,52 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 .auth-config-note{font-size:11px;color:var(--muted);line-height:1.6;margin-top:12px}
 @media(max-width:480px){.auth-card{padding:21px 18px;border-radius:18px}.auth-card h2{font-size:21px}}
 
-.plugins-view{display:none;overflow:auto;padding:22px clamp(14px,3vw,36px) 48px;max-width:1450px;width:100%;margin:0 auto}.market-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;margin-bottom:18px}.market-head h2{font-size:25px;margin:0 0 6px}.market-head p{font-size:13px;color:var(--muted);margin:0;line-height:1.5}.market-tabs{display:flex;gap:7px;flex-wrap:wrap;margin:17px 0}.market-tab{border:1px solid var(--line);background:var(--panel);color:var(--text);padding:9px 14px;border-radius:20px;font-size:12px}.market-tab.active{background:#302747;border-color:#8b5cf6;color:#e7dcff}.market-search{width:100%;max-width:460px;padding:12px 14px;border-radius:11px;border:1px solid var(--line);background:var(--panel);color:var(--text)}.market-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}.market-card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:15px;display:flex;flex-direction:column;min-height:180px}.market-card-top{display:flex;align-items:center;gap:10px;margin-bottom:10px}.market-icon{width:40px;height:40px;display:grid;place-items:center;border-radius:12px;background:#302747;color:#e0d5ff;font-size:20px;flex:0 0 40px}.market-card h3{font-size:13px;margin:0 0 3px}.market-card small{font-size:10px;color:var(--muted)}.market-card p{font-size:12px;line-height:1.55;color:var(--muted);margin:0 0 14px;flex:1}.market-card button{min-height:40px;border:1px solid var(--line);border-radius:9px;background:#292929;color:var(--text);font-size:11px;font-weight:650}.market-note{font-size:11px;color:var(--muted);line-height:1.6;margin:14px 0}.market-empty{padding:28px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:12px}@media(max-width:600px){.plugins-view{padding:16px 12px 35px}.market-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.market-card{padding:11px;min-height:190px}.market-icon{width:34px;height:34px;flex-basis:34px}}</style></head>
+.plugins-view{display:none;overflow:auto;padding:22px clamp(14px,3vw,36px) 48px;max-width:1450px;width:100%;margin:0 auto}.market-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;margin-bottom:18px}.market-head h2{font-size:25px;margin:0 0 6px}.market-head p{font-size:13px;color:var(--muted);margin:0;line-height:1.5}.market-tabs{display:flex;gap:7px;flex-wrap:wrap;margin:17px 0}.market-tab{border:1px solid var(--line);background:var(--panel);color:var(--text);padding:9px 14px;border-radius:20px;font-size:12px}.market-tab.active{background:#302747;border-color:#8b5cf6;color:#e7dcff}.market-search{width:100%;max-width:460px;padding:12px 14px;border-radius:11px;border:1px solid var(--line);background:var(--panel);color:var(--text)}.market-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}.market-card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:15px;display:flex;flex-direction:column;min-height:180px}.market-card-top{display:flex;align-items:center;gap:10px;margin-bottom:10px}.market-icon{width:40px;height:40px;display:grid;place-items:center;border-radius:12px;background:#302747;color:#e0d5ff;font-size:20px;flex:0 0 40px}.market-card h3{font-size:13px;margin:0 0 3px}.market-card small{font-size:10px;color:var(--muted)}.market-card p{font-size:12px;line-height:1.55;color:var(--muted);margin:0 0 14px;flex:1}.market-card button{min-height:40px;border:1px solid var(--line);border-radius:9px;background:#292929;color:var(--text);font-size:11px;font-weight:650}.market-note{font-size:11px;color:var(--muted);line-height:1.6;margin:14px 0}.market-empty{padding:28px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:12px}@media(max-width:600px){.plugins-view{padding:16px 12px 35px}.market-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.market-card{padding:11px;min-height:190px}.market-icon{width:34px;height:34px;flex-basis:34px}}
+/* ZIVO professional quality pass — visual consistency, focus states and responsive polish */
+html{scroll-behavior:smooth}
+body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+button,input,textarea,select{-webkit-tap-highlight-color:transparent}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.sidebar{background:linear-gradient(180deg,var(--side),color-mix(in srgb,var(--side) 88%,var(--panel)));border-right:1px solid var(--line)}
+.brand-lockup{gap:10px}.brand-mark{box-shadow:0 5px 18px #0002}
+.side-action{min-height:42px;transition:background .16s ease,border-color .16s ease,color .16s ease,transform .16s ease}
+.side-action.active{background:var(--panel2);border-color:var(--line);color:var(--text);font-weight:650}
+.side-action.active .ico{color:var(--accent)}
+.side-action:active,.suggestion:active,.market-card button:active{transform:scale(.985)}
+.topbar{backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.topbar-context{padding:5px 9px;border:1px solid var(--line);border-radius:999px;background:var(--panel);font-size:11px;color:var(--muted)}
+.welcome h1{max-width:680px;line-height:1.16;text-wrap:balance}
+.welcome p{max-width:590px;line-height:1.65;text-wrap:pretty}
+.orb{border:1px solid color-mix(in srgb,var(--accent) 30%,var(--line))}
+.suggestion{box-shadow:0 5px 18px #0000000a;transition:transform .16s ease,border-color .16s ease,background .16s ease,box-shadow .16s ease}
+.suggestion:hover{box-shadow:0 10px 26px #00000018}.suggestion:focus-visible{border-color:var(--accent)}
+.composer-wrap{position:relative}
+.composer{box-shadow:0 12px 36px #00000018,0 1px 0 #ffffff08 inset}
+.composer:focus-within{border-color:color-mix(in srgb,var(--accent) 60%,var(--line));box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 12%,transparent),0 12px 36px #00000018}
+.composer textarea{min-height:32px}
+.send{transition:transform .15s ease,opacity .15s ease,background .15s ease}
+.send:not(:disabled):hover{transform:scale(1.05)}
+.chat-area{scroll-behavior:smooth;overscroll-behavior:contain}
+.message{animation:zivo-message-in .18s ease both}
+@keyframes zivo-message-in{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.message.assistant .bubble{line-height:1.78}
+.message .bubble p{max-width:78ch}
+.message .bubble h1,.message .bubble h2,.message .bubble h3{letter-spacing:-.025em}
+.assistant-actions{opacity:.72;transition:opacity .16s ease}
+.message:hover .assistant-actions,.message:focus-within .assistant-actions{opacity:1}
+.message-action{min-width:38px}
+.dash-card,.metric,.chartbox,.market-card,.code-panel,.settings-card{box-shadow:0 5px 20px #0000000a}
+.metric{transition:border-color .16s ease,transform .16s ease}
+.metric:hover{border-color:color-mix(in srgb,var(--accent) 45%,var(--line));transform:translateY(-1px)}
+.chartbox{overflow:hidden}
+.market-card{transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease}
+.market-card:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--accent) 45%,var(--line));box-shadow:0 12px 28px #00000018}
+.market-card button{transition:background .15s ease,border-color .15s ease}
+.market-card button:hover{border-color:var(--accent);background:var(--panel2)}
+#status,.hint,.side-note{line-height:1.55}
+@media(max-width:760px){.topbar-context{display:none}.assistant-actions{opacity:.96}.message-action{min-height:40px;min-width:40px}.side-action{min-height:46px}.composer-wrap{padding-bottom:max(20px,env(safe-area-inset-bottom))}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style></head>
 <body>
 <div class="shell">
 <aside class="sidebar" id="sidebar">
@@ -366,11 +411,19 @@ function renderMarketplace(){const q=($("marketSearch").value||"").toLowerCase()
 function marketUse(k){const prompts={search:"@web ",research:"@research ",image:"Create an image of ",vision:"Please analyze the last generated image in detail.",writing:"Help me write ",translate:"Translate this into English: ",math:"Solve this step by step: ",study:"Teach me this topic step by step: ",spreadsheet:"Analyze this spreadsheet and explain its key insights: ",ideas:"Help me brainstorm ideas for ",planner:"Create a practical step-by-step plan for ",api:"Help me connect an external API securely. Explain server-side authentication and setup.",github:"Help me work with my GitHub repository."};if(k==="api"){alert("This is a setup guide. No external API account is connected yet.");return}if(k==="github"){window.open("https://github.com/moontoons42-star/ZIVO-AI","_blank","noopener");return}showChat();$("messageInput").value=prompts[k]||"Help me with ";$("messageInput").focus()}
 function activateGPT(id){let own=JSON.parse(localStorage.getItem("zivoCustomGPTs")||"[]");let item=id.startsWith("builtin-")?ZIVO_GPTS[Number(id.slice(8))]:own.find(x=>x.id===id);if(!item)return;localStorage.setItem("zivoActiveGPT",JSON.stringify({name:item.name,instructions:item.instructions}));showChat();$("commandHint").textContent="Active GPT: "+item.name+" · Type your message below";$("messageInput").focus()}
 function createCustomGPT(){let name=prompt("Name your GPT:");if(!name||!name.trim())return;let description=prompt("What should this GPT help with?")||"A custom AI assistant";let instructions=prompt("Give your GPT instructions:")||("You are "+name+". Help the user with "+description);let own=JSON.parse(localStorage.getItem("zivoCustomGPTs")||"[]");own.push({id:"custom-"+Date.now(),icon:"✦",name:name.trim().slice(0,45),description:description.slice(0,180),instructions:instructions.slice(0,1800)});localStorage.setItem("zivoCustomGPTs",JSON.stringify(own));setMarketTab("mygpts")}
-function showPlugins(){$("chatView").style.display="none";$("dashboardView").style.display="none";$("dashboardView").classList.add("hidden");$("settingsView").style.display="none";$("settingsView").classList.add("hidden");$("codeView").style.display="none";$("pluginsView").style.display="block";renderMarketplace();toggleSidebarIfMobile()}
+function showPlugins(){setActiveWorkspace("plugins");$("chatView").style.display="none";$("dashboardView").style.display="none";$("dashboardView").classList.add("hidden");$("settingsView").style.display="none";$("settingsView").classList.add("hidden");$("codeView").style.display="none";$("pluginsView").style.display="block";renderMarketplace();toggleSidebarIfMobile()}
 
- function showChat(){$("chatView").style.display="flex";$("dashboardView").style.display="none";$("dashboardView").classList.add("hidden");$("settingsView").classList.add("hidden");$("codeView").style.display="none";$("pluginsView").style.display="none";toggleSidebarIfMobile()}
-function showDashboard(){$("chatView").style.display="none";$("dashboardView").classList.remove("hidden");$("dashboardView").style.display="block";$("settingsView").classList.add("hidden");$("codeView").style.display="none";$("pluginsView").style.display="none";toggleSidebarIfMobile()}
-function showSettings(){$("chatView").style.display="none";$("dashboardView").classList.add("hidden");$("dashboardView").style.display="none";$("settingsView").classList.remove("hidden");$("settingsView").style.display="block";$("codeView").style.display="none";$("pluginsView").style.display="none";loadSettings();toggleSidebarIfMobile()}
+ function setActiveWorkspace(view){
+ document.querySelectorAll("#sidebar .side-action").forEach(button=>{
+  const action=button.getAttribute("onclick")||"";
+  const active=(view==="dashboard"&&action.includes("showDashboard"))||(view==="code"&&action.includes("showCodeStudio"))||(view==="files"&&action.includes("showFiles"))||(view==="plugins"&&action.includes("showPlugins"))||(view==="settings"&&action.includes("showSettings"));
+  button.classList.toggle("active",active);
+  if(active)button.setAttribute("aria-current","page");else button.removeAttribute("aria-current");
+ });
+}
+function showChat(){setActiveWorkspace("chat");$("chatView").style.display="flex";$("dashboardView").style.display="none";$("dashboardView").classList.add("hidden");$("settingsView").classList.add("hidden");$("codeView").style.display="none";$("pluginsView").style.display="none";toggleSidebarIfMobile()}
+function showDashboard(){setActiveWorkspace("dashboard");$("chatView").style.display="none";$("dashboardView").classList.remove("hidden");$("dashboardView").style.display="block";$("settingsView").classList.add("hidden");$("codeView").style.display="none";$("pluginsView").style.display="none";toggleSidebarIfMobile()}
+function showSettings(){setActiveWorkspace("settings");$("chatView").style.display="none";$("dashboardView").classList.add("hidden");$("dashboardView").style.display="none";$("settingsView").classList.remove("hidden");$("settingsView").style.display="block";$("codeView").style.display="none";$("pluginsView").style.display="none";loadSettings();toggleSidebarIfMobile()}
 function toggleSidebarIfMobile(){if(innerWidth<=760){$("sidebar").classList.remove("open");$("overlay").classList.remove("show")}}
 function newChat(){persistConversation();messages=[];activeConversationId=null;$("chatArea").innerHTML="";$("chatArea").style.display="none";$("welcome").style.display="flex";$("messageInput").value="";resizeInput($("messageInput"));showChat();renderHistory()}
 function usePrompt(text){$("messageInput").value=text;sendMessage()}
@@ -637,7 +690,7 @@ function exportChatHistory(){try{const data=JSON.stringify({product:"ZIVO AI",ex
 function clearChatHistory(){if(!conversations.length){alert("There are no saved chats to delete.");return}if(!confirm("Delete all saved chats from this device? This cannot be undone."))return;conversations=[];messages=[];activeConversationId=null;localStorage.removeItem("zivoConversations");$("chatArea").innerHTML="";$("chatArea").style.display="none";$("welcome").style.display="flex";renderHistory();alert("All saved chats have been deleted.")}
 async function testApi(){try{const r=await fetch(backendUrl+"/health");const d=await r.json();$("apiStatus").textContent=r.ok?"Connected: "+d.service:"Connection failed";}catch(e){$("apiStatus").textContent="Connection failed: "+e.message}}
 
-function showCodeStudio(){ $("chatView").style.display="none";$("dashboardView").classList.add("hidden");$("dashboardView").style.display="none";$("settingsView").classList.add("hidden");$("settingsView").style.display="none";$("pluginsView").style.display="none";$("codeView").style.display="block";toggleSidebarIfMobile(); }
+function showCodeStudio(){setActiveWorkspace("code"); $("chatView").style.display="none";$("dashboardView").classList.add("hidden");$("dashboardView").style.display="none";$("settingsView").classList.add("hidden");$("settingsView").style.display="none";$("pluginsView").style.display="none";$("codeView").style.display="block";toggleSidebarIfMobile(); }
 function clearCode(){ $("codeEditor").value="";$("codePrompt").value="";$("codeResult").textContent="Editor cleared."; }
 function syncCodeFilename(){const name=$("codeFilename").value.trim()||"main.txt";$("codeFileLabel").textContent=name;}
 $("codeFilename").addEventListener("input",syncCodeFilename);
