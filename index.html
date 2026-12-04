@@ -307,6 +307,40 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 .voice-language{height:35px;max-width:76px;padding:0 7px;border:1px solid #414141;border-radius:10px;background:#252525;color:#ddd;font-size:11px;outline:none}.voice-language:disabled{opacity:.55}.voice-btn.recording{background:#5b252d!important;color:#fff!important;box-shadow:0 0 0 3px #ef444433;animation:zivoMicPulse 1.2s ease-in-out infinite}.voice-btn{font-size:16px!important}@keyframes zivoMicPulse{50%{box-shadow:0 0 0 6px #ef444422}}
 
 .live-talk-btn,.realtime-talk-btn{height:34px;border:1px solid #494949;border-radius:18px;padding:0 11px;background:#292929;color:#ddd;font-size:11px;font-weight:650;white-space:nowrap}.realtime-talk-btn{width:34px;padding:0;font-size:15px}.live-talk-btn.active,.realtime-talk-btn.active{background:#34264c;border-color:#8b5cf6;color:#e4d9ff}.live-talk-btn:disabled,.realtime-talk-btn:disabled{opacity:.5}.voice-language{max-width:70px}@media(max-width:430px){.tool-right{gap:4px}.live-talk-btn{padding:0 8px}.voice-language{max-width:58px;font-size:10px}}
+
+/* Composer layout repair: keep every control visible and prevent mobile overlap */
+.composer{min-width:0;overflow:visible}
+.composer textarea{display:block;min-width:0;width:100%;overflow-y:auto}
+.command-palette,.tools-menu{max-width:100%;z-index:30}
+.compose-tools{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;min-width:0}
+.tool-left,.tool-right{display:flex;align-items:center;gap:7px;min-width:0;flex-wrap:wrap}
+.tool-right{margin-left:auto;justify-content:flex-end}
+.tools-trigger{min-height:36px}
+.toolbtn,.live-talk-btn,.realtime-talk-btn,.send,.voice-language{flex:0 0 auto}
+.voice-language{width:62px;max-width:62px}
+.live-talk-btn{min-width:48px}
+.realtime-talk-btn{min-width:36px}
+@media(max-width:600px){
+ .composer-wrap{width:calc(100% - 20px);padding:8px 0 max(14px,env(safe-area-inset-bottom))}
+ .composer{border-radius:19px;padding:11px 11px 10px}
+ .compose-tools{align-items:flex-start;gap:9px;padding-top:8px}
+ .tool-left{flex:1 1 100%;width:100%;padding-bottom:7px;border-bottom:1px solid #393939}
+ .tool-right{width:100%;margin-left:0;justify-content:space-between;gap:6px}
+ .tool-right>*{min-height:38px}
+ .voice-language{width:66px;max-width:66px}
+ .toolbtn{width:38px;height:38px}
+ .live-talk-btn{height:38px;padding:0 12px}
+ .realtime-talk-btn{width:38px;height:38px}
+ .send{width:40px;height:40px}
+ .command-hint{font-size:10px;line-height:1.4}
+ .tools-menu{left:0;right:0;bottom:calc(100% + 8px);width:100%}
+}
+@media(max-width:360px){
+ .tool-right{justify-content:flex-start;flex-wrap:wrap}
+ .voice-language{margin-right:auto}
+ .live-talk-btn{padding:0 10px}
+}
+
 </style></head>
 <body>
 <div class="shell">
@@ -695,10 +729,20 @@ function speakLiveTalkReply(text){
  utterance.lang=$("voiceLanguage")?.value||"en-IN";utterance.rate=1;utterance.onend=()=>{if(liveTalkActive){liveTalkWaiting=false;startLiveTalkListening();}};utterance.onerror=()=>{if(liveTalkActive){liveTalkWaiting=false;startLiveTalkListening();}};
  speechSynthesis.speak(utterance);const b=$("liveTalkBtn");if(b)b.textContent="Speaking…";
 }
-function toggleLiveTalk(){
+async function toggleLiveTalk(){
  if(liveTalkActive){stopLiveTalk();return;}
- if(!(window.SpeechRecognition||window.webkitSpeechRecognition)||!("speechSynthesis"in window)){alert("Live Talk needs speech recognition and speech synthesis. Try the latest Chrome browser.");return;}
- stopRealtimeTalk();liveTalkActive=true;liveTalkWaiting=false;setLiveTalkUI(true);startLiveTalkListening();
+ if(!(window.SpeechRecognition||window.webkitSpeechRecognition)||!("speechSynthesis"in window)){alert("Live Talk needs speech recognition and speech synthesis. Open ZIVO in the latest Google Chrome browser.");return;}
+ if(!navigator.mediaDevices?.getUserMedia){alert("Microphone access is unavailable in this browser. Open ZIVO directly in Google Chrome, not inside another app.");return;}
+ stopRealtimeTalk();
+ try{
+  const permissionStream=await navigator.mediaDevices.getUserMedia({audio:true});
+  permissionStream.getTracks().forEach(track=>track.stop());
+ }catch(error){
+  const denied=error?.name==="NotAllowedError"||error?.name==="PermissionDeniedError"||error?.name==="SecurityError";
+  alert(denied?"Microphone permission is blocked. In Chrome, open ZIVO, tap the site icon beside the address, choose Permissions → Microphone → Allow, then reload. Also check Android Settings → Apps → Chrome → Permissions → Microphone.":"Could not access the microphone: "+(error?.message||error));
+  return;
+ }
+ liveTalkActive=true;liveTalkWaiting=false;setLiveTalkUI(true);startLiveTalkListening();
 }
 let zivoRealtime={pc:null,dc:null,stream:null,audio:null,active:false};
 function stopRealtimeTalk(){
