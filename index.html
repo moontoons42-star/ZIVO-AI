@@ -105,6 +105,29 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 :root[data-theme="black"] .send,:root[data-theme="white"] .send{box-shadow:none!important}
 :root.reduce-motion *, :root.reduce-motion *::before, :root.reduce-motion *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
 :root.compact-mode .dash-card{padding:11px;margin-bottom:9px}:root.compact-mode .suggestion{min-height:68px;padding:11px}:root.compact-mode .message{margin-bottom:15px}:root.compact-mode .dashboard-view{padding-top:14px}
+
+/* Professional composer + research source cards */
+.compose-tools{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:10px;border-top:1px solid #373737;margin-top:8px}
+.tool-left,.tool-right{display:flex;align-items:center;gap:8px;min-width:0}
+.mode-group{display:flex;align-items:center;gap:6px;padding:4px;background:#1b1b1b;border:1px solid #383838;border-radius:13px}
+.mode-chip{min-height:36px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 12px;border:1px solid transparent;border-radius:9px;background:transparent;color:#bdbdc4;font-size:12px;font-weight:600;white-space:nowrap}
+.mode-chip:hover{background:#292929;color:#fff}
+.mode-chip.active{background:#302746;border-color:#57447b;color:#e2d5ff}
+.tool-left>.toolbtn{flex:0 0 36px;width:36px;height:36px;border:1px solid #3a3a3a;background:#202020;border-radius:10px}
+.tool-right{margin-left:auto}.tool-right .toolbtn{border-radius:10px}
+.research-sources{margin:12px 0 4px 41px;border:1px solid #383838;border-radius:13px;background:#1d1d1d;overflow:hidden;max-width:720px}
+.research-sources summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;color:#e7e2f5;font-size:12px;font-weight:650}
+.research-sources summary::-webkit-details-marker{display:none}
+.research-sources summary:after{content:'＋';color:#b9a5ed;font-size:15px}
+.research-sources[open] summary:after{content:'−'}
+.source-list{display:grid;gap:0;border-top:1px solid #353535}
+.source-item{padding:11px 14px;border-bottom:1px solid #303030;display:grid;gap:5px}
+.source-item:last-child{border-bottom:0}
+.source-item a{color:#d8ccff;text-decoration:none;font-size:12px;font-weight:650;overflow-wrap:anywhere}
+.source-item a:hover{text-decoration:underline}
+.source-meta{color:#9e9eaa;font-size:11px;line-height:1.45}
+.source-status{display:inline-flex;width:max-content;padding:3px 7px;border-radius:6px;background:#292929;color:#c4c4cc;font-size:10px}
+@media(max-width:560px){.compose-tools{align-items:flex-start;flex-wrap:wrap}.tool-left{width:100%;gap:6px}.mode-group{flex:1;justify-content:stretch}.mode-chip{flex:1;padding:0 8px}.tool-right{position:absolute;right:24px;margin-top:43px}.composer{padding-bottom:52px}.composer-wrap{padding-bottom:max(18px,env(safe-area-inset-bottom))}.research-sources{margin-left:0}.tool-left>.toolbtn{flex-basis:34px;width:34px;height:34px}}
 </style></head>
 <body>
 <div class="shell">
@@ -132,7 +155,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
    </div>
   </section>
   <section class="chat-area" id="chatArea" aria-live="polite"></section>
-  <div class="composer-wrap"><div class="composer"><textarea id="messageInput" rows="1" placeholder="Message ZIVO AI..." oninput="resizeInput(this)" onkeydown="inputKey(event)"></textarea><input id="chatFile" type="file" multiple hidden accept="image/*,.pdf,.docx,.xlsx,.xls,.csv,.json,.txt,.md,.html,.xml,.js,.ts,.jsx,.tsx,.css,.py,.java,.c,.cpp,.h,.sql,.log,.yaml,.yml,.toml,.ini"><div id="attachmentList" style="display:none;gap:6px;flex-wrap:wrap;padding:5px 4px;color:#c7cad2;font-size:12px"></div><div class="compose-tools"><div class="tool-left"><button class="toolbtn" onclick="document.getElementById('chatFile').click()" title="Attach files and images">＋</button><button class="toolbtn" onclick="showDashboard()" title="Dashboard tools">▦</button><button class="toolbtn web-search-toggle" id="webSearchBtn" onclick="toggleWebSearch()" title="Toggle live web search" aria-pressed="false">⌕ Web</button><button class="toolbtn web-search-toggle" id="researchModeBtn" onclick="toggleResearchMode()" title="Detailed research with webpage reading and source checks" aria-pressed="false">✦ Research</button><span style="font-size:11px;color:#9298a4">Tools</span></div><div class="tool-right"><button class="toolbtn" title="Voice input" onclick="voiceNotice()">♩</button><button class="send" id="sendBtn" onclick="sendMessage()" aria-label="Send message">↑</button></div></div></div><div class="hint">ZIVO can make mistakes. Check important information.</div></div>
+  <div class="composer-wrap"><div class="composer"><textarea id="messageInput" rows="1" placeholder="Message ZIVO AI..." oninput="resizeInput(this)" onkeydown="inputKey(event)"></textarea><input id="chatFile" type="file" multiple hidden accept="image/*,.pdf,.docx,.xlsx,.xls,.csv,.json,.txt,.md,.html,.xml,.js,.ts,.jsx,.tsx,.css,.py,.java,.c,.cpp,.h,.sql,.log,.yaml,.yml,.toml,.ini"><div id="attachmentList" style="display:none;gap:6px;flex-wrap:wrap;padding:5px 4px;color:#c7cad2;font-size:12px"></div><div class="compose-tools"><div class="tool-left"><button class="toolbtn" onclick="document.getElementById('chatFile').click()" title="Attach files and images" aria-label="Attach files">＋</button><button class="toolbtn" onclick="showDashboard()" title="Open Dashboard Studio" aria-label="Dashboard studio">▦</button><div class="mode-group" aria-label="Search modes"><button class="mode-chip" id="webSearchBtn" onclick="toggleWebSearch()" title="Search the web" aria-pressed="false">⌕ <span>Web search</span></button><button class="mode-chip" id="researchModeBtn" onclick="toggleResearchMode()" title="Deep research with source checks" aria-pressed="false">✦ <span>Research</span></button></div></div><div class="tool-right"><button class="toolbtn" title="Voice input" onclick="voiceNotice()" aria-label="Voice input">♩</button><button class="send" id="sendBtn" onclick="sendMessage()" aria-label="Send message">↑</button></div></div></div><div class="hint">ZIVO can make mistakes. Check important information.</div></div>
  </div>
  <section class="dashboard-view" id="dashboardView">
   <div class="dash-head"><div><h2>Dashboard workspace</h2><p>Explore your data, build reports and turn numbers into decisions.</p></div><div class="dash-actions"><button class="secondary" onclick="showChat()">← Back to chat</button><button class="primary" onclick="saveDashboard()">Save report</button></div></div>
@@ -200,6 +223,7 @@ function newChat(){persistConversation();messages=[];activeConversationId=null;$
 function usePrompt(text){$("messageInput").value=text;sendMessage()}
 function resizeInput(el){el.style.height="auto";el.style.height=Math.min(el.scrollHeight,160)+"px"}
 function inputKey(e){if(e.key==="Enter"&&!e.shiftKey&&localStorage.getItem("zivoEnterToSend")!=="false"){e.preventDefault();sendMessage()}}
+function renderResearchSources(bubble,sources){const wrap=document.createElement("details");wrap.className="research-sources";const summary=document.createElement("summary");const read=sources.filter(s=>s.pageRead).length;summary.textContent="Sources · "+sources.length+" checked · "+read+" pages read";wrap.appendChild(summary);const list=document.createElement("div");list.className="source-list";sources.forEach((s,i)=>{const item=document.createElement("div");item.className="source-item";const link=document.createElement("a");link.href=s.url;link.target="_blank";link.rel="noopener noreferrer";link.textContent=(i+1)+". "+(s.pageTitle||s.title||s.host||"Source");const meta=document.createElement("div");meta.className="source-meta";meta.textContent=(s.credibility||"Unverified source")+" · "+(s.pageRead?"Page content read":"Search snippet only")+" · "+(s.host||"");const status=document.createElement("span");status.className="source-status";status.textContent=s.pageRead?"Content retrieved":"Not fully retrieved";item.append(link,meta,status);list.appendChild(item)});wrap.appendChild(list);bubble.parentElement.appendChild(wrap)}
 function renderMessageContent(el,text){const value=String(text??"");if(window.marked&&window.DOMPurify){el.innerHTML=DOMPurify.sanitize(marked.parse(value,{gfm:true,breaks:true}));}else{el.textContent=value}}
 function addMessage(role,text){const item=document.createElement("div");item.className="message "+role;if(role==="assistant"){const av=document.createElement("div");av.className="mini-avatar";av.textContent="Z";item.appendChild(av)}const bubble=document.createElement("div");bubble.className="bubble";if(role==="assistant")renderMessageContent(bubble,text);else bubble.textContent=text;item.appendChild(bubble);$("chatArea").appendChild(item);$("chatArea").scrollTop=$("chatArea").scrollHeight;return bubble}
 async function readAttachment(file){
@@ -257,9 +281,9 @@ async function sendMessage(){
   const response=await fetch(backendUrl+"/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:apiMessages,timezone:Intl.DateTimeFormat().resolvedOptions().timeZone||"UTC",webSearch:localStorage.getItem("zivoWebSearch")==="true"||localStorage.getItem("zivoResearchMode")==="true",researchMode:localStorage.getItem("zivoResearchMode")==="true"})});
   const data=await response.json();if(!response.ok)throw Error(data.error||"HTTP "+response.status);
   let reply=data.reply||data.response||"I couldn't create a response. Please try again.";
-  if(data.sources?.length){reply+="\n\n**Sources consulted**\n"+data.sources.map((x,i)=>"- ["+x.title+"]("+x.url+") — "+(x.credibility||"Unverified publisher")+", "+(x.pageRead?"webpage read":"snippet only")+", "+(x.host||"source") ).join("\n")}
+  
   if(data.researchMode&&(!data.sources?.length)){reply+="\n\n*Research note: no relevant readable webpages were retrieved for this request.*"}
-  pending.classList.remove("typing");renderMessageContent(pending,reply);messages.push({role:"assistant",content:reply,displayContent:reply});persistConversation();
+  pending.classList.remove("typing");renderMessageContent(pending,reply);if(data.sources?.length)renderResearchSources(pending,data.sources);messages.push({role:"assistant",content:reply,displayContent:reply});persistConversation();
  }catch(err){pending.classList.remove("typing");const errorText="I couldn't connect to the AI service: "+err.message;renderMessageContent(pending,errorText);messages.push({role:"assistant",content:errorText,displayContent:errorText});persistConversation()}
  finally{$("sendBtn").disabled=false;$("chatArea").scrollTop=$("chatArea").scrollHeight}
 }
