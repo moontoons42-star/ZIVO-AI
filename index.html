@@ -510,7 +510,7 @@ function detectImageRequest(text){
  const value=String(text||"").trim();if(!value)return null;
  const hasVisualNoun=/\b(image|picture|photo|photograph|artwork|illustration|drawing|painting|logo|poster|wallpaper|thumbnail|banner|icon|avatar|portrait|cover|sticker|graphic|visual|scene|character|mockup|background|landscape|dragon|animal|person|building|city|design|art)\b/i.test(value);
  const priorEdit=/^(please\\s+)?(make it|make this|change it|change the|edit it|add |remove |replace |try a|another version|different style|brighter|darker|more realistic|less realistic|put |turn it|convert it|keep the|give it)/i.test(value);
- const priorImage=[...$("chatArea").querySelectorAll(".image-result img")].at(-1)?.src||"";
+ const priorImage=[...$("chatArea").querySelectorAll(".image-result img")].at(-1)?.src||sessionStorage.getItem("zivoLastImage:"+(activeConversationId||"new"))||"";
  if(priorEdit&&priorImage)return{prompt:"Edit the supplied reference image. Preserve the original subject, identity, composition and details unless the user explicitly asks to change them. Apply only this requested change: "+value,referenceImage:priorImage};
  const startsWithVisualVerb=/^(please\s+)?(draw|paint|illustrate|render|generate|create|make|design|produce)\b/i.test(value);
  const explicitImage=/\b(create|generate|draw|make|design|paint|illustrate|render)\b[\s\S]{0,100}\b(image|picture|photo|artwork|illustration|drawing|painting|logo|poster|wallpaper|thumbnail|banner|icon|avatar|portrait|sticker|graphic|scene|character|background|landscape)\b/i.test(value);
@@ -528,7 +528,7 @@ async function prepareImageReference(dataUrl){
 }
 async function handleImageRequest(text,intent){
  const attachments=pendingAttachments.splice(0);renderAttachments();const images=attachments.filter(a=>a.kind==="image");const textFiles=attachments.filter(a=>a.kind==="text");
- const previousImage=intent.referenceImage||"";
+ const previousImage=intent.referenceImage||sessionStorage.getItem("zivoLastImage:"+(activeConversationId||"new"))||"";
  const display=(text||"Create an image")+(attachments.length?"\n\n📎 "+attachments.map(a=>a.name).join(", "):"");
  $("messageInput").value="";resizeInput($("messageInput"));$("welcome").style.display="none";$("chatArea").style.display="block";
  const userContent=images.length?[{type:"text",text:display},...images.map(a=>({type:"image_url",image_url:{url:a.dataUrl}}))]:display;
@@ -546,7 +546,7 @@ async function handleImageRequest(text,intent){
   const card=document.createElement("div");card.className="image-result";const img=document.createElement("img");img.src=data.image;img.alt=prompt;img.loading="lazy";
   const footer=document.createElement("div");footer.className="image-result-footer";const caption=document.createElement("span");caption.textContent=inputImages.length?"Edited with your reference":"Created with ZIVO AI";
   const download=document.createElement("a");download.href=data.image;download.download="zivo-ai-image.png";download.textContent="↓ Download";footer.append(caption,download);card.append(img,footer);pending.append(card);
-  messages.push({role:"assistant",content:"[Generated image: "+prompt.slice(0,700)+"]",displayContent:"Generated an image: "+prompt.slice(0,300)});persistConversation();
+  try{sessionStorage.setItem("zivoLastImage:"+(activeConversationId||"new"),data.image)}catch(_){}messages.push({role:"assistant",content:"[Generated image: "+prompt.slice(0,700)+"]",displayContent:"Generated an image: "+prompt.slice(0,300)});persistConversation();
  }catch(error){pending.classList.remove("typing");pending.textContent="I couldn't create that image: "+error.message;messages.push({role:"assistant",content:pending.textContent,displayContent:pending.textContent});persistConversation();}
  finally{$("sendBtn").disabled=false;$("chatArea").scrollTop=$("chatArea").scrollHeight;}
 }
