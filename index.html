@@ -752,7 +752,7 @@ function startLiveTalkListening(){
 }
 function speakLiveTalkReply(text){
  if(!liveTalkActive)return;
- renderLiveTalkCurrent(String(text||""));const state=$("liveTalkState");if(state)state.textContent="Speaking…";const orb=$("liveTalkOrb");if(orb)orb.classList.add("speaking");
+ renderLiveTalkCurrent("");const state=$("liveTalkState");if(state)state.textContent="Speaking…";const orb=$("liveTalkOrb");if(orb)orb.classList.add("speaking");
  if(!("speechSynthesis"in window)){stopLiveTalk();alert("Spoken replies are not supported in this browser.");return;}
  speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(String(text||""));
  utterance.lang=$("liveTalkLanguage")?.value||$("voiceLanguage")?.value||"en-IN";utterance.rate=1.08;utterance.onboundary=event=>{if(event.name!=="word")return;const start=Math.max(0,event.charIndex||0);let end=event.charLength?start+event.charLength:text.indexOf(" ",start);if(end<0)end=text.length;while(end<text.length&&!/\s/.test(text[end]))end++;renderLiveTalkCurrent(text.slice(0,end));};utterance.onend=()=>{renderLiveTalkCurrent(text);if(liveTalkActive){const state=$("liveTalkState");if(state)state.textContent="Listening…";const orb=$("liveTalkOrb");if(orb)orb.classList.remove("speaking");liveTalkWaiting=false;startLiveTalkListening();}};utterance.onerror=()=>{if(liveTalkActive){const state=$("liveTalkState");if(state)state.textContent="Listening…";const orb=$("liveTalkOrb");if(orb)orb.classList.remove("speaking");liveTalkWaiting=false;startLiveTalkListening();}};
