@@ -543,7 +543,7 @@ function showPlugins(){$("plansView").style.display="none";setActiveWorkspace("p
  function setActiveWorkspace(view){
  document.querySelectorAll("#sidebar .side-action").forEach(button=>{
   const action=button.getAttribute("onclick")||"";
-  const active=(view==="dashboard"&&action.includes("showDashboard"))||(view==="code"&&action.includes("showCodeStudio"))||(view==="files"&&action.includes("showFiles"))||(view==="plugins"&&action.includes("showPlugins"))||(view==="settings"&&action.includes("showSettings"));
+  const active=(view==="dashboard"&&action.includes("showDashboard"))||(view==="code"&&action.includes("showCodeStudio"))||(view==="files"&&action.includes("showFiles"))||(view==="plugins"&&action.includes("showPlugins"))||(view==="settings"&&action.includes("showSettings"))||(view==="plans"&&action.includes("showPlans"));
   button.classList.toggle("active",active);
   if(active)button.setAttribute("aria-current","page");else button.removeAttribute("aria-current");
  });
