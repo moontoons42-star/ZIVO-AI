@@ -1,39 +1,56 @@
 # ZIVO AI — Master Architecture
 
-## Product modules
-1. AI Chat: conversation history, context, timezone-aware date/time, model routing and safe errors.
-2. File Intelligence: type detection, bounded parsing, document extraction and image understanding.
-3. Dashboard Studio: profiling, data quality, KPIs, charts, filters, drill-down, export and saved workspaces.
-4. Code Studio: language-aware generation, syntax highlighting, multi-file editing, conversion, explanation and debugging.
-5. App Builder: requirements-to-project planning, file tree generation, previews and source export.
-6. Research Assistant: web search, citations, source freshness and clear provenance.
-7. Document Studio: reports, presentations, PDF and office document generation.
-8. Advanced tools: math, SQL, translation, writing, diagrams, learning, resumes, prompts and automation planning.
-9. Workspace: projects, chats, files, dashboard history, local persistence and authenticated cloud sync.
-10. Integrations: API connections, OAuth providers, webhooks and user-controlled secrets.
+## Current runtime
 
-## Runtime boundaries
-- Cloudflare Worker is the public API and request router.
-- Workers AI is accessed through env.AI.
-- Browser code handles UI, local file selection and local-first preferences.
-- D1 is intended for metadata, users, projects and saved dashboard definitions.
-- R2 is intended for uploaded files and generated artifacts.
-- Any code execution must run in a separate sandbox with strict CPU, memory, network and time limits. The main Worker must never evaluate arbitrary user source.
-- A language is marked executable only when its runner is configured and tested.
+- **Browser client:** `index.html`, a responsive single-page HTML/CSS/JavaScript application.
+- **API/runtime:** `worker.js`, the Cloudflare Worker entry point. It serves the homepage from an embedded `HOME_HTML` string and handles API routes.
+- **AI provider:** Cloudflare Workers AI through `env.AI`. Provider limits and model availability are external constraints; no unlimited free inference is assumed.
+- **Account services:** Supabase authentication and selected account-scoped records (settings, memberships, memories and security activity).
+- **Local state:** browser storage is used for conversation history and selected workspace preferences/data.
+- **Static assets:** Cloudflare Worker assets are restricted to the dedicated `public/` directory.
+
+## Product areas
+
+1. AI chat and conversation history.
+2. File and image analysis.
+3. Web research and source display.
+4. Dashboard Studio and local data analysis.
+5. Code Studio and coding assistance.
+6. Voice input/output and Realtime session support.
+7. Settings, personality controls and local profiles.
+8. Membership and feature-entitlement UI.
+9. Public MCP discovery/navigation tools.
+10. Planned study, team, organization and external integration capabilities.
+
+## Trust boundaries
+
+- Treat all browser input, local storage, imported backups, uploaded files, MCP arguments and model output as untrusted.
+- Use DOM APIs and `textContent` for untrusted text. Rich HTML must be sanitized before insertion.
+- Validate every API payload on the Worker. Enforce request and upload limits before expensive processing.
+- Account-scoped Supabase data must be protected by RLS and server-side authorization; never trust a client-supplied user ID alone.
+- Keep API keys and service-role credentials in server-side secrets only.
+- Never run arbitrary user code in the main Worker. Any execution service must be isolated, resource-limited and deny network access by default.
+- Public MCP tools must not imply private account access unless a separate authenticated authorization flow is implemented.
 
 ## Data flow
-Browser → authenticated Worker API → validated module handler → AI or storage binding → normalized response → safe UI renderer.
 
-## Future D1 entities
-users, projects, conversations, messages, dashboards, files and integrations. Every resource must be owner-scoped. Never store provider secrets in browser storage or plain database columns.
+Browser UI → bounded request → Worker route → input validation → AI/provider or account service → normalized response → safe DOM renderer.
+
+## Persistence boundaries
+
+- Current browser-local data is device/browser scoped and can be cleared by browser storage controls.
+- Supabase stores selected account-scoped records. Each table needs explicit ownership rules, RLS tests and retention expectations.
+- D1/R2 are not assumed to be configured for current user data. Introduce them only through a reviewed migration and explicit provisioning.
 
 ## API conventions
-- JSON for structured operations.
-- Explicit file-size, row-count, token and request limits.
-- Stable error envelope with error, code and request_id.
-- Validate ownership on every resource read/write.
-- Paginate collections.
-- Never log file contents or prompts containing secrets.
+
+- Use JSON for structured requests and stable, non-sensitive error messages.
+- Bound request bodies, arrays, text lengths, attachment sizes and processing time.
+- Validate time-zone identifiers before formatting dates.
+- Apply rate limits and quota handling before expensive AI operations.
+- Avoid logging prompts, file contents, tokens or secrets.
+- Return request identifiers for diagnostics without exposing internal stack traces.
 
 ## Delivery principle
-Implement one vertical slice at a time, keep the deployed Worker operational, add tests before enabling routes, and label incomplete integrations honestly.
+
+Ship small, reviewable vertical slices. Keep the current deployment operational, sync the embedded homepage, run static checks, test the changed flow on desktop and mobile, and label unverified or planned capabilities honestly.

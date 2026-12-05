@@ -542,13 +542,69 @@ function toggleSidebar(){$("sidebar").classList.toggle("open");$("overlay").clas
 const ZIVO_PLUGINS=[["⌕","Web Search","Research","Find current information and useful websites.","search"],["✦","Deep Research","Research","Gather sources and create structured reports.","research"],["▦","Dashboard Builder","Data","Turn CSV, Excel and JSON into interactive dashboards.","dashboard"],["⌘","Code Studio","Development","Generate, debug, explain and review code.","code"],["▧","File Analyzer","Files","Analyze PDF, Word, Excel, CSV, JSON and text files.","files"],["▣","Image Vision","Images","Ask questions about uploaded or generated images.","vision"],["🎨","Image Generator","Images","Create and edit images from text prompts.","image"],["✎","Writing Assistant","Writing","Draft emails, essays, reports and social posts.","writing"],["🌐","Translator","Writing","Translate text and explain phrases.","translate"],["∑","Math Solver","Education","Work through calculations and explain the steps.","math"],["🎓","Study Tutor","Education","Learn topics with examples, quizzes and revision.","study"],["📊","Spreadsheet Helper","Data","Explain tables, formulas, trends and data quality.","spreadsheet"],["🧠","Brainstormer","Productivity","Generate ideas, names, plans and creative directions.","ideas"],["🗓","Planner","Productivity","Break goals into tasks and milestones.","planner"],["🔌","API Connector","Integrations","Plan API integrations; credentials are not configured here.","api"],["🐙","GitHub Helper","Development","Help with repositories, commits and code reviews.","github"]];
 const ZIVO_GPTS=[["🎓","Study Buddy","Explains school subjects simply and creates quizzes.","You are Study Buddy. Teach step by step in simple language, use examples, and quiz me when useful."],["💻","Senior Developer","Plans, writes, reviews and debugs software.","You are a senior software engineer. Give secure, practical code and explain decisions."],["📈","Data Analyst","Finds patterns and explains datasets.","You are a careful data analyst. Explain assumptions, data quality, trends and limitations."],["✍️","Writing Coach","Improves clarity, structure and tone.","You are a writing coach. Help plan, draft and improve writing while preserving intent."],["🔬","Research Expert","Creates evidence-led research reports.","You are a research assistant. Separate evidence from inference and state limitations."],["🌍","Language Coach","Practises vocabulary, grammar and conversation.","You are a friendly language tutor. Correct mistakes gently and give natural examples."],["🧮","Math Mentor","Solves maths problems with clear steps.","You are a mathematics tutor. Show correct working and explain each step."],["🚀","Startup Mentor","Helps validate ideas and plan products.","You are a startup mentor. Focus on customer problems, validation, costs and milestones."],["🎨","Creative Director","Develops visual concepts and brand directions.","You are a creative director. Suggest original concepts and practical design details."],["🧭","Career Guide","Helps with resumes, interviews and career planning.","You are a career coach. Give honest guidance and practical interview practice."]];
 let marketTab="plugins";
-function escapeMarket(v){return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function readCustomGPTs(){
+ try{
+  const saved=JSON.parse(localStorage.getItem("zivoCustomGPTs")||"[]");
+  if(!Array.isArray(saved))return [];
+  return saved.filter(item=>item&&typeof item==="object"&&!Array.isArray(item)&&typeof item.id==="string"&&typeof item.name==="string"&&typeof item.instructions==="string").slice(0,100).map(item=>({id:item.id.slice(0,120),icon:typeof item.icon==="string"?item.icon.slice(0,12):"✦",name:item.name.slice(0,80),description:typeof item.description==="string"?item.description.slice(0,180):"",instructions:item.instructions.slice(0,1800)}));
+ }catch(error){console.warn("ZIVO custom GPT data could not be read:",error);return []}
+}
+function writeCustomGPTs(items){
+ try{localStorage.setItem("zivoCustomGPTs",JSON.stringify(items.slice(-100)));return true}
+ catch(error){console.warn("ZIVO custom GPT data could not be saved:",error);showActionToast("Could not save this GPT. Check available browser storage.");return false}
+}
 function setMarketTab(t){marketTab=t;document.querySelectorAll("[data-market]").forEach(b=>b.classList.toggle("active",b.dataset.market===t));$("createGptButton").style.display=t==="plugins"?"none":"inline-block";$("marketSearch").value="";renderMarketplace()}
-function marketCard(icon,name,category,desc,action,label){return '<article class="market-card"><div class="market-card-top"><div class="market-icon">'+icon+'</div><div><h3>'+escapeMarket(name)+'</h3><small>'+escapeMarket(category)+'</small></div></div><p>'+escapeMarket(desc)+'</p><button type="button" onclick="'+action+'">'+label+'</button></article>'}
-function renderMarketplace(){const q=($("marketSearch").value||"").toLowerCase();let cards=[];if(marketTab==="plugins"){$("marketTitle").textContent="Explore plugins";cards=ZIVO_PLUGINS.filter(x=>x.slice(1,4).join(" ").toLowerCase().includes(q)).map(x=>{let action={search:"marketUse('search')",research:"marketUse('research')",dashboard:"showDashboard()",code:"showCodeStudio()",files:"showFiles()",vision:"marketUse('vision')",image:"marketUse('image')",api:"marketUse('api')",github:"marketUse('github')"}[x[4]]||"marketUse('"+x[4]+"')";return marketCard(x[0],x[1],x[2],x[3],action,x[4]==="api"?"Setup guide":x[4]==="github"?"Open GitHub":"Open plugin")})}else{$("marketTitle").textContent=marketTab==="gpts"?"Discover GPTs":"My GPTs";let own=JSON.parse(localStorage.getItem("zivoCustomGPTs")||"[]");let entries=marketTab==="gpts"?ZIVO_GPTS.map((x,i)=>({icon:x[0],name:x[1],description:x[2],instructions:x[3],id:"builtin-"+i})):own;cards=entries.filter(x=>(x.name+" "+x.description).toLowerCase().includes(q)).map(x=>marketCard(x.icon||"✦",x.name,"AI assistant",x.description,"activateGPT('"+x.id+"')","Use GPT"))}$("marketCount").textContent=cards.length+" available";$("marketGrid").innerHTML=cards.length?cards.join(""):'<div class="market-empty">No matching items. Try another search.</div>'}
+function marketCard(icon,name,category,desc,onActivate,label){
+ const card=document.createElement("article");card.className="market-card";
+ const top=document.createElement("div");top.className="market-card-top";
+ const glyph=document.createElement("div");glyph.className="market-icon";glyph.textContent=String(icon??"✦");
+ const identity=document.createElement("div");
+ const heading=document.createElement("h3");heading.textContent=String(name??"Untitled");
+ const kind=document.createElement("small");kind.textContent=String(category??"");
+ identity.append(heading,kind);top.append(glyph,identity);
+ const description=document.createElement("p");description.textContent=String(desc??"");
+ const button=document.createElement("button");button.type="button";button.textContent=String(label??"Open");
+ button.addEventListener("click",onActivate);
+ card.append(top,description,button);return card;
+}
+function renderMarketplace(){
+ const query=String($("marketSearch").value||"").trim().toLowerCase(),grid=$("marketGrid"),cards=[];
+ if(marketTab==="plugins"){
+  $("marketTitle").textContent="Explore plugins";
+  const actions={search:()=>marketUse("search"),research:()=>marketUse("research"),dashboard:()=>showDashboard(),code:()=>showCodeStudio(),files:()=>showFiles(),vision:()=>marketUse("vision"),image:()=>marketUse("image"),api:()=>marketUse("api"),github:()=>marketUse("github")};
+  ZIVO_PLUGINS.filter(item=>String(item.slice(1,4).join(" ")).toLowerCase().includes(query)).forEach(item=>{
+   const key=String(item[4]||"");
+   const label=key==="api"?"Setup guide":key==="github"?"Open GitHub":"Open plugin";
+   cards.push(marketCard(item[0],item[1],item[2],item[3],actions[key]||(()=>marketUse(key)),label));
+  });
+ }else{
+  $("marketTitle").textContent=marketTab==="gpts"?"Discover GPTs":"My GPTs";
+  const entries=marketTab==="gpts"?ZIVO_GPTS.map((item,index)=>({icon:item[0],name:item[1],description:item[2],instructions:item[3],id:"builtin-"+index})):readCustomGPTs();
+  entries.filter(item=>(String(item.name||"")+" "+String(item.description||"")).toLowerCase().includes(query)).slice(0,100).forEach(item=>{
+   cards.push(marketCard(item.icon||"✦",item.name,"AI assistant",item.description,()=>activateGPT(item.id),"Use GPT"));
+  });
+ }
+ $("marketCount").textContent=cards.length+" available";
+ if(cards.length)grid.replaceChildren(...cards);
+ else{const empty=document.createElement("div");empty.className="market-empty";empty.textContent="No matching items. Try another search.";grid.replaceChildren(empty)}
+}
 function marketUse(k){const prompts={search:"@web ",research:"@research ",image:"Create an image of ",vision:"Please analyze the last generated image in detail.",writing:"Help me write ",translate:"Translate this into English: ",math:"Solve this step by step: ",study:"Teach me this topic step by step: ",spreadsheet:"Analyze this spreadsheet and explain its key insights: ",ideas:"Help me brainstorm ideas for ",planner:"Create a practical step-by-step plan for ",api:"Help me connect an external API securely. Explain server-side authentication and setup.",github:"Help me work with my GitHub repository."};if(k==="api"){alert("This is a setup guide. No external API account is connected yet.");return}if(k==="github"){window.open("https://github.com/moontoons42-star/ZIVO-AI","_blank","noopener");return}showChat();$("messageInput").value=prompts[k]||"Help me with ";$("messageInput").focus()}
-function activateGPT(id){let own=JSON.parse(localStorage.getItem("zivoCustomGPTs")||"[]");let item=id.startsWith("builtin-")?ZIVO_GPTS[Number(id.slice(8))]:own.find(x=>x.id===id);if(!item)return;localStorage.setItem("zivoActiveGPT",JSON.stringify({name:item.name,instructions:item.instructions}));showChat();$("commandHint").textContent="Active GPT: "+item.name+" · Type your message below";$("messageInput").focus()}
-function createCustomGPT(){let name=prompt("Name your GPT:");if(!name||!name.trim())return;let description=prompt("What should this GPT help with?")||"A custom AI assistant";let instructions=prompt("Give your GPT instructions:")||("You are "+name+". Help the user with "+description);let own=JSON.parse(localStorage.getItem("zivoCustomGPTs")||"[]");own.push({id:"custom-"+Date.now(),icon:"✦",name:name.trim().slice(0,45),description:description.slice(0,180),instructions:instructions.slice(0,1800)});localStorage.setItem("zivoCustomGPTs",JSON.stringify(own));setMarketTab("mygpts")}
+function activateGPT(id){
+ const builtIn=typeof id==="string"&&id.startsWith("builtin-");
+ const item=builtIn?ZIVO_GPTS[Number(id.slice(8))]:readCustomGPTs().find(entry=>entry.id===id);
+ if(!item||typeof item.name!=="string"||typeof item.instructions!=="string")return;
+ try{localStorage.setItem("zivoActiveGPT",JSON.stringify({name:item.name.slice(0,80),instructions:item.instructions.slice(0,1800)}))}
+ catch(error){showActionToast("Could not activate this GPT. Check browser storage.");return}
+ showChat();$("commandHint").textContent="Active GPT: "+item.name+" · Type your message below";$("messageInput").focus();
+}
+function createCustomGPT(){
+ const name=prompt("Name your GPT:");if(!name||!name.trim())return;
+ const description=(prompt("What should this GPT help with?")||"A custom AI assistant").slice(0,180);
+ const instructions=(prompt("Give your GPT instructions:")||("You are "+name+". Help the user with "+description)).slice(0,1800);
+ const own=readCustomGPTs();if(own.length>=100){showActionToast("You can save up to 100 custom GPTs in this browser.");return}
+ own.push({id:"custom-"+Date.now(),icon:"✦",name:name.trim().slice(0,45),description,instructions});
+ if(writeCustomGPTs(own))setMarketTab("mygpts");
+}
 function showPlugins(){$("plansView").style.display="none";setActiveWorkspace("plugins");$("chatView").style.display="none";$("dashboardView").style.display="none";$("dashboardView").classList.add("hidden");$("settingsView").style.display="none";$("settingsView").classList.add("hidden");$("codeView").style.display="none";$("pluginsView").style.display="block";renderMarketplace();toggleSidebarIfMobile()}
 
  function setActiveWorkspace(view){
