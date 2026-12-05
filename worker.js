@@ -601,6 +601,11 @@ export default {
         headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" }
       });
     }
+    if (request.method === "GET" && url.pathname === "/googleb17217a09eb30684.html") {
+      return new Response("google-site-verification: googleb17217a09eb30684.html", {
+        headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" }
+      });
+    }
     if (request.method === "GET" && url.pathname === "/sitemap.xml") {
       const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
