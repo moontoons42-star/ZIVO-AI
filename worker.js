@@ -349,7 +349,7 @@ async function chat(request, env) {
   }
   try {
     const hasImage=messages.some(m=>Array.isArray(m.content)&&m.content.some(p=>p?.type==="image_url"));
-    // Gemma 4 is the primary general-purpose and vision model for ZIVO.
+    // Use the fast GLM model for text; route image inputs directly to vision-capable Gemma 4.
     // Keep thinking disabled in the API response path so final answers are returned in message.content.
     const primaryModel="@cf/zai-org/glm-4.7-flash";
     const fallbackModel="@cf/google/gemma-4-26b-a4b-it";
@@ -363,7 +363,7 @@ async function chat(request, env) {
       temperature:0.25,
       chat_template_kwargs:{enable_thinking:false}
     };
-    let selectedModel=primaryModel;
+    let selectedModel=hasImage?fallbackModel:primaryModel;
     let result;
     const extractReply=value=>typeof value==="string"?value:(value?.response||value?.choices?.[0]?.message?.content||value?.result?.response||"");
     try {
