@@ -731,7 +731,7 @@ async function sendMessage(){
     const visionImage=await prepareImageReference(lastGeneratedImage);
     if(visionImage&&visionImage.length<=1800000)lastApiMessage.content=[{type:"text",text:lastApiMessage.content},{type:"image_url",image_url:{url:visionImage}}];
    }
-  const response=await fetch(backendUrl+"/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:apiMessages,timezone:Intl.DateTimeFormat().resolvedOptions().timeZone||"UTC",webSearch:!liveTalkActive&&(localStorage.getItem("zivoWebSearch")==="true"||localStorage.getItem("zivoResearchMode")==="true"),researchMode:!liveTalkActive&&localStorage.getItem("zivoResearchMode")==="true",liveTalk:liveTalkActive,personalitySettings:getAIPersonalitySettings(),stream:true})});
+  const response=await fetch(backendUrl+"/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:apiMessages,timezone:Intl.DateTimeFormat().resolvedOptions().timeZone||"UTC",webSearch:!liveTalkActive&&(localStorage.getItem("zivoWebSearch")==="true"||localStorage.getItem("zivoResearchMode")==="true"),researchMode:!liveTalkActive&&localStorage.getItem("zivoResearchMode")==="true",liveTalk:liveTalkActive,personalitySettings:getAIPersonalitySettings(),responseLanguage:localStorage.getItem("zivoVoiceLanguage")||"en-IN",stream:true})});
   const data=await readChatResponse(response,partial=>{pending.classList.remove("typing");pending.textContent=partial;});
   let reply=data.reply||data.response||"I couldn't create a response. Please try again.";
   
