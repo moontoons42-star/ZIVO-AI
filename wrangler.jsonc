@@ -13,5 +13,10 @@
   "assets": {
     "directory": "./public",
     "binding": "ASSETS"
+  },
+  "previews": {
+    "ai": {
+      "binding": "AI"
+    }
   }
 }
