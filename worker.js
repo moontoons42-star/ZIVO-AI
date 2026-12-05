@@ -596,6 +596,11 @@ export default {
     }
     if (request.method === "GET" && ["/apps","/apps/","/store","/store/"].includes(url.pathname)) return new Response(APP_STORE_HTML, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "x-content-type-options":"nosniff" } });
     if (request.method === "GET" && ["/search","/search/","/browser","/browser/"].includes(url.pathname)) return Response.redirect(new URL("/apps", url), 308);
+    if (request.method === "GET" && url.pathname === "/google34b6a6eac73f6e78.html") {
+      return new Response("google-site-verification: google34b6a6eac73f6e78.html", {
+        headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" }
+      });
+    }
     if (request.method === "GET" && (url.pathname === "/" || url.pathname === "/index.html")) {
       return new Response(HOME_HTML, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
     }
