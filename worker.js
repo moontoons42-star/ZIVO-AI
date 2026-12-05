@@ -601,6 +601,19 @@ export default {
         headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" }
       });
     }
+    if (request.method === "GET" && url.pathname === "/sitemap.xml") {
+      const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://zivo-ai.moontoons42.workers.dev/</loc></url>
+  <url><loc>https://zivo-ai.moontoons42.workers.dev/apps</loc></url>
+</urlset>`;
+      return new Response(sitemap, { headers: { "content-type": "application/xml; charset=utf-8", "cache-control": "public, max-age=3600" } });
+    }
+    if (request.method === "GET" && url.pathname === "/robots.txt") {
+      return new Response("User-agent: *\\nAllow: /\\nDisallow: /api/\\nSitemap: https://zivo-ai.moontoons42.workers.dev/sitemap.xml\\n", {
+        headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "public, max-age=3600" }
+      });
+    }
     if (request.method === "GET" && (url.pathname === "/" || url.pathname === "/index.html")) {
       return new Response(HOME_HTML, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
     }
