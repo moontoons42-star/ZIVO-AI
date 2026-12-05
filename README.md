@@ -1,66 +1,58 @@
 # ZIVO AI
 
-ZIVO AI is a unified AI workspace: conversational assistant, file and image analysis, interactive dashboard studio, coding assistant, and a growing set of productivity tools.
+ZIVO AI is a browser-based AI workspace for chat, research, file and image analysis, data dashboards, coding assistance, voice interactions, and productivity settings.
 
-## Live application
+## Live project
 
-- App: https://zivo-ai.moontoons42.workers.dev/
-- Repository: https://github.com/moontoons42-star/ZIVO-AI
+- **Application:** https://zivo-ai.moontoons42.workers.dev/
+- **Apps catalogue:** https://zivo-ai.moontoons42.workers.dev/apps
+- **Source repository:** https://github.com/moontoons42-star/ZIVO-AI
 
 ## Architecture
 
-The currently deployed application is a Cloudflare Worker (worker.js) serving the current web UI (index.html, also embedded in the Worker as HOME_HTML). The repository is being expanded into documented modules and language examples without removing the working deployment.
+- **Frontend:** responsive HTML, CSS and JavaScript in `index.html`.
+- **Runtime/API:** Cloudflare Worker in `worker.js`. The current Worker embeds the homepage as `HOME_HTML`; keep it byte-for-byte synchronized with `index.html` when changing the UI.
+- **AI:** Cloudflare Workers AI through the `env.AI` binding. Model availability and account-level free usage limits can change; the service is not unlimited.
+- **Account data:** Supabase is used for authentication and selected account-scoped data such as settings, memberships, memories and security activity. Review each table's RLS policies before adding data.
+- **Browser-local data:** conversation history, some workspace preferences and dashboard state are stored in browser storage. They are not automatically a cross-device backup.
+- **Static assets:** only files in `public/` are published by the configured Worker assets binding. Do not point the assets directory at the repository root.
 
-- Frontend: HTML, CSS, JavaScript; responsive browser UI.
-- Backend: Cloudflare Workers.
-- AI: Cloudflare Workers AI through the AI binding (env.AI).
-- Dashboard: browser-side spreadsheet parsing and interactive charts; Worker analytics API.
-- Local persistence: browser local storage.
-- Cloud persistence: planned D1/R2 integration; requires resource provisioning and access-control design before storing user data.
-- Legacy prototype: backend/main.py is an optional FastAPI experiment, not part of the deployed Worker runtime.
+## Development
 
-## Deploy
+The current UI is a large single-page HTML application with inline scripts. The Worker is also a single entry file. Make small, reviewable changes and preserve the existing runtime until a tested modular migration is ready.
 
-Connect the repository to Cloudflare Workers or deploy with Wrangler:
+For UI changes:
+1. Update `index.html`.
+2. Sync the exact HTML into the `HOME_HTML` string in `worker.js`.
+3. Parse-check the inline JavaScript and Worker source.
+4. Test the affected flow on desktop and a mobile browser.
+5. Deploy only after the checks pass.
+
+The Worker can be deployed with Wrangler:
 
 ```bash
 npx wrangler deploy
 ```
 
-The checked-in wrangler.jsonc declares the Workers AI binding and a dedicated public/ assets directory. The Worker serves the main UI directly. Do not change the asset directory to the repository root: that could expose source files and project metadata as public static assets.
+Use the existing `wrangler.jsonc` configuration. It declares the Workers AI binding and the dedicated `public/` asset directory.
 
-## AI configuration
+## Security rules
 
-The Worker expects a Cloudflare Workers AI binding named AI, available as env.AI. Configure it in Cloudflare or through the Wrangler configuration. Never put API keys or secrets in source files, frontend code, commits, or chat messages.
+- Never commit API keys, access tokens, service-role keys, or private user data.
+- Keep provider secrets on the server; never put them in browser JavaScript or local storage.
+- Treat uploaded files, model responses, custom GPT definitions and imported data as untrusted.
+- Prefer DOM construction and `textContent` for user-controlled text. If rich HTML is required, sanitize it with a maintained sanitizer before insertion.
+- Validate request sizes, file types, row counts, user ownership and authorization on the server.
+- Keep Row Level Security enabled and test policies for every account-scoped Supabase table.
+- Never execute arbitrary user code in the main Worker. Code execution needs a separate, isolated and resource-limited runtime.
+- Do not advertise planned features as production-ready.
 
-The app should use Cloudflare Workers AI as its primary provider. An OpenAI secret is optional and must not be required for basic operation. Provider usage and free-tier limits can change; check the current Cloudflare plan and model catalog before promising unlimited free inference.
+## Current limitations
 
-## Current capabilities and limitations
+- Workers AI free usage is quota-limited; ZIVO cannot promise unlimited hosted inference.
+- Chat history and some workspace data remain browser-local.
+- The public MCP endpoint exposes general workspace information and navigation tools only; it does not authorize access to private ZIVO accounts or files.
+- Study Centre, Team Workspace and organization administration are not complete production features.
+- End-to-end, accessibility, performance and security regression coverage still needs to be expanded.
 
-- Chat assistant with server-generated date/time context.
-- Browser file parsing for supported text, PDF, DOCX, spreadsheet, JSON and image inputs.
-- Dashboard generation from tabular data, KPI summaries, charts and local saved dashboards.
-- Code assistance across a broad range of programming languages.
-- Language examples and a capability catalog are maintained under languages/.
-
-Not yet complete: production authentication, multi-user cloud sync, durable project storage, advanced dashboard drill-down/cross-filtering, secure sandboxed code execution, full app-builder generation, voice, and all listed advanced assistants. These must be implemented and tested before being advertised as finished.
-
-## Security and privacy
-
-- Never commit secrets, tokens, private keys or real user data.
-- Validate and limit uploaded file sizes and row counts.
-- Treat uploaded files and model output as untrusted input.
-- Sanitize rendered Markdown and generated HTML.
-- Keep user datasets private; do not send full datasets to external providers unless the user explicitly requests it and the data handling is disclosed.
-- Do not execute user code inside the main Worker. Code execution requires isolated, resource-limited runtimes.
-- Cloud storage requires authentication, authorization, ownership checks, retention rules and secure object access.
-
-## Repository guide
-
-- worker.js: deployed Worker entry point and current embedded UI.
-- index.html: editable UI source; keep synchronized with the embedded HOME_HTML when changing the UI.
-- wrangler.jsonc: deployment and binding configuration.
-- backend/: legacy Python/FastAPI prototype.
-- languages/: language catalog and runnable example programs.
-- docs/: architecture, implementation status and security decisions.
-- public/: safe-to-publish static assets only.
+See [Implementation Status](docs/IMPLEMENTATION_STATUS.md) and [Master Architecture](docs/MASTER_ARCHITECTURE.md) for more detail.
