@@ -786,7 +786,7 @@ function closeLiveTalkScreen(){stopLiveTalk();const current=$("liveTalkCurrent")
 function renderLiveTalkCurrent(answer){const area=$("liveTalkCurrent");if(!area)return;area.replaceChildren();const value=String(answer||"").trim();if(!value){const empty=document.createElement("div");empty.className="live-talk-placeholder";empty.textContent="ZIVO’s answer will appear here.";area.appendChild(empty);return;}const a=document.createElement("div");a.className="live-talk-line assistant";const label=document.createElement("small");label.textContent="ZIVO";a.append(label,document.createTextNode(value));area.appendChild(a);area.scrollTop=area.scrollHeight;}
 function interruptLiveTalk(){if(!liveTalkActive)return;liveTalkSpeaking=false;if("speechSynthesis"in window)speechSynthesis.cancel();const orb=$("liveTalkOrb");if(orb)orb.classList.remove("speaking");const state=$("liveTalkState");if(state)state.textContent=liveTalkWaiting?"Thinking…":"Listening…";if(!liveTalkWaiting&&!liveTalkRecognition)startLiveTalkListening();}
 function startLiveTalkListening(){
- if(!liveTalkActive||(liveTalkWaiting&&!liveTalkSpeaking)||liveTalkRecognition)return;
+ if(!liveTalkActive||liveTalkWaiting||liveTalkSpeaking||liveTalkRecognition)return;
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
  if(!SR){stopLiveTalk();alert("Live Talk needs speech recognition. Try Google Chrome on Android.");return;}
  const rec=new SR();liveTalkRecognition=rec;rec.lang=$("liveTalkLanguage")?.value||$("voiceLanguage")?.value||"en-IN";rec.continuous=false;rec.interimResults=true;rec.maxAlternatives=1;
@@ -795,21 +795,22 @@ function startLiveTalkListening(){
  rec.onresult=e=>{
   let interim="";
   for(let i=e.resultIndex;i<e.results.length;i++){const transcript=e.results[i][0]?.transcript||"";if(e.results[i].isFinal)finalTranscript+=transcript+" ";else interim+=transcript;}
-  if(interim.trim()&&liveTalkSpeaking)interruptLiveTalk();
   const spoken=finalTranscript.trim();
-  if(spoken){gotSpeech=true;liveTalkWaiting=true;liveTalkSpeaking=false;if("speechSynthesis"in window)speechSynthesis.cancel();const orb=$("liveTalkOrb");if(orb)orb.classList.remove("speaking");const state=$("liveTalkState");if(state)state.textContent="Thinking…";const input=$("messageInput");input.value=spoken;resizeInput(input);sendMessage();}
+  if(spoken){gotSpeech=true;liveTalkWaiting=true;liveTalkSpeaking=false;try{rec.stop();}catch(_){}if("speechSynthesis"in window)speechSynthesis.cancel();const orb=$("liveTalkOrb");if(orb)orb.classList.remove("speaking");const state=$("liveTalkState");if(state)state.textContent="Thinking…";const input=$("messageInput");input.value=spoken;sendMessage();}
  };
  rec.onerror=e=>{if(e.error==="not-allowed"||e.error==="service-not-allowed"){stopLiveTalk();alert("Allow microphone access for ZIVO to use Live Talk.");}else if(e.error==="audio-capture"){stopLiveTalk();alert("No microphone was detected.");}else if(e.error!=="no-speech"&&e.error!=="aborted"){showActionToast("Live Talk microphone error: "+e.error);}};
- rec.onend=()=>{if(liveTalkRecognition===rec)liveTalkRecognition=null;if(liveTalkActive&&!liveTalkWaiting&&!liveTalkSpeaking)setTimeout(startLiveTalkListening,gotSpeech?150:250);};
+ rec.onend=()=>{if(liveTalkRecognition===rec)liveTalkRecognition=null;if(liveTalkActive&&!liveTalkWaiting&&!liveTalkSpeaking)setTimeout(startLiveTalkListening,gotSpeech?250:350);};
  try{rec.start();}catch(e){liveTalkRecognition=null;if(liveTalkActive)setTimeout(startLiveTalkListening,700);}
 }
 function speakLiveTalkReply(text){
  if(!liveTalkActive)return;
+ liveTalkWaiting=true;liveTalkSpeaking=true;
+ if(liveTalkRecognition){const oldRecognition=liveTalkRecognition;liveTalkRecognition=null;try{oldRecognition.stop();}catch(_){}}
  renderLiveTalkCurrent("");const state=$("liveTalkState");if(state)state.textContent="Speaking…";const orb=$("liveTalkOrb");if(orb)orb.classList.add("speaking");
  if(!("speechSynthesis"in window)){stopLiveTalk();alert("Spoken replies are not supported in this browser.");return;}
- speechSynthesis.cancel();liveTalkSpeaking=true;
+ speechSynthesis.cancel();
  const utterance=new SpeechSynthesisUtterance(String(text||""));
- utterance.lang=$("liveTalkLanguage")?.value||$("voiceLanguage")?.value||"en-IN";utterance.rate=1.08;utterance.onboundary=event=>{if(event.name!=="word"||!liveTalkSpeaking)return;const start=Math.max(0,event.charIndex||0);let end=event.charLength?start+event.charLength:text.indexOf(" ",start);if(end<0)end=text.length;while(end<text.length&&!/\s/.test(text[end]))end++;renderLiveTalkCurrent(text.slice(0,end));};
+ utterance.lang=$("liveTalkLanguage")?.value||$("voiceLanguage")?.value||"en-IN";utterance.rate=0.94;utterance.onboundary=event=>{if(event.name!=="word"||!liveTalkSpeaking)return;const start=Math.max(0,event.charIndex||0);let end=event.charLength?start+event.charLength:text.indexOf(" ",start);if(end<0)end=text.length;while(end<text.length&&!/\s/.test(text[end]))end++;renderLiveTalkCurrent(text.slice(0,end));};
  utterance.onend=()=>{if(!liveTalkActive)return;liveTalkSpeaking=false;renderLiveTalkCurrent(text);const state=$("liveTalkState");if(state)state.textContent="Listening…";const orb=$("liveTalkOrb");if(orb)orb.classList.remove("speaking");liveTalkWaiting=false;if(!liveTalkRecognition)startLiveTalkListening();};
  utterance.onerror=()=>{if(liveTalkActive){liveTalkSpeaking=false;const state=$("liveTalkState");if(state)state.textContent="Listening…";const orb=$("liveTalkOrb");if(orb)orb.classList.remove("speaking");liveTalkWaiting=false;if(!liveTalkRecognition)startLiveTalkListening();}};
  speechSynthesis.speak(utterance);const b=$("liveTalkBtn");if(b)b.textContent="Speaking…";
