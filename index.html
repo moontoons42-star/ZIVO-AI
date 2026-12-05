@@ -1007,7 +1007,24 @@ function renderCodePreview(){const lang=$("codeLanguage").value,code=$("codeEdit
 if(lang==="HTML"||/^\s*<!doctype html|^\s*<html[\s>]/i.test(code)){srcdoc=code;}
 else if(lang==="CSS"){srcdoc="<!doctype html><html><head><meta name='viewport' content='width=device-width,initial-scale=1'><style>body{font:16px system-ui;margin:0;padding:28px;background:#f6f5fb;color:#211d2c}.sample{max-width:700px;margin:30px auto;padding:28px;background:white;border-radius:18px;box-shadow:0 8px 30px #20133a18}button{padding:10px 16px;border:0;border-radius:9px;background:#7656dc;color:white}</style><style>"+code+"</style></head><body><main class='sample'><h1>CSS Preview</h1><p>Your stylesheet is applied to this sample page.</p><button>Example button</button><div class='preview-target'>Preview element</div></main></body></html>";}
 else if(lang==="JavaScript"){srcdoc="<!doctype html><html><head><meta name='viewport' content='width=device-width,initial-scale=1'><style>body{font:14px system-ui;margin:0;padding:24px;background:#f7f6fb;color:#252033}#app{min-height:60vh}#console{white-space:pre-wrap;background:#111019;color:#d7f5df;padding:12px;border-radius:10px;margin-top:18px;font:12px monospace}</style></head><body><main id='app'></main><pre id='console'>JavaScript preview · console output appears here</pre><script>const zlog=(...a)=>{document.getElementById('console').textContent+='\\n'+a.map(x=>typeof x==='object'?JSON.stringify(x):String(x)).join(' ')};console.log=zlog;console.warn=zlog;console.error=zlog;try{"+code+"}catch(e){zlog(e.stack||e)}<\/script></body></html>";}
-else if(lang==="React"||lang==="TypeScript"){srcdoc=`<!doctype html><html><head><meta name='viewport' content='width=device-width,initial-scale=1'><style>body{font:14px system-ui;margin:0;padding:20px;color:#211d2c}#root{min-height:80vh}</style><script crossorigin src='https://unpkg.com/react@18/umd/react.development.js'><\/script><script crossorigin src='https://unpkg.com/react-dom@18/umd/react-dom.development.js'><\/script><script src='https://unpkg.com/@babel/standalone/babel.min.js'><\/script></head><body><div id='root'></div><script type='text/babel' data-presets='react,typescript'>try{${code}}catch(e){document.getElementById('root').textContent=e.stack||e}<\/script></body></html>`;}
+else if(lang==="React"||lang==="TypeScript"){srcdoc=`<!doctype html><html><head><meta name='viewport' content='width=device-width,initial-scale=1'><style>body{font:14px system-ui;margin:0;padding:20px;color:#211d2c}#root{min-height:80vh}
+/* ZIVO local app-lock overlay */
+#zivoAppLock{position:fixed;inset:0;z-index:100001;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(ellipse at 50% 35%,#292348 0%,#151522 48%,#0b0d13 100%);color:#f7f7fb}
+#zivoAppLock[hidden]{display:none}
+.zal-panel{width:min(100%,390px);max-height:calc(100dvh - 40px);overflow:auto;background:rgba(27,28,41,.96);border:1px solid rgba(180,165,255,.22);border-radius:24px;padding:24px;box-shadow:0 24px 80px #0008;text-align:center}
+.zal-logo{font-size:29px;font-weight:850;letter-spacing:-1.5px}.zal-logo span{color:#a99aff}
+.zal-title{font-size:21px;font-weight:750;margin:18px 0 7px}.zal-sub{font-size:13px;line-height:1.5;color:#b7b8ca;margin:0 0 20px}
+.zal-grid{width:min(100%,290px);aspect-ratio:1;margin:16px auto;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;touch-action:none;user-select:none}
+.zal-dot{border:1px solid #5d5b79;background:#24243a;border-radius:50%;width:100%;aspect-ratio:1;display:grid;place-items:center;position:relative;touch-action:none}
+.zal-dot:after{content:"";width:13px;height:13px;border-radius:50%;background:#a99aff;box-shadow:0 0 13px #a99aff55}
+.zal-dot.is-picked{border-color:#b7a9ff;background:#4a3c79}.zal-dot.is-picked:after{background:#fff;box-shadow:0 0 18px #b7a9ff}
+.zal-input{width:100%;min-height:48px;border-radius:12px;border:1px solid #48465e;background:#151522;color:#fff;padding:12px 14px;margin:8px 0 12px;outline:none}
+.zal-input:focus{border-color:#a99aff;box-shadow:0 0 0 3px #a99aff22}
+.zal-btn{width:100%;min-height:48px;border:0;border-radius:12px;background:linear-gradient(120deg,#8975ff,#6553d9);color:white;font-weight:750;margin-top:10px}
+.zal-secondary{background:#303044}.zal-status{min-height:22px;font-size:13px;color:#ffb8b8;margin:8px 0}
+.zal-link{border:0;background:transparent;color:#c2b8ff;padding:12px;margin-top:5px;text-decoration:underline}
+.zal-note{font-size:11px;color:#9c9caf;line-height:1.45;margin-top:15px}
+</style><script crossorigin src='https://unpkg.com/react@18/umd/react.development.js'><\/script><script crossorigin src='https://unpkg.com/react-dom@18/umd/react-dom.development.js'><\/script><script src='https://unpkg.com/@babel/standalone/babel.min.js'><\/script></head><body><div id='root'></div><script type='text/babel' data-presets='react,typescript'>try{${code}}catch(e){document.getElementById('root').textContent=e.stack||e}<\/script></body></html>`;}
  else if(lang==="Python"){frame.hidden=true;terminal.hidden=false;note.hidden=true;return;}
 else{setPreviewNote("Code generated successfully","A live browser preview is not available for "+lang+" in this workspace yet. You can view, edit, copy and download the complete code in the Code tab.");return;}
 frame.srcdoc=srcdoc.replace(/__ZIVO_API_BASE__/g,location.origin);}
@@ -1050,6 +1067,59 @@ $("messageInput").addEventListener("input",()=>{paletteIndex=0;renderCommandPale
 $("messageInput").addEventListener("keydown",handleCommandKeys);
 /* ZIVO splash screen lifecycle */
 (function zivoSplashLaunch(){const splash=document.getElementById("zivoSplash");if(!splash)return;const dismiss=()=>splash.classList.add("is-leaving");window.addEventListener("load",()=>setTimeout(dismiss,1550),{once:true});setTimeout(dismiss,3600);})();
+
+
+/* ZIVO app lock: device-local UI privacy gate, not account/API authentication. */
+(function(){
+ const KEY="zivoAppLockV1",ITERATIONS=310000,MIN_PATTERN=5;
+ let mode="setup",stage=0,firstPattern="",currentPattern=[],patternMode=false,failures=0,lockedUntil=0;
+ const $id=id=>document.getElementById(id);
+ const enc=new TextEncoder();
+ function randomSalt(){const b=crypto.getRandomValues(new Uint8Array(16));return Array.from(b,x=>x.toString(16).padStart(2,"0")).join("")}
+ function fromHex(s){return new Uint8Array((s.match(/.{2}/g)||[]).map(x=>parseInt(x,16)))}
+ async function digest(value,salt){if(!crypto.subtle)throw new Error("Secure browser cryptography is unavailable. Open ZIVO using HTTPS.");const key=await crypto.subtle.importKey("raw",enc.encode(value),"PBKDF2",false,["deriveBits"]);const bits=await crypto.subtle.deriveBits({name:"PBKDF2",salt:fromHex(salt),iterations:ITERATIONS,hash:"SHA-256"},key,256);return Array.from(new Uint8Array(bits),x=>x.toString(16).padStart(2,"0")).join("")}
+ function safeEqual(a,b){if(typeof a!=="string"||typeof b!=="string"||a.length!==b.length)return false;let n=0;for(let i=0;i<a.length;i++)n|=a.charCodeAt(i)^b.charCodeAt(i);return n===0}
+ function make(tag,attrs={},text){const el=document.createElement(tag);Object.entries(attrs).forEach(([k,v])=>{if(k==="class")el.className=v;else if(k==="type"||k==="id"||k==="autocomplete"||k==="inputmode"||k==="maxlength"||k==="placeholder"||k==="aria-label")el.setAttribute(k,v);else el[k]=v});if(text!==undefined)el.textContent=text;return el}
+ function getOverlay(){let root=$id("zivoAppLock");if(root)return root;root=make("div",{id:"zivoAppLock","role":"dialog","aria-modal":"true","aria-label":"ZIVO AI app lock"});root.hidden=true;document.body.appendChild(root);return root}
+ function panel(root,title,sub){root.replaceChildren();const p=make("section",{class:"zal-panel"});p.append(make("div",{class:"zal-logo"}));p.firstChild.textContent="✦ ZIVO AI";p.append(make("div",{class:"zal-title"},title),make("p",{class:"zal-sub"},sub));root.append(p);return p}
+ function status(p,msg){let s=p.querySelector(".zal-status");if(!s){s=make("div",{class:"zal-status","role":"status","aria-live":"polite"});p.append(s)}s.textContent=msg||""}
+ function addButton(p,label,fn,secondary=false){const b=make("button",{type:"button",class:"zal-btn"+(secondary?" zal-secondary":"")},label);b.addEventListener("click",fn);p.append(b);return b}
+ function grid(p){const g=make("div",{class:"zal-grid","aria-label":"Draw on the 3 by 3 pattern grid"});for(let n=1;n<=9;n++){const b=make("button",{type:"button",class:"zal-dot","data-dot":String(n),"aria-label":"Dot "+n});b.addEventListener("click",()=>pick(n,g));g.append(b)}let drawing=false;const addAt=(x,y)=>{const hit=document.elementFromPoint(x,y)?.closest("[data-dot]");if(hit&&g.contains(hit))pick(Number(hit.dataset.dot),g)};g.addEventListener("pointerdown",e=>{e.preventDefault();drawing=true;clearPattern(g);try{g.setPointerCapture(e.pointerId)}catch{}addAt(e.clientX,e.clientY)});g.addEventListener("pointermove",e=>{if(drawing){e.preventDefault();addAt(e.clientX,e.clientY)}});const stop=()=>{drawing=false};g.addEventListener("pointerup",stop);g.addEventListener("pointercancel",stop);p.append(g);return g}
+ function pick(n,g){if(currentPattern.includes(n))return;currentPattern.push(n);const b=g.querySelector('[data-dot="'+n+'"]');if(b)b.classList.add("is-picked")}
+ function patternValue(){return currentPattern.join("-")}
+ function clearPattern(g){currentPattern=[];g?.querySelectorAll(".zal-dot").forEach(b=>b.classList.remove("is-picked"))}
+ async function saveCredentials(pattern,code){const ps=randomSalt(),cs=randomSalt();const record={version:1,patternSalt:ps,patternHash:await digest(pattern,ps),codeSalt:cs,codeHash:await digest(code,cs),createdAt:Date.now()};localStorage.setItem(KEY,JSON.stringify(record))}
+ function validCode(v){return /^[A-Za-z0-9]{6,20}$/.test(v)}
+ async function renderSetup(){
+  mode="setup";const root=getOverlay(),p=panel(root,"Create your private lock","Set a pattern, then a backup access code. Enter both privately on this device.");
+  if(stage<2){
+   p.querySelector(".zal-sub").textContent=stage===0?"Draw your pattern by tapping at least 5 dots in order. You can use the pattern you chose earlier.":"Draw the same pattern again to confirm it.";
+   const g=grid(p);const count=make("div",{class:"zal-sub"},"Selected dots: 0");p.append(count);
+   g.addEventListener("click",()=>{count.textContent="Selected dots: "+currentPattern.length});
+   addButton(p,"Continue",()=>{if(currentPattern.length<MIN_PATTERN){status(p,"Choose at least 5 dots.");return}if(stage===0){firstPattern=patternValue();stage=1;renderSetup()}else if(safeEqual(firstPattern,patternValue())){stage=2;renderSetup()}else{status(p,"Patterns do not match. Try again.");clearPattern(g)}});
+   addButton(p,"Clear pattern",()=>{clearPattern(g);count.textContent="Selected dots: 0"},true);
+  }else{
+   p.querySelector(".zal-sub").textContent="Create a backup code using 6–20 letters and numbers. For safety, choose a new code that you have not shared in chat.";
+   const a=make("input",{class:"zal-input",type:"password",autocomplete:"new-password",maxlength:"20",placeholder:"Create backup code","aria-label":"Create backup code"});const b=make("input",{class:"zal-input",type:"password",autocomplete:"new-password",maxlength:"20",placeholder:"Confirm backup code","aria-label":"Confirm backup code"});p.append(a,b);
+   addButton(p,"Save app lock",async()=>{const code=a.value.trim(),confirm=b.value.trim();if(!validCode(code)){status(p,"Use 6–20 letters and numbers.");return}if(!safeEqual(code,confirm)){status(p,"The backup codes do not match.");return}try{await saveCredentials(firstPattern,code);firstPattern="";stage=0;unlockSuccess()}catch(e){status(p,e.message||"Could not save lock on this device.")}});
+  }
+  root.hidden=false;
+ }
+ async function renderUnlock(useCode=false){
+  mode=useCode?"code":"pattern";const root=getOverlay(),p=panel(root,useCode?"Enter backup code":"Draw your pattern",useCode?"Enter your private backup access code.":"Draw your pattern to unlock ZIVO AI.");
+  if(useCode){const input=make("input",{class:"zal-input",type:"password",autocomplete:"current-password",maxlength:"20",placeholder:"Backup access code","aria-label":"Backup access code"});p.append(input);addButton(p,"Unlock",()=>verify("code",input.value));input.addEventListener("keydown",e=>{if(e.key==="Enter")verify("code",input.value)});addButton(p,"Use pattern instead",()=>renderUnlock(false),true)}
+  else{const g=grid(p),count=make("div",{class:"zal-sub"},"Selected dots: 0");p.append(count);g.addEventListener("click",()=>{count.textContent="Selected dots: "+currentPattern.length});addButton(p,"Unlock",()=>verify("pattern",patternValue()));addButton(p,"Use backup code",()=>renderUnlock(true),true);addButton(p,"Clear",()=>{clearPattern(g);count.textContent="Selected dots: 0"},true)}
+  root.hidden=false;
+ }
+ async function verify(kind,value){if(Date.now()<lockedUntil){const p=$id("zivoAppLock").querySelector(".zal-panel");status(p,"Please wait before trying again.");return}const record=(()=>{try{return JSON.parse(localStorage.getItem(KEY)||"null")}catch{return null}})();if(!record){stage=0;renderSetup();return}try{const salt=kind==="pattern"?record.patternSalt:record.codeSalt,expected=kind==="pattern"?record.patternHash:record.codeHash;if(kind==="pattern"&&currentPattern.length<MIN_PATTERN){status($id("zivoAppLock").querySelector(".zal-panel"),"Choose at least 5 dots.");return}const actual=await digest(String(value||""),salt);if(safeEqual(actual,expected)){failures=0;currentPattern=[];unlockSuccess()}else{failures++;if(failures>=5){lockedUntil=Date.now()+30000;failures=0}currentPattern=[];renderUnlock(kind==="code");status($id("zivoAppLock").querySelector(".zal-panel"),"That did not match. Try again.")}}catch(e){status($id("zivoAppLock").querySelector(".zal-panel"),e.message||"Could not verify this entry.")}}
+ function unlockSuccess(){const root=$id("zivoAppLock");if(root)root.hidden=true;const shell=document.querySelector(".shell");if(shell)shell.style.visibility="visible"}
+ window.zivoShowAppLock=()=>{const shell=document.querySelector(".shell");if(shell)shell.style.visibility="hidden";let record=null;try{record=JSON.parse(localStorage.getItem(KEY)||"null")}catch{}if(record?.version===1&&record.patternHash&&record.codeHash)renderUnlock(false);else{stage=0;renderSetup()}};
+ window.zivoResetAppLockSetup=()=>{localStorage.removeItem(KEY);stage=0;firstPattern="";renderSetup()};
+ const style=make("style");style.textContent="\n/* ZIVO local app-lock overlay */\n#zivoAppLock{position:fixed;inset:0;z-index:100001;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(ellipse at 50% 35%,#292348 0%,#151522 48%,#0b0d13 100%);color:#f7f7fb}\n#zivoAppLock[hidden]{display:none}\n.zal-panel{width:min(100%,390px);max-height:calc(100dvh - 40px);overflow:auto;background:rgba(27,28,41,.96);border:1px solid rgba(180,165,255,.22);border-radius:24px;padding:24px;box-shadow:0 24px 80px #0008;text-align:center}\n.zal-logo{font-size:29px;font-weight:850;letter-spacing:-1.5px}.zal-logo span{color:#a99aff}\n.zal-title{font-size:21px;font-weight:750;margin:18px 0 7px}.zal-sub{font-size:13px;line-height:1.5;color:#b7b8ca;margin:0 0 20px}\n.zal-grid{width:min(100%,290px);aspect-ratio:1;margin:16px auto;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;touch-action:none;user-select:none}\n.zal-dot{border:1px solid #5d5b79;background:#24243a;border-radius:50%;width:100%;aspect-ratio:1;display:grid;place-items:center;position:relative;touch-action:none}\n.zal-dot:after{content:\"\";width:13px;height:13px;border-radius:50%;background:#a99aff;box-shadow:0 0 13px #a99aff55}\n.zal-dot.is-picked{border-color:#b7a9ff;background:#4a3c79}.zal-dot.is-picked:after{background:#fff;box-shadow:0 0 18px #b7a9ff}\n.zal-input{width:100%;min-height:48px;border-radius:12px;border:1px solid #48465e;background:#151522;color:#fff;padding:12px 14px;margin:8px 0 12px;outline:none}\n.zal-input:focus{border-color:#a99aff;box-shadow:0 0 0 3px #a99aff22}\n.zal-btn{width:100%;min-height:48px;border:0;border-radius:12px;background:linear-gradient(120deg,#8975ff,#6553d9);color:white;font-weight:750;margin-top:10px}\n.zal-secondary{background:#303044}.zal-status{min-height:22px;font-size:13px;color:#ffb8b8;margin:8px 0}\n.zal-link{border:0;background:transparent;color:#c2b8ff;padding:12px;margin-top:5px;text-decoration:underline}\n.zal-note{font-size:11px;color:#9c9caf;line-height:1.45;margin-top:15px}\n";document.head.append(style);
+ const shell=document.querySelector(".shell");if(shell)shell.style.visibility="hidden";
+ const splash=document.getElementById("zivoSplash");const launch=()=>{if(splash)splash.classList.add("is-leaving");setTimeout(()=>window.zivoShowAppLock(),560)};
+ window.addEventListener("load",()=>setTimeout(launch,1550),{once:true});setTimeout(launch,3600);
+})();
 
 /* Supabase account and private cross-chat memory */
 const ZIVO_SUPABASE_URL="https://blrquyyiumnmrpeyisma.supabase.co";
