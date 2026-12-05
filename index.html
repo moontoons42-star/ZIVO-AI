@@ -800,7 +800,7 @@ function startLiveTalkListening(){
   if(spoken){gotSpeech=true;liveTalkWaiting=true;liveTalkSpeaking=false;if("speechSynthesis"in window)speechSynthesis.cancel();const orb=$("liveTalkOrb");if(orb)orb.classList.remove("speaking");const state=$("liveTalkState");if(state)state.textContent="Thinking…";const input=$("messageInput");input.value=spoken;resizeInput(input);sendMessage();}
  };
  rec.onerror=e=>{if(e.error==="not-allowed"||e.error==="service-not-allowed"){stopLiveTalk();alert("Allow microphone access for ZIVO to use Live Talk.");}else if(e.error==="audio-capture"){stopLiveTalk();alert("No microphone was detected.");}else if(e.error!=="no-speech"&&e.error!=="aborted"){showActionToast("Live Talk microphone error: "+e.error);}};
- rec.onend=()=>{if(liveTalkRecognition===rec)liveTalkRecognition=null;if(liveTalkActive&&(!liveTalkWaiting||liveTalkSpeaking))setTimeout(startLiveTalkListening,gotSpeech?150:250);};
+ rec.onend=()=>{if(liveTalkRecognition===rec)liveTalkRecognition=null;if(liveTalkActive&&!liveTalkWaiting&&!liveTalkSpeaking)setTimeout(startLiveTalkListening,gotSpeech?150:250);};
  try{rec.start();}catch(e){liveTalkRecognition=null;if(liveTalkActive)setTimeout(startLiveTalkListening,700);}
 }
 function speakLiveTalkReply(text){
@@ -813,7 +813,6 @@ function speakLiveTalkReply(text){
  utterance.onend=()=>{if(!liveTalkActive)return;liveTalkSpeaking=false;renderLiveTalkCurrent(text);const state=$("liveTalkState");if(state)state.textContent="Listening…";const orb=$("liveTalkOrb");if(orb)orb.classList.remove("speaking");liveTalkWaiting=false;if(!liveTalkRecognition)startLiveTalkListening();};
  utterance.onerror=()=>{if(liveTalkActive){liveTalkSpeaking=false;const state=$("liveTalkState");if(state)state.textContent="Listening…";const orb=$("liveTalkOrb");if(orb)orb.classList.remove("speaking");liveTalkWaiting=false;if(!liveTalkRecognition)startLiveTalkListening();}};
  speechSynthesis.speak(utterance);const b=$("liveTalkBtn");if(b)b.textContent="Speaking…";
- if(!liveTalkRecognition)startLiveTalkListening();
 }
 async function toggleLiveTalk(){
  if(liveTalkActive){stopLiveTalk();return;}
