@@ -365,10 +365,12 @@ async function chat(request, env) {
     };
     let selectedModel=primaryModel;
     let result;
+    const extractReply=value=>typeof value==="string"?value:(value?.response||value?.choices?.[0]?.message?.content||value?.result?.response||"");
     try {
       result=await env.AI.run(selectedModel,modelOptions);
-      const firstReply=result?.response||result?.choices?.[0]?.message?.content;
-      if(body.stream!==true&&(!firstReply||typeof firstReply!=="string"||!firstReply.trim())&&!hasImage){
+      const isPrimaryStream=Boolean(result&&typeof result.getReader==="function");
+      const firstReply=isPrimaryStream?null:extractReply(result);
+      if(!isPrimaryStream&&(!firstReply||typeof firstReply!=="string"||!firstReply.trim())&&!hasImage){
         selectedModel=fallbackModel;
         result=await env.AI.run(selectedModel,modelOptions);
       }
@@ -393,7 +395,8 @@ async function chat(request, env) {
                 controller.enqueue(part.value);
               }
             } else {
-              const text = typeof result === "string" ? result : JSON.stringify(result);
+              const text=extractReply(result);
+              if(typeof text!=="string"||!text.trim())throw Error("The AI model returned an empty response. Please try again.");
               controller.enqueue(encoder.encode("data: " + JSON.stringify({response:text}) + "\n\n"));
             }
             controller.enqueue(encoder.encode("data: [DONE]\n\n"));
