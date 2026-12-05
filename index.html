@@ -22,6 +22,7 @@
 }
 </script>
 <title>ZIVO AI | AI Chat, Dashboards &amp; Code</title>
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
@@ -413,7 +414,10 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
   <button class="side-action" onclick="showFiles()"><span class="ico">↥</span> Files & analysis</button><button class="side-action" onclick="showPlugins()"><span class="ico">✧</span> Plugins & GPTs</button>
  </div>
  <div class="recent-section"><div class="side-label">Recent chats</div><div class="history" id="history"><div class="history-item">Your conversations will appear here</div></div></div>
- <div class="side-bottom"><button class="side-action" onclick="showSettings()"><span class="ico">⚙</span> Settings</button><div class="side-note">Your workspace is ready — no account needed.</div></div>
+ <div class="side-bottom">
+  <button class="side-action" onclick="showSettings()"><span class="ico">⚙</span> Settings</button>
+  <button class="auth-open" id="authOpenBtn" type="button" onclick="openAuthModal()"><span class="auth-avatar" id="authAvatar">Z</span><span style="min-width:0"><b id="authButtonTitle">Sign in / Create account</b><small id="authButtonSubtitle">Sync memories across chats</small></span></button>
+ </div>
 </aside>
 <div class="mobile-overlay" id="overlay" onclick="toggleSidebar()"></div>
 <main class="main">
@@ -480,6 +484,17 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 </section>
 <section class="plugins-view" id="pluginsView"><div class="market-head"><div><h2>Plugins & GPTs</h2><p>Extend ZIVO with helpful tools and focused AI assistants.</p></div><button class="secondary" onclick="showChat()">← Back to chat</button></div><input class="market-search" id="marketSearch" type="search" placeholder="Search plugins and GPTs…" oninput="renderMarketplace()"><div class="market-tabs"><button class="market-tab active" data-market="plugins" onclick="setMarketTab('plugins')">Plugins</button><button class="market-tab" data-market="gpts" onclick="setMarketTab('gpts')">GPTs</button><button class="market-tab" data-market="mygpts" onclick="setMarketTab('mygpts')">My GPTs</button></div><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:15px 0"><div><b id="marketTitle" style="font-size:14px">Explore plugins</b><div id="marketCount" style="font-size:11px;color:var(--muted);margin-top:4px"></div></div><button class="primary" id="createGptButton" onclick="createCustomGPT()" style="display:none">＋ Create a GPT</button></div><div class="market-grid" id="marketGrid"></div><p class="market-note">Built-in plugins use ZIVO features. External services may require their own account, API key or connection. Listings do not mean external services are connected.</p></section></main></div>
 
+<div class="auth-modal" id="authModal" onclick="if(event.target===this)closeAuthModal()" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+ <section class="auth-panel"><button class="auth-close" type="button" onclick="closeAuthModal()" aria-label="Close">×</button>
+  <h2 id="authTitle">Your ZIVO account</h2><p>Sign in to keep saved AI memories available in new chats and on your other devices.</p>
+  <div id="authForm"><label for="authEmail">Email address</label><input id="authEmail" type="email" autocomplete="email" placeholder="you@example.com">
+   <label for="authPassword">Password</label><input id="authPassword" type="password" autocomplete="current-password" minlength="8" placeholder="At least 8 characters">
+   <div class="auth-row"><button class="auth-primary" type="button" onclick="signInZivo()">Sign in</button><button type="button" onclick="signUpZivo()">Create account</button></div></div>
+  <div id="authSignedIn" hidden><p id="authSignedInEmail"></p><div class="auth-row"><button class="auth-primary" type="button" onclick="signOutZivo()">Sign out</button></div>
+   <div class="auth-divider"></div><b style="font-size:14px">Saved memories</b><p style="margin:6px 0 0">Memories you explicitly ask ZIVO to remember.</p>
+   <div id="authMemoryList" class="auth-memory-list"></div><button class="auth-manage-btn" type="button" onclick="loadZivoMemories(true)">Refresh memories</button></div>
+  <div class="auth-status" id="authStatus" role="status" aria-live="polite"></div>
+ </section></div>
 <script>
 
 let messages=[],rows=[],headers=[],filtered=[],charts={},pendingAttachments=[],backendUrl=localStorage.getItem("zivoApiUrl")||location.origin;
@@ -669,6 +684,8 @@ async function sendMessage(){
  const pending=addMessage("assistant","Thinking…");pending.classList.add("typing");$("sendBtn").disabled=true;const startedAt=Date.now();
  try{
   const apiMessages=messages.slice(-12).map(m=>({role:m.role,content:m.content}));
+  await saveZivoMemoryFromMessage(text);
+  await addZivoMemoryContext(apiMessages);
   // Send the most recently generated image with the user's follow-up so the vision model can actually inspect it.
    const lastGeneratedImage=sessionStorage.getItem("zivoLastImage:"+(activeConversationId||"new"))||"";
    const lastApiMessage=apiMessages.at(-1);
@@ -936,7 +953,22 @@ function renderCodePreview(){const lang=$("codeLanguage").value,code=$("codeEdit
 if(lang==="HTML"||/^\s*<!doctype html|^\s*<html[\s>]/i.test(code)){srcdoc=code;}
 else if(lang==="CSS"){srcdoc="<!doctype html><html><head><meta name='viewport' content='width=device-width,initial-scale=1'><style>body{font:16px system-ui;margin:0;padding:28px;background:#f6f5fb;color:#211d2c}.sample{max-width:700px;margin:30px auto;padding:28px;background:white;border-radius:18px;box-shadow:0 8px 30px #20133a18}button{padding:10px 16px;border:0;border-radius:9px;background:#7656dc;color:white}</style><style>"+code+"</style></head><body><main class='sample'><h1>CSS Preview</h1><p>Your stylesheet is applied to this sample page.</p><button>Example button</button><div class='preview-target'>Preview element</div></main></body></html>";}
 else if(lang==="JavaScript"){srcdoc="<!doctype html><html><head><meta name='viewport' content='width=device-width,initial-scale=1'><style>body{font:14px system-ui;margin:0;padding:24px;background:#f7f6fb;color:#252033}#app{min-height:60vh}#console{white-space:pre-wrap;background:#111019;color:#d7f5df;padding:12px;border-radius:10px;margin-top:18px;font:12px monospace}</style></head><body><main id='app'></main><pre id='console'>JavaScript preview · console output appears here</pre><script>const zlog=(...a)=>{document.getElementById('console').textContent+='\\n'+a.map(x=>typeof x==='object'?JSON.stringify(x):String(x)).join(' ')};console.log=zlog;console.warn=zlog;console.error=zlog;try{"+code+"}catch(e){zlog(e.stack||e)}<\/script></body></html>";}
-else if(lang==="React"||lang==="TypeScript"){srcdoc="<!doctype html><html><head><meta name='viewport' content='width=device-width,initial-scale=1'><style>body{font:14px system-ui;margin:0;padding:20px;color:#211d2c}#root{min-height:80vh}</style><script crossorigin src='https://unpkg.com/react@18/umd/react.development.js'><\/script><script crossorigin src='https://unpkg.com/react-dom@18/umd/react-dom.development.js'><\/script><script src='https://unpkg.com/@babel/standalone/babel.min.js'><\/script></head><body><div id='root'></div><script type='text/babel' data-presets='react,typescript'>try{"+code+"}catch(e){document.getElementById('root').textContent=e.stack||e}<\/script></body></html>";}
+else if(lang==="React"||lang==="TypeScript"){srcdoc="<!doctype html><html><head><meta name='viewport' content='width=device-width,initial-scale=1'><style>body{font:14px system-ui;margin:0;padding:20px;color:#211d2c}#root{min-height:80vh}
+/* ZIVO account and memory */
+.auth-open{display:flex;align-items:center;gap:10px;width:100%;padding:11px 10px;border:1px solid #363636;border-radius:11px;background:#1e1e1e;color:#eee;text-align:left}
+.auth-open .auth-avatar{width:34px;height:34px;border-radius:10px;background:#302747;color:#d8c9ff;display:grid;place-items:center;font-weight:800}
+.auth-open small{display:block;color:#aaa;font-size:11px;margin-top:3px;overflow-wrap:anywhere}
+.auth-modal{position:fixed;inset:0;z-index:100;background:#000b;display:none;align-items:center;justify-content:center;padding:16px}.auth-modal.open{display:flex}
+.auth-panel{width:min(440px,100%);max-height:90vh;overflow:auto;background:#1d1d1d;border:1px solid #444;border-radius:18px;padding:22px;box-shadow:0 24px 80px #0009}
+.auth-panel h2{margin:0 0 7px;font-size:22px}.auth-panel p{color:#aaa;font-size:13px;line-height:1.5;margin:0 0 18px}
+.auth-panel label{display:block;color:#ccc;font-size:12px;margin:13px 0 6px}.auth-panel input{width:100%;padding:12px;border-radius:9px;border:1px solid #454545;background:#111;color:#fff;outline:none}
+.auth-panel input:focus{border-color:#9b83e8}.auth-row{display:flex;gap:9px;margin-top:16px}.auth-row button,.auth-manage-btn{min-height:44px;border-radius:9px;padding:10px 14px;border:1px solid #444;background:#292929;color:#eee}
+.auth-row .auth-primary{background:#8b5cf6;border-color:#8b5cf6;color:#fff;flex:1;font-weight:700}.auth-close{float:right;border:0;background:transparent;color:#aaa;font-size:24px}
+.auth-status{font-size:12px;color:#c4b5fd;min-height:18px;margin-top:12px;overflow-wrap:anywhere}.auth-divider{height:1px;background:#383838;margin:19px 0}
+.auth-memory-list{display:grid;gap:8px;margin-top:10px}.auth-memory-item{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;padding:10px;border:1px solid #393939;border-radius:9px;background:#171717;font-size:12px;color:#ddd}
+.auth-memory-item button{border:0;background:transparent;color:#ff9a9a;font-size:12px}.auth-manage-btn{width:100%;margin-top:10px}
+@media(max-width:760px){.auth-panel{padding:18px}.auth-open{padding:9px}}
+</style><script crossorigin src='https://unpkg.com/react@18/umd/react.development.js'><\/script><script crossorigin src='https://unpkg.com/react-dom@18/umd/react-dom.development.js'><\/script><script src='https://unpkg.com/@babel/standalone/babel.min.js'><\/script></head><body><div id='root'></div><script type='text/babel' data-presets='react,typescript'>try{"+code+"}catch(e){document.getElementById('root').textContent=e.stack||e}<\/script></body></html>";}
 else if(lang==="Python"){frame.hidden=true;terminal.hidden=false;note.hidden=true;return;}
 else{setPreviewNote("Code generated successfully","A live browser preview is not available for "+lang+" in this workspace yet. You can view, edit, copy and download the complete code in the Code tab.");return;}
 frame.srcdoc=srcdoc.replace(/__ZIVO_API_BASE__/g,location.origin);}
@@ -979,4 +1011,89 @@ $("messageInput").addEventListener("input",()=>{paletteIndex=0;renderCommandPale
 $("messageInput").addEventListener("keydown",handleCommandKeys);
 /* ZIVO splash screen lifecycle */
 (function zivoSplashLaunch(){const splash=document.getElementById("zivoSplash");if(!splash)return;const dismiss=()=>splash.classList.add("is-leaving");window.addEventListener("load",()=>setTimeout(dismiss,1550),{once:true});setTimeout(dismiss,3600);})();
+
+/* Supabase account and private cross-chat memory */
+const ZIVO_SUPABASE_URL="https://blrquyyiumnmrpeyisma.supabase.co";
+const ZIVO_SUPABASE_KEY="sb_publishable_K8Z-4_Xrc8OiubM_GSCjXg_QRnrdSVv";
+let zivoSupabase=null,zivoAuthUser=null,zivoMemoryCache=[];
+function zivoAuthStatus(message){const el=$("authStatus");if(el)el.textContent=message||""}
+function zivoSafeText(value){return String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]))}
+function initZivoAuth(){
+ if(!window.supabase?.createClient){console.warn("Supabase client library did not load.");const el=$("authButtonSubtitle");if(el)el.textContent="Account service unavailable";return}
+ zivoSupabase=window.supabase.createClient(ZIVO_SUPABASE_URL,ZIVO_SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+ zivoSupabase.auth.onAuthStateChange((_event,session)=>{zivoAuthUser=session?.user||null;renderZivoAuth();if(zivoAuthUser)loadZivoMemories(false);else{zivoMemoryCache=[];renderZivoMemoryList()}});
+ zivoSupabase.auth.getSession().then(({data,error})=>{if(error)console.warn("Could not restore ZIVO session:",error);zivoAuthUser=data?.session?.user||null;renderZivoAuth();if(zivoAuthUser)loadZivoMemories(false)});
+}
+function renderZivoAuth(){
+ const title=$("authButtonTitle"),subtitle=$("authButtonSubtitle"),avatar=$("authAvatar"),form=$("authForm"),signed=$("authSignedIn"),email=$("authSignedInEmail");
+ if(title)title.textContent=zivoAuthUser?"My account":"Sign in / Create account";
+ if(subtitle)subtitle.textContent=zivoAuthUser?(zivoAuthUser.email||"Signed in"):"Sync memories across chats";
+ if(avatar)avatar.textContent=zivoAuthUser?(zivoAuthUser.email||"Z").slice(0,1).toUpperCase():"Z";
+ if(form)form.hidden=!!zivoAuthUser;if(signed)signed.hidden=!zivoAuthUser;if(email&&zivoAuthUser)email.textContent=zivoAuthUser.email||"Signed in";
+}
+function openAuthModal(){const modal=$("authModal");if(!modal)return;modal.classList.add("open");zivoAuthStatus("");renderZivoAuth();if(zivoAuthUser)loadZivoMemories(false)}
+function closeAuthModal(){$("authModal")?.classList.remove("open")}
+async function signUpZivo(){
+ if(!zivoSupabase){zivoAuthStatus("Account service is still loading. Refresh and try again.");return}
+ const email=$("authEmail").value.trim(),password=$("authPassword").value;
+ if(!email||password.length<8){zivoAuthStatus("Enter a valid email and a password with at least 8 characters.");return}
+ zivoAuthStatus("Creating your account…");
+ const {data,error}=await zivoSupabase.auth.signUp({email,password,options:{emailRedirectTo:location.origin}});
+ if(error){zivoAuthStatus(error.message);return}
+ zivoAuthStatus(data.session?"Account created and signed in.":"Account created. Check your email to confirm it, then sign in.");
+}
+async function signInZivo(){
+ if(!zivoSupabase){zivoAuthStatus("Account service is still loading. Refresh and try again.");return}
+ const email=$("authEmail").value.trim(),password=$("authPassword").value;
+ if(!email||!password){zivoAuthStatus("Enter your email and password.");return}
+ zivoAuthStatus("Signing in…");const {error}=await zivoSupabase.auth.signInWithPassword({email,password});
+ zivoAuthStatus(error?error.message:"Signed in successfully.");
+}
+async function signOutZivo(){if(!zivoSupabase)return;const {error}=await zivoSupabase.auth.signOut();zivoAuthStatus(error?error.message:"Signed out.")}
+function memoryIntentContent(text){
+ let value=String(text||"").trim();
+ if(!/\b(remember|save this|keep this in mind|don't forget|do not forget)\b/i.test(value))return "";
+ value=value.replace(/\b(?:please\s+)?remember\s+(?:these details|this|that|it)\s+(?:for|in)\s+(?:this|our)\s+conversation\b[.!?]?/ig,"");
+ value=value.replace(/\b(?:please\s+)?remember\s+(?:these details|this|that)\b[.!?]?/ig,"");
+ value=value.replace(/^\s*(?:please\s+)?remember\s+(?=(?:my|i\s|we\s|the\s|that\s|our\s))/i,"");
+ value=value.replace(/\b(?:please\s+)?(?:save this|keep this in mind|don't forget|do not forget)\b[.!?]?/ig,"");
+ return value.replace(/\s+/g," ").trim().slice(0,1800);
+}
+async function saveZivoMemoryFromMessage(text){
+ if(!zivoSupabase||!zivoAuthUser)return;
+ const content=memoryIntentContent(text);if(!content||content.length<3)return;
+ const {data,error}=await zivoSupabase.from("user_memories").select("id").eq("user_id",zivoAuthUser.id).eq("content",content).limit(1);
+ if(error){console.warn("Could not check existing ZIVO memory:",error);return}if(data?.length)return;
+ const {error:insertError}=await zivoSupabase.from("user_memories").insert({user_id:zivoAuthUser.id,content});
+ if(insertError){console.warn("Could not save ZIVO memory:",insertError);return}
+ zivoMemoryCache.unshift({content});zivoMemoryCache=zivoMemoryCache.slice(0,30);renderZivoMemoryList();
+}
+async function loadZivoMemories(showStatus){
+ if(!zivoSupabase||!zivoAuthUser)return [];
+ const {data,error}=await zivoSupabase.from("user_memories").select("id,content,created_at").eq("user_id",zivoAuthUser.id).order("created_at",{ascending:false}).limit(30);
+ if(error){if(showStatus)zivoAuthStatus("Could not load memories: "+error.message);console.warn("Could not load ZIVO memories:",error);return []}
+ zivoMemoryCache=data||[];renderZivoMemoryList();if(showStatus)zivoAuthStatus(zivoMemoryCache.length+" saved memories loaded.");return zivoMemoryCache;
+}
+function renderZivoMemoryList(){
+ const list=$("authMemoryList");if(!list)return;
+ if(!zivoAuthUser){list.innerHTML='<p style="color:#aaa;font-size:12px">Sign in to use saved memories.</p>';return}
+ if(!zivoMemoryCache.length){list.innerHTML='<p style="color:#aaa;font-size:12px">No saved memories yet. Tell ZIVO: “Remember that my favourite colour is blue.”</p>';return}
+ list.innerHTML=zivoMemoryCache.map(m=>'<div class="auth-memory-item"><span>'+zivoSafeText(m.content)+'</span><button type="button" data-memory-id="'+zivoSafeText(m.id)+'" onclick="deleteZivoMemory(this.dataset.memoryId)">Delete</button></div>').join("");
+}
+async function deleteZivoMemory(id){
+ if(!zivoSupabase||!zivoAuthUser||!id)return;
+ const {error}=await zivoSupabase.from("user_memories").delete().eq("id",id).eq("user_id",zivoAuthUser.id);
+ if(error){zivoAuthStatus("Could not delete memory: "+error.message);return}
+ zivoMemoryCache=zivoMemoryCache.filter(m=>m.id!==id);renderZivoMemoryList();zivoAuthStatus("Memory deleted.");
+}
+async function addZivoMemoryContext(apiMessages){
+ if(!zivoSupabase||!zivoAuthUser||!apiMessages.length)return;
+ const memories=await loadZivoMemories(false);if(!memories.length)return;
+ const context="SAVED USER MEMORIES (private facts the user explicitly asked ZIVO to remember). Use these only when relevant. Do not claim to remember anything not listed here:\n"+memories.map(m=>"- "+m.content).join("\n");
+ const last=apiMessages[apiMessages.length-1];if(!last||last.role!=="user")return;
+ if(typeof last.content==="string")last.content=context+"\n\nCURRENT MESSAGE:\n"+last.content;
+ else if(Array.isArray(last.content))last.content.unshift({type:"text",text:context});
+}
+window.addEventListener("DOMContentLoaded",initZivoAuth);
+
 </script></body></html>
