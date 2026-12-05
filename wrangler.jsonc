@@ -4,6 +4,14 @@
   "main": "worker.js",
   "compatibility_date": "2026-11-29",
   "workers_dev": true,
-  "observability": { "enabled": true },
-  "ai": { "binding": "AI" }
+  "observability": {
+    "enabled": true
+  },
+  "ai": {
+    "binding": "AI"
+  },
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS"
+  }
 }
