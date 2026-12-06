@@ -525,7 +525,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
  <div class="nav-section">
   <div class="side-label">Workspace</div>
   <button class="side-action" onclick="showZivoImages()"><span class="ico">▧</span> Images</button>
-  <button class="side-action" onclick="showFiles()"><span class="ico">▤</span> Library</button>
+  <button class="side-action" onclick="showZivoLibrary()"><span class="ico">▤</span> Library</button>
   <button class="side-action" onclick="showSettings()"><span class="ico">⚙</span> Customize</button>
   <button class="side-action" onclick="showZivoProjects()"><span class="ico">▱</span> Projects</button>
   <button class="side-action" onclick="showZivoRemote()"><span class="ico">▣</span> Remote</button>
@@ -884,6 +884,7 @@ async function handleImageRequest(text,intent){
   const footer=document.createElement("div");footer.className="image-result-footer";const caption=document.createElement("span");caption.textContent=inputImages.length?"Edited with your reference":"Created with ZIVO AI";
   const download=document.createElement("a");download.href=data.image;download.download="zivo-ai-image.png";download.textContent="↓ Download";footer.append(caption,download);card.append(img,footer);pending.append(card);
   if(!zivoIncognitoActive){try{sessionStorage.setItem("zivoLastImage:"+(activeConversationId||"new"),data.image)}catch(_){}}
+  if(!zivoIncognitoActive)zivoSaveGeneratedImage(activeConversationId,conversations.find(c=>c.id===activeConversationId)?.title||"Generated image",data.image,prompt);
   messages.push({role:"assistant",content:"[Generated image: "+prompt.slice(0,700)+"]",displayContent:"Generated an image: "+prompt.slice(0,300),imageGenerated:true});persistConversation();
  }catch(error){pending.classList.remove("typing");if(isZivoQuotaError(error)){const resetAt=activateZivoQuotaLock();pending.textContent="Daily free AI limit reached. Your conversation is saved. Try again after "+new Intl.DateTimeFormat(undefined,{dateStyle:"medium",timeStyle:"short"}).format(new Date(resetAt))+" (local time).";}else pending.textContent="I couldn't create that image: "+error.message;messages.push({role:"assistant",content:pending.textContent,displayContent:pending.textContent});persistConversation();}
  finally{$("sendBtn").disabled=false;$("chatArea").scrollTop=$("chatArea").scrollHeight;}
@@ -1403,4 +1404,100 @@ function endZivoIncognito(returnToChat){if(!zivoIncognitoActive)return;zivoIncog
 function zivoEndIncognitoOnExit(){if(zivoIncognitoActive){zivoIncognitoActive=false;messages=[];activeConversationId=null;pendingAttachments=[]}}
 window.addEventListener("pagehide",zivoEndIncognitoOnExit);
 window.addEventListener("load",()=>{if(zivoIncognitoActive)return;const last=localStorage.getItem("zivoLastActiveConversation");if(last&&conversations.some(c=>c.id===last&&!c.archived))openConversation(last)},{once:true});
+
+/* ZIVO local-first workspace database (IndexedDB) */
+function zivoDbOpen(){
+ return new Promise((resolve,reject)=>{
+  if(!("indexedDB"in window)){reject(new Error("This browser does not support local workspace storage."));return}
+  const req=indexedDB.open("zivoWorkspaceDB",1);
+  req.onupgradeneeded=()=>{const db=req.result;["history","images","libraryFiles","projectFiles"].forEach(name=>{if(!db.objectStoreNames.contains(name))db.createObjectStore(name,{keyPath:"id"})})};
+  req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error||new Error("Could not open local storage."));
+ });
+}
+async function zivoDbPut(store,value){const db=await zivoDbOpen();return new Promise((resolve,reject)=>{const tx=db.transaction(store,"readwrite");tx.objectStore(store).put(value);tx.oncomplete=()=>{db.close();resolve(true)};tx.onerror=()=>{db.close();reject(tx.error)}})}
+async function zivoDbGet(store,id){const db=await zivoDbOpen();return new Promise((resolve,reject)=>{const tx=db.transaction(store,"readonly"),req=tx.objectStore(store).get(id);req.onsuccess=()=>{db.close();resolve(req.result||null)};req.onerror=()=>{db.close();reject(req.error)}})}
+async function zivoDbAll(store){const db=await zivoDbOpen();return new Promise((resolve,reject)=>{const tx=db.transaction(store,"readonly"),req=tx.objectStore(store).getAll();req.onsuccess=()=>{db.close();resolve(req.result||[])};req.onerror=()=>{db.close();reject(req.error)}})}
+async function zivoDbDelete(store,id){const db=await zivoDbOpen();return new Promise((resolve,reject)=>{const tx=db.transaction(store,"readwrite");tx.objectStore(store).delete(id);tx.oncomplete=()=>{db.close();resolve(true)};tx.onerror=()=>{db.close();reject(tx.error)}})}
+const zivoBaseSaveConversations=saveConversations;
+function saveConversations(){
+ if(zivoIncognitoActive)return false;
+ const ok=zivoBaseSaveConversations();
+ const snapshot=conversations.map(c=>({...c,messages:(c.messages||[]).map(m=>({role:m.role,content:typeof m.content==="string"?m.content:(m.displayContent||"[Image attachment]"),sources:Array.isArray(m.sources)?m.sources.slice(0,20):[]}))}));
+ zivoDbPut("history",{id:"all",data:snapshot,updatedAt:Date.now()}).catch(err=>console.warn("IndexedDB history backup unavailable:",err));
+ return ok;
+}
+async function zivoHydrateHistory(){
+ try{
+  const saved=await zivoDbGet("history","all");
+  if(saved&&Array.isArray(saved.data)){
+   const map=new Map(conversations.map(c=>[c.id,c]));
+   saved.data.forEach(c=>{const old=map.get(c.id);if(!old||(c.updatedAt||0)>(old.updatedAt||0))map.set(c.id,c)});
+   conversations=[...map.values()].sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
+   try{localStorage.setItem("zivoConversations",JSON.stringify(conversations))}catch(_){}
+   renderHistory();
+  }
+  const last=localStorage.getItem("zivoLastActiveConversation");
+  if(last&&conversations.some(c=>c.id===last&&!c.archived)&&!zivoIncognitoActive)openConversation(last);
+ }catch(error){console.warn("Could not restore IndexedDB chat history:",error)}
+}
+window.addEventListener("load",()=>{zivoHydrateHistory()},{once:true});
+async function zivoSaveGeneratedImage(chatId,title,dataUrl,prompt){
+ if(zivoIncognitoActive||!dataUrl)return;
+ try{await zivoDbPut("images",{id:"img-"+Date.now()+"-"+Math.random().toString(36).slice(2,7),chatId:chatId||"",title:title||"Generated image",prompt:String(prompt||"").slice(0,500),dataUrl,createdAt:Date.now()})}
+ catch(error){console.warn("Could not save generated image to local library:",error);if(typeof showActionToast==="function")showActionToast("Image created, but local image-library storage failed. Download it to keep a copy.")}
+}
+async function showZivoImages(){
+ zivoShowPanel("Images","Your saved generated images on this device.",'<div class="zivo-utility-card"><div id="zivoImageLibraryList" class="zivo-image-grid"><div class="zivo-empty">Loading saved images…</div></div></div><div class="zivo-utility-actions"><button onclick="showChat();document.getElementById(\'messageInput\').value=\'Create an image of \';document.getElementById(\'messageInput\').focus()">＋ Create image in chat</button></div>');
+ const root=document.getElementById("zivoImageLibraryList");if(!root)return;
+ try{const items=(await zivoDbAll("images")).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));root.innerHTML="";
+  if(!items.length){root.innerHTML='<div class="zivo-empty">No saved images yet. Generate an image in Chat and it will appear here.</div>';return}
+  items.forEach(item=>{const card=document.createElement("article");card.className="zivo-image-card";const img=document.createElement("img");img.src=item.dataUrl;img.alt=item.title||"Generated image";img.loading="lazy";const meta=document.createElement("div");meta.className="zivo-utility-muted";meta.textContent=item.title||"Generated image";const actions=document.createElement("div");actions.className="zivo-utility-actions";const dl=document.createElement("a");dl.href=item.dataUrl;dl.download="zivo-image.png";dl.textContent="Download";const del=document.createElement("button");del.textContent="Delete";del.onclick=async()=>{if(!confirm("Delete this saved image?"))return;await zivoDbDelete("images",item.id);showZivoImages()};actions.append(dl,del);card.append(img,meta,actions);root.append(card)});
+ }catch(error){root.innerHTML='<div class="zivo-empty">Image library could not be opened: '+zivoEsc(error.message)+'</div>'}
+}
+async function showZivoLibrary(){
+ zivoShowPanel("Library","Upload and manage files stored locally on this device.",'<div class="zivo-utility-card"><label for="zivoLibraryUpload"><strong>Upload files</strong></label><p class="zivo-utility-muted">Files are stored in this browser using IndexedDB. They are not automatically uploaded to a cloud account.</p><input id="zivoLibraryUpload" type="file" multiple style="display:block;margin:12px 0"><div id="zivoLibraryStatus" class="zivo-utility-muted" role="status"></div></div><div class="zivo-utility-card"><h3>Your files</h3><div id="zivoLibraryList" class="zivo-library-list">Loading files…</div></div>');
+ const input=document.getElementById("zivoLibraryUpload");if(input)input.addEventListener("change",zivoUploadLibraryFiles);
+ await zivoRenderLibrary();
+}
+async function zivoRenderLibrary(){
+ const root=document.getElementById("zivoLibraryList");if(!root)return;
+ try{const files=(await zivoDbAll("libraryFiles")).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));root.innerHTML="";
+  if(!files.length){root.innerHTML='<div class="zivo-empty">Your Library is empty. Upload a document or image to get started.</div>';return}
+  files.forEach(f=>{const row=document.createElement("div");row.className="zivo-project-row";const info=document.createElement("div");info.className="grow";const name=document.createElement("strong");name.textContent=f.name;const meta=document.createElement("small");meta.textContent=(f.type||"File")+" · "+(f.size/1024).toFixed(1)+" KB · "+new Date(f.createdAt).toLocaleDateString();info.append(name,meta);const download=document.createElement("button");download.textContent="Download";download.onclick=()=>zivoDownloadLibraryFile(f.id);const del=document.createElement("button");del.textContent="Delete";del.onclick=async()=>{if(!confirm("Delete "+f.name+" from Library?"))return;await zivoDbDelete("libraryFiles",f.id);zivoRenderLibrary()};row.append(info,download,del);root.append(row)});
+ }catch(error){root.textContent="Library storage is unavailable: "+error.message}
+}
+async function zivoUploadLibraryFiles(event){
+ const files=[...(event.target.files||[])],status=document.getElementById("zivoLibraryStatus");if(!files.length)return;
+ let added=0;for(const file of files){if(file.size>25*1024*1024){if(status)status.textContent=file.name+" is over the 25 MB per-file limit.";continue}
+  try{await zivoDbPut("libraryFiles",{id:"file-"+Date.now()+"-"+Math.random().toString(36).slice(2,8),name:file.name,type:file.type||"application/octet-stream",size:file.size,createdAt:Date.now(),blob:file});added++}catch(error){if(status)status.textContent="Could not store "+file.name+": "+error.message}
+ }
+ if(status)status.textContent=added+" file(s) saved to this device's Library.";event.target.value="";await zivoRenderLibrary();
+}
+async function zivoDownloadLibraryFile(id){
+ try{const file=await zivoDbGet("libraryFiles",id);if(!file)return;const url=URL.createObjectURL(file.blob);const a=document.createElement("a");a.href=url;a.download=file.name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500)}catch(error){alert("Could not download file: "+error.message)}
+}
+function showZivoProjects(){
+ const projects=zivoReadProjects().sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
+ const body='<div class="zivo-utility-actions"><button onclick="createZivoProject()">＋ New project</button></div><div class="zivo-utility-card"><input id="zivoProjectSearch" type="search" placeholder="Search projects" aria-label="Search projects" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--text)"><div id="zivoProjectList"></div></div>';
+ zivoShowPanel("Projects","Organise chats, project instructions and reference files.",body);
+ const render=()=>{const q=(document.getElementById("zivoProjectSearch")?.value||"").trim().toLowerCase(),root=document.getElementById("zivoProjectList");if(!root)return;const filtered=projects.filter(p=>(p.name+" "+(p.description||"")+" "+(p.instructions||"")).toLowerCase().includes(q));root.innerHTML="";
+  if(!filtered.length){root.innerHTML='<div class="zivo-empty">'+(projects.length?"No matching projects.":"No projects yet. Create one to organise your work.")+'</div>';return}
+  filtered.forEach(p=>{const row=document.createElement("div");row.className="zivo-project-row";const info=document.createElement("div");info.className="grow";const title=document.createElement("strong");title.textContent=p.name;const meta=document.createElement("small");meta.textContent=conversations.filter(c=>c.projectId===p.id||c.project===p.name).length+" chats · Updated "+new Date(p.updatedAt||Date.now()).toLocaleDateString();info.append(title,meta);const open=document.createElement("button");open.textContent="Open";open.onclick=()=>openZivoProject(p.id);const edit=document.createElement("button");edit.textContent="Instructions";edit.onclick=()=>editZivoProjectInstructions(p.id);const rename=document.createElement("button");rename.textContent="Rename";rename.onclick=()=>renameZivoProject(p.id);const del=document.createElement("button");del.textContent="Delete";del.onclick=()=>deleteZivoProject(p.id);row.append(info,open,edit,rename,del);root.append(row)});
+ };
+ document.getElementById("zivoProjectSearch").addEventListener("input",render);render();
+}
+function editZivoProjectInstructions(id){const list=zivoReadProjects(),p=list.find(x=>x.id===id);if(!p)return;const value=prompt("Instructions ZIVO should follow in this project:",p.instructions||"");if(value===null)return;p.instructions=value.slice(0,4000);p.updatedAt=Date.now();zivoWriteProjects(list);showZivoProjects()}
+async function openZivoProject(id){
+ const p=zivoReadProjects().find(x=>x.id===id);if(!p)return;const list=conversations.filter(c=>c.projectId===id||c.project===p.name);
+ let body='<div class="zivo-utility-card"><h3>'+zivoEsc(p.name)+'</h3><p class="zivo-utility-muted">'+zivoEsc(p.instructions||"No project instructions yet. Add instructions from the Projects page.")+'</p><label for="zivoProjectFiles"><strong>Project reference files</strong></label><input id="zivoProjectFiles" type="file" multiple style="display:block;margin:10px 0"><div id="zivoProjectFileList">Loading files…</div></div><div class="zivo-utility-card"><h3>Conversations</h3>';
+ if(!list.length)body+='<div class="zivo-empty">No conversations in this project yet. Use a chat menu to add one.</div>';
+ list.forEach(c=>body+='<div class="zivo-project-row"><div class="grow"><strong>'+zivoEsc(c.title||"New conversation")+'</strong><small>'+new Date(c.updatedAt||Date.now()).toLocaleString()+'</small></div><button onclick="openConversation(\''+zivoEsc(c.id)+'\')">Open chat</button></div>');
+ body+='</div>';zivoShowPanel(p.name,"Project workspace · project files and conversations are stored locally.",body);
+ document.getElementById("zivoProjectFiles")?.addEventListener("change",async e=>{for(const f of [...e.target.files]){if(f.size>25*1024*1024)continue;try{await zivoDbPut("projectFiles",{id:"pf-"+Date.now()+"-"+Math.random().toString(36).slice(2,8),projectId:id,name:f.name,type:f.type,size:f.size,createdAt:Date.now(),blob:f})}catch(err){console.warn(err)}}e.target.value="";zivoRenderProjectFiles(id)});
+ await zivoRenderProjectFiles(id);
+}
+async function zivoRenderProjectFiles(projectId){
+ const root=document.getElementById("zivoProjectFileList");if(!root)return;try{const files=(await zivoDbAll("projectFiles")).filter(f=>f.projectId===projectId);root.innerHTML=files.length?"":"<p class='zivo-utility-muted'>No reference files yet.</p>";files.forEach(f=>{const row=document.createElement("div");row.className="zivo-project-row";const label=document.createElement("strong");label.textContent=f.name;const dl=document.createElement("button");dl.textContent="Download";dl.onclick=()=>zivoDownloadProjectFile(f.id);const del=document.createElement("button");del.textContent="Remove";del.onclick=async()=>{await zivoDbDelete("projectFiles",f.id);zivoRenderProjectFiles(projectId)};row.append(label,dl,del);root.append(row)})}catch(error){root.textContent="Could not load project files: "+error.message}
+}
+async function zivoDownloadProjectFile(id){try{const f=await zivoDbGet("projectFiles",id);if(!f)return;const url=URL.createObjectURL(f.blob),a=document.createElement("a");a.href=url;a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500)}catch(error){alert(error.message)}}
 </script></body></html>
