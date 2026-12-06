@@ -493,13 +493,18 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 <aside class="sidebar" id="sidebar">
  <div class="brandrow"><div class="brand-lockup"><div class="brand-mark">Z</div><div class="brand">ZIVO<span> AI</span></div></div><button class="iconbtn sidebar-close" onclick="toggleSidebar()" aria-label="Close menu">×</button></div>
  <button class="side-action primary-side" onclick="newChat()"><span class="ico">＋</span> New chat</button>
- <div class="nav-section"><div class="side-label">Workspace</div>
+ <div class="nav-section">
+  <div class="side-label">Workspace</div>
+  <button class="side-action" onclick="showFiles()"><span class="ico">▧</span> Library & files</button>
   <button class="side-action" onclick="openZivoFeature('dashboards')"><span class="ico">▦</span> Dashboard studio</button>
-  <a class="side-action" href="/apps"><span class="ico">▣</span> ZIVO Apps store</a>
   <button class="side-action" onclick="openZivoFeature('code_studio')"><span class="ico">⌘</span> Code studio</button>
-  <button class="side-action" onclick="openZivoFeature('basic_files')"><span class="ico">↥</span> Files & analysis</button><button class="side-action" onclick="showPlugins()"><span class="ico">✧</span> Plugins & GPTs</button>
+  <a class="side-action" href="/apps"><span class="ico">▣</span> Explore apps</a>
+  <button class="side-action" onclick="showPlugins()"><span class="ico">✧</span> Plugins & GPTs</button>
  </div>
- <div class="recent-section"><div class="side-label">Recent chats</div><div class="history" id="history"><div class="history-item">Your conversations will appear here</div></div></div>
+ <div class="recent-section">
+  <div class="side-label">Pinned</div><div class="history" id="pinnedHistory"><div class="history-item">Pinned chats appear here</div></div>
+  <div class="side-label recent-label">Chats</div><div class="history" id="history"><div class="history-item">Your conversations will appear here</div></div>
+ </div>
  <div class="side-bottom"><button class="side-action" onclick="showPlans()"><span class="ico">♛</span> Plans & Membership <span id="sidebarPlanBadge" style="margin-left:auto;font-size:10px;color:#d8c9ff">FREE</span></button><button class="side-action" onclick="showSettings()"><span class="ico">⚙</span> Settings</button>
   <button class="auth-open" id="authOpenBtn" type="button" onclick="openAuthModal()"><span class="auth-avatar" id="authAvatar">Z</span><span style="min-width:0"><b id="authButtonTitle">Sign in / Create account</b><small id="authButtonSubtitle">Sync memories across chats</small></span></button></div>
 </aside>
@@ -507,12 +512,14 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 <main class="main">
  <header class="topbar"><div class="top-left"><button class="iconbtn mobile-menu" onclick="toggleSidebar()" aria-label="Open menu">☰</button><button class="model-select" onclick="showChat()">ZIVO AI <span class="model-caret">⌄</span></button><span class="topbar-context">Assistant</span></div><div class="top-actions"><a class="topbar-link" href="/apps" style="text-decoration:none">ZIVO Apps</a><button class="topbar-link" onclick="showSettings()">Workspace settings</button><button class="iconbtn top-new-chat" onclick="newChat()" aria-label="New chat" title="New chat">＋</button></div></header>
  <div class="content" id="chatView">
-  <section class="welcome" id="welcome"><div class="orb">✦</div><h1>AI chat, dashboards and coding in one workspace</h1><p>Chat with AI, analyze files and images, build interactive dashboards, and get coding help in one workspace.</p>
-   <div class="suggestions">
-    <button class="suggestion" onclick="usePrompt('Help me brainstorm and develop a new idea')"><div class="sicon">✧</div><strong>Explore ideas</strong><small>Brainstorm, plan and create</small></button>
-    <button class="suggestion" onclick="usePrompt('Help me write and debug some code')"><div class="sicon">⌘</div><strong>Write code</strong><small>Build, explain and debug</small></button>
-    <button class="suggestion" onclick="showDashboard()"><div class="sicon">▥</div><strong>Create a dashboard</strong><small>Turn data into insights</small></button>
-    <button class="suggestion" onclick="showFiles()"><div class="sicon">▧</div><strong>Analyze files</strong><small>Work with CSV, Excel and JSON</small></button>
+  <section class="welcome" id="welcome">
+   <div class="welcome-brand"><span class="welcome-mark">Z</span><span>ZIVO <i>AI</i></span></div>
+   <h1>What can I help you with?</h1>
+   <p>Ask anything, explore an idea, or get something done.</p>
+   <div class="quick-actions">
+    <button class="quick-action" onclick="startLiveTalk()"><span class="quick-icon">◖</span><span>Start a voice chat</span></button>
+    <button class="quick-action" onclick="showFiles()"><span class="quick-icon">▧</span><span>Analyze files</span></button>
+    <button class="quick-action" onclick="usePrompt('Help me write or edit something')"><span class="quick-icon">✎</span><span>Write or edit</span></button>
    </div>
   </section>
   <section class="chat-area" id="chatArea" aria-live="polite"></section><section id="liveTalkScreen" class="live-talk-screen" hidden aria-label="Live Talk"><header class="live-talk-header"><div><div class="live-talk-brand">ZIVO <span>LIVE</span></div><div class="live-talk-subtitle">Voice conversation</div></div><button class="live-talk-close" type="button" onclick="closeLiveTalkScreen()" aria-label="Close Live Talk">×</button></header><main class="live-talk-stage"><div class="live-talk-orb" id="liveTalkOrb" role="button" tabindex="0" aria-label="Interrupt ZIVO and speak" onclick="interruptLiveTalk()" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();interruptLiveTalk();}"><span></span><span></span><span></span><span></span><span></span></div><div class="live-talk-state" id="liveTalkState">Listening…</div><div class="live-talk-current" id="liveTalkCurrent" aria-live="polite"><div class="live-talk-placeholder">Start speaking. Your conversation will appear here.</div></div></main><footer class="live-talk-footer"><select id="liveTalkLanguage" class="live-talk-language" aria-label="Speech language"><option value="en-IN">English (India)</option><option value="ta-IN">தமிழ்</option><option value="hi-IN">हिन्दी</option></select><button id="liveTalkInterruptBtn" class="live-talk-interrupt" type="button" onclick="interruptLiveTalk()" disabled>Interrupt</button><div class="live-talk-note">Speak naturally · interrupt by speaking or tapping Interrupt</div></footer></section>
@@ -852,28 +859,42 @@ async function handleImageRequest(text,intent){
 let chatMenuTimer=null,chatMenuNode=null,suppressHistoryClick=false;
 function closeChatMenu(){if(chatMenuNode){chatMenuNode.remove();chatMenuNode=null}}
 function showChatMenu(chatId,x,y){
- closeChatMenu();const menu=document.createElement("div");menu.className="chat-action-menu";
- menu.style.left=Math.max(8,Math.min(x,innerWidth-170))+"px";menu.style.top=Math.max(8,Math.min(y,innerHeight-105))+"px";
- const rename=document.createElement("button");rename.textContent="✎  Rename chat";
- rename.onclick=()=>{const chat=conversations.find(c=>c.id===chatId);if(!chat)return;const value=prompt("Rename this chat:",chat.title||"New conversation");if(value!==null&&value.trim()){chat.title=value.trim().slice(0,55);saveConversations();renderHistory()}closeChatMenu()};
- const del=document.createElement("button");del.className="danger";del.textContent="⌫  Delete chat";
- del.onclick=()=>{if(!confirm("Delete this conversation? This cannot be undone.")){closeChatMenu();return}conversations=conversations.filter(c=>c.id!==chatId);if(activeConversationId===chatId){messages=[];activeConversationId=null;$("chatArea").innerHTML="";$("chatArea").style.display="none";$("welcome").style.display="flex"}saveConversations();renderHistory();closeChatMenu()};
- menu.append(rename,del);document.body.appendChild(menu);chatMenuNode=menu;
+ closeChatMenu();const chat=conversations.find(c=>c.id===chatId);if(!chat)return;
+ const menu=document.createElement("div");menu.className="chat-action-menu";
+ menu.style.left=Math.max(8,Math.min(x,innerWidth-205))+"px";menu.style.top=Math.max(8,Math.min(y,innerHeight-270))+"px";
+ const action=(label,icon,fn,danger=false)=>{const b=document.createElement("button");b.type="button";b.className=danger?"danger":"";b.innerHTML='<span class="menu-icon">'+icon+'</span>'+label;b.onclick=()=>{fn();closeChatMenu()};menu.appendChild(b)};
+ action(chat.pinned?"Unpin chat":"Pin chat","⌖",()=>{chat.pinned=!chat.pinned;saveConversations();renderHistory()});
+ action("Rename","✎",()=>{const value=prompt("Rename this chat:",chat.title||"New conversation");if(value!==null&&value.trim()){chat.title=value.trim().slice(0,55);saveConversations();renderHistory()}});
+ action("Add to project","▣",()=>{const value=prompt("Project name (leave blank to remove):",chat.project||"");if(value!==null){chat.project=value.trim().slice(0,50);saveConversations();renderHistory()}});
+ action(chat.archived?"Restore from archive":"Archive","▤",()=>{chat.archived=!chat.archived;saveConversations();renderHistory();if(chat.archived&&activeConversationId===chatId)newChat()});
+ action("Delete","⌫",()=>{if(!confirm("Delete this conversation? This cannot be undone."))return;conversations=conversations.filter(c=>c.id!==chatId);if(activeConversationId===chatId){messages=[];activeConversationId=null;$("chatArea").innerHTML="";$("chatArea").style.display="none";$("welcome").style.display="flex"}saveConversations();renderHistory()},true);
+ document.body.appendChild(menu);chatMenuNode=menu;
  setTimeout(()=>document.addEventListener("pointerdown",outsideChatMenu,{once:true}),0);
 }
 function outsideChatMenu(e){if(chatMenuNode&&!chatMenuNode.contains(e.target))closeChatMenu()}
 function renderHistory(){
- const el=$("history");el.innerHTML="";
- if(!conversations.length){el.innerHTML='<div class="history-item">Your conversations will appear here</div>';return}
- conversations.forEach(chat=>{
-  const b=document.createElement("button");b.type="button";b.className="history-item";b.textContent=chat.title||"New conversation";b.title=(chat.title||"New conversation")+" · Long press for options";
-  b.setAttribute("aria-current",chat.id===activeConversationId?"true":"false");b.style.background=chat.id===activeConversationId?"#282c36":"transparent";
+ const el=$("history"),pinnedEl=$("pinnedHistory");if(!el||!pinnedEl)return;
+ el.innerHTML="";pinnedEl.innerHTML="";
+ const visible=conversations.filter(c=>!c.archived);
+ const pinned=visible.filter(c=>c.pinned).sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
+ const recent=visible.filter(c=>!c.pinned).sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
+ const makeItem=chat=>{
+  const wrap=document.createElement("div");wrap.className="history-row";
+  const b=document.createElement("button");b.type="button";b.className="history-item";b.textContent=chat.title||"New conversation";b.title=chat.title||"New conversation";
+  b.setAttribute("aria-current",chat.id===activeConversationId?"true":"false");
+  if(chat.id===activeConversationId)b.classList.add("active");
+  if(chat.project){const tag=document.createElement("small");tag.className="history-project";tag.textContent=chat.project;b.appendChild(tag)}
   b.onclick=()=>{if(suppressHistoryClick){suppressHistoryClick=false;return}closeChatMenu();openConversation(chat.id)};
   b.addEventListener("pointerdown",e=>{if(e.button!==0)return;clearTimeout(chatMenuTimer);const x=e.clientX,y=e.clientY;chatMenuTimer=setTimeout(()=>{suppressHistoryClick=true;showChatMenu(chat.id,x||24,y||100)},550)});
   ["pointerup","pointercancel","pointerleave"].forEach(name=>b.addEventListener(name,()=>clearTimeout(chatMenuTimer)));
   b.addEventListener("contextmenu",e=>{e.preventDefault();suppressHistoryClick=true;showChatMenu(chat.id,e.clientX,e.clientY)});
-  el.appendChild(b);
- });
+  const more=document.createElement("button");more.type="button";more.className="history-more";more.textContent="···";more.setAttribute("aria-label","Chat options");more.onclick=e=>{e.stopPropagation();showChatMenu(chat.id,Math.min(e.clientX||innerWidth-210,innerWidth-210),e.clientY||120)};
+  wrap.append(b,more);return wrap;
+ };
+ pinned.forEach(c=>pinnedEl.appendChild(makeItem(c)));
+ recent.forEach(c=>el.appendChild(makeItem(c)));
+ if(!pinned.length)pinnedEl.innerHTML='<div class="history-empty">No pinned chats yet</div>';
+ if(!recent.length)el.innerHTML='<div class="history-empty">'+(visible.length?'No other chats':'Your conversations will appear here')+'</div>';
 }
 let zivoSpeechRecognition=null;
 function voiceNotice(){
@@ -1078,7 +1099,20 @@ function renderCodePreview(){const lang=$("codeLanguage").value,code=$("codeEdit
 if(lang==="HTML"||/^\s*<!doctype html|^\s*<html[\s>]/i.test(code)){srcdoc=code;}
 else if(lang==="CSS"){srcdoc="<!doctype html><html><head><meta name='viewport' content='width=device-width,initial-scale=1'><style>body{font:16px system-ui;margin:0;padding:28px;background:#f6f5fb;color:#211d2c}.sample{max-width:700px;margin:30px auto;padding:28px;background:white;border-radius:18px;box-shadow:0 8px 30px #20133a18}button{padding:10px 16px;border:0;border-radius:9px;background:#7656dc;color:white}</style><style>"+code+"</style></head><body><main class='sample'><h1>CSS Preview</h1><p>Your stylesheet is applied to this sample page.</p><button>Example button</button><div class='preview-target'>Preview element</div></main></body></html>";}
 else if(lang==="JavaScript"){srcdoc="<!doctype html><html><head><meta name='viewport' content='width=device-width,initial-scale=1'><style>body{font:14px system-ui;margin:0;padding:24px;background:#f7f6fb;color:#252033}#app{min-height:60vh}#console{white-space:pre-wrap;background:#111019;color:#d7f5df;padding:12px;border-radius:10px;margin-top:18px;font:12px monospace}</style></head><body><main id='app'></main><pre id='console'>JavaScript preview · console output appears here</pre><script>const zlog=(...a)=>{document.getElementById('console').textContent+='\\n'+a.map(x=>typeof x==='object'?JSON.stringify(x):String(x)).join(' ')};console.log=zlog;console.warn=zlog;console.error=zlog;try{"+code+"}catch(e){zlog(e.stack||e)}<\/script></body></html>";}
-else if(lang==="React"||lang==="TypeScript"){srcdoc=`<!doctype html><html><head><meta name='viewport' content='width=device-width,initial-scale=1'><style>body{font:14px system-ui;margin:0;padding:20px;color:#211d2c}#root{min-height:80vh}</style><script crossorigin src='https://unpkg.com/react@18/umd/react.development.js'><\/script><script crossorigin src='https://unpkg.com/react-dom@18/umd/react-dom.development.js'><\/script><script src='https://unpkg.com/@babel/standalone/babel.min.js'><\/script></head><body><div id='root'></div><script type='text/babel' data-presets='react,typescript'>try{${code}}catch(e){document.getElementById('root').textContent=e.stack||e}<\/script></body></html>`;}
+else if(lang==="React"||lang==="TypeScript"){srcdoc=`<!doctype html><html><head><meta name='viewport' content='width=device-width,initial-scale=1'><style>body{font:14px system-ui;margin:0;padding:20px;color:#211d2c}#root{min-height:80vh}
+/* ZIVO clean conversation-first layout refresh */
+.sidebar{background:var(--side);border-right:1px solid var(--line);gap:13px}
+.brandrow{padding:4px 8px 10px}.brand{letter-spacing:1.5px}.brand span{color:var(--accent)}
+.nav-section{display:grid;gap:3px}.side-label{padding:8px 10px 5px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.side-action{min-height:42px;border-radius:10px;display:flex;align-items:center;gap:11px;text-decoration:none}.side-action .ico{width:20px;text-align:center;color:var(--muted)}
+.primary-side{background:var(--panel2)!important;border:1px solid var(--line)!important;color:var(--text)!important;font-weight:650}
+.recent-section{min-height:0;flex:1;display:flex;flex-direction:column;overflow:hidden}.recent-section .history{overflow-y:auto;min-height:0}.recent-label{margin-top:8px}
+.history-row{display:flex;align-items:center;gap:2px;position:relative;border-radius:9px}.history-row:hover{background:var(--panel2)}.history-item{flex:1;min-width:0;text-align:left;border:0;background:transparent!important;color:var(--text);padding:10px 9px;border-radius:9px;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.history-item.active{background:var(--panel2)!important}.history-more{border:0;background:transparent;color:var(--muted);font-size:20px;line-height:1;padding:6px 9px;border-radius:8px;opacity:.55}.history-row:hover .history-more,.history-more:focus{opacity:1}.history-empty{padding:8px 10px;color:var(--muted);font-size:12px}.history-project{display:block;color:var(--muted);font-size:10px;margin-top:3px;white-space:normal}
+.chat-action-menu{min-width:190px;background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 16px 42px #0005;padding:6px;gap:2px}.chat-action-menu button{color:var(--text);display:flex;align-items:center;gap:10px;padding:11px 10px;font-size:13px}.chat-action-menu button:hover{background:var(--panel2)}.chat-action-menu button.danger{color:#d95c5c}.menu-icon{width:18px;text-align:center;color:var(--muted)}
+.welcome{width:min(650px,calc(100% - 32px));margin:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100%;padding:55px 0 95px;text-align:center}.welcome-brand{display:flex;align-items:center;gap:10px;font-size:19px;font-weight:800;letter-spacing:2px;margin-bottom:34px;color:var(--text)}.welcome-brand i{font-style:normal;color:var(--accent);font-size:.8em}.welcome-mark{display:grid;place-items:center;width:36px;height:36px;border:1px solid var(--accent);border-radius:11px;color:var(--accent);font-size:22px;font-weight:800}.welcome h1{font-size:clamp(25px,4vw,34px);font-weight:650;letter-spacing:-.045em;margin:0 0 10px}.welcome p{font-size:14px;color:var(--muted);margin:0 0 28px}.quick-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:9px}.quick-action{display:flex;align-items:center;gap:9px;padding:11px 15px;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--text);font-size:13px}.quick-action:hover{background:var(--panel2);border-color:var(--accent)}.quick-icon{color:var(--accent);font-size:17px}
+:root[data-theme="white"] .chat-action-menu{box-shadow:0 16px 42px #0002}:root[data-theme="white"] .chat-action-menu button.danger{color:#c83232}
+@media(max-width:760px){.sidebar{padding-bottom:max(12px,env(safe-area-inset-bottom))}.welcome{padding-top:35px}.quick-actions{flex-direction:column;width:min(300px,100%)}.quick-action{justify-content:flex-start;width:100%;min-height:44px}.history-more{opacity:1}}
+</style><script crossorigin src='https://unpkg.com/react@18/umd/react.development.js'><\/script><script crossorigin src='https://unpkg.com/react-dom@18/umd/react-dom.development.js'><\/script><script src='https://unpkg.com/@babel/standalone/babel.min.js'><\/script></head><body><div id='root'></div><script type='text/babel' data-presets='react,typescript'>try{${code}}catch(e){document.getElementById('root').textContent=e.stack||e}<\/script></body></html>`;}
  else if(lang==="Python"){frame.hidden=true;terminal.hidden=false;note.hidden=true;return;}
 else{setPreviewNote("Code generated successfully","A live browser preview is not available for "+lang+" in this workspace yet. You can view, edit, copy and download the complete code in the Code tab.");return;}
 frame.srcdoc=srcdoc.replace(/__ZIVO_API_BASE__/g,location.origin);}
