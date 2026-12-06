@@ -460,7 +460,31 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 @media(max-width:760px){.dash-card{padding:15px;border-radius:14px}.dash-head{margin-bottom:16px}.template-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.studio-controls{grid-template-columns:1fr}.side-action:hover{transform:none}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
-</head>
+<style>
+/* ZIVO full workspace navigation and utility views */
+.history-tools{display:flex;gap:7px;padding:10px 12px 4px;align-items:center}
+.history-tools input{min-width:0;flex:1;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px 11px;font:inherit;font-size:12px}
+.history-tools button{border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:10px;padding:9px 10px;font-size:11px;cursor:pointer}
+.zivo-utility-view{display:none;position:absolute;inset:0;z-index:5;overflow:auto;background:var(--bg);padding:clamp(18px,4vw,38px)}
+.zivo-utility-inner{width:min(100%,980px);margin:0 auto;padding-bottom:35px}
+.zivo-utility-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:24px}
+.zivo-utility-head h1{font-size:clamp(24px,4vw,34px);margin:0 0 7px;color:var(--text)}
+.zivo-utility-head p{margin:0;color:var(--muted);font-size:13px;line-height:1.55}
+.zivo-utility-card{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:18px;margin:12px 0}
+.zivo-utility-card h3{margin:0 0 7px;font-size:16px}
+.zivo-utility-muted{color:var(--muted);font-size:13px;line-height:1.55}
+.zivo-utility-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.zivo-utility-actions button,.zivo-project-row button{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:10px;padding:10px 13px;cursor:pointer;font:inherit;font-size:12px;min-height:40px}
+.zivo-project-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.zivo-project-row:last-child{border-bottom:0}
+.zivo-project-row .grow{flex:1;min-width:0}
+.zivo-project-row strong{display:block;overflow-wrap:anywhere}
+.zivo-project-row small{color:var(--muted)}
+.zivo-image-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:12px}
+.zivo-image-grid img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;border:1px solid var(--line)}
+.zivo-empty{padding:28px 18px;text-align:center;border:1px dashed var(--line);border-radius:14px;color:var(--muted);font-size:13px}
+@media(max-width:760px){.zivo-utility-view{padding:18px 14px 30px}.zivo-utility-card{padding:15px}.history-tools{padding-left:10px;padding-right:10px}}
+</style></head>
 <body>
 <div id="zivoSplash" role="status" aria-label="Loading ZIVO AI">
   <div class="zs-content">
@@ -495,12 +519,16 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
  <button class="side-action primary-side" onclick="newChat()"><span class="ico">＋</span> New chat</button>
  <div class="nav-section">
   <div class="side-label">Workspace</div>
-  <button class="side-action" onclick="showFiles()"><span class="ico">▧</span> Library & files</button>
+  <button class="side-action" onclick="showZivoImages()"><span class="ico">▧</span> Images</button>
+  <button class="side-action" onclick="showFiles()"><span class="ico">▤</span> Library</button>
+  <button class="side-action" onclick="showSettings()"><span class="ico">⚙</span> Customize</button>
+  <button class="side-action" onclick="showZivoProjects()"><span class="ico">▱</span> Projects</button>
+  <button class="side-action" onclick="showZivoRemote()"><span class="ico">▣</span> Remote</button>
+  <button class="side-action" onclick="showPlugins()"><span class="ico">✧</span> Explore</button>
   <button class="side-action" onclick="openZivoFeature('dashboards')"><span class="ico">▦</span> Dashboard studio</button>
   <button class="side-action" onclick="openZivoFeature('code_studio')"><span class="ico">⌘</span> Code studio</button>
-  <a class="side-action" href="/apps"><span class="ico">▣</span> Explore apps</a>
-  <button class="side-action" onclick="showPlugins()"><span class="ico">✧</span> Plugins & GPTs</button>
  </div>
+ <div class="history-tools"><input id="zivoHistorySearch" type="search" placeholder="Search chats" aria-label="Search conversations" oninput="searchZivoHistory(this.value)"><button type="button" onclick="showZivoArchive()">Archived</button></div>
  <div class="recent-section">
   <div class="side-label">Pinned</div><div class="history" id="pinnedHistory"><div class="history-item">Pinned chats appear here</div></div>
   <div class="side-label recent-label">Chats</div><div class="history" id="history"><div class="history-item">Your conversations will appear here</div></div>
@@ -627,7 +655,7 @@ function renderMarketplace(){const q=($("marketSearch").value||"").toLowerCase()
 function marketUse(k){const prompts={search:"@web ",research:"@research ",image:"Create an image of ",vision:"Please analyze the last generated image in detail.",writing:"Help me write ",translate:"Translate this into English: ",math:"Solve this step by step: ",study:"Teach me this topic step by step: ",spreadsheet:"Analyze this spreadsheet and explain its key insights: ",ideas:"Help me brainstorm ideas for ",planner:"Create a practical step-by-step plan for ",api:"Help me connect an external API securely. Explain server-side authentication and setup.",github:"Help me work with my GitHub repository."};if(k==="api"){alert("This is a setup guide. No external API account is connected yet.");return}if(k==="github"){window.open("https://github.com/moontoons42-star/ZIVO-AI","_blank","noopener");return}showChat();$("messageInput").value=prompts[k]||"Help me with ";$("messageInput").focus()}
 function activateGPT(id){let own=JSON.parse(localStorage.getItem("zivoCustomGPTs")||"[]");let item=id.startsWith("builtin-")?ZIVO_GPTS[Number(id.slice(8))]:own.find(x=>x.id===id);if(!item)return;localStorage.setItem("zivoActiveGPT",JSON.stringify({name:item.name,instructions:item.instructions}));showChat();$("commandHint").textContent="Active GPT: "+item.name+" · Type your message below";$("messageInput").focus()}
 function createCustomGPT(){let name=prompt("Name your GPT:");if(!name||!name.trim())return;let description=prompt("What should this GPT help with?")||"A custom AI assistant";let instructions=prompt("Give your GPT instructions:")||("You are "+name+". Help the user with "+description);let own=JSON.parse(localStorage.getItem("zivoCustomGPTs")||"[]");own.push({id:"custom-"+Date.now(),icon:"✦",name:name.trim().slice(0,45),description:description.slice(0,180),instructions:instructions.slice(0,1800)});localStorage.setItem("zivoCustomGPTs",JSON.stringify(own));setMarketTab("mygpts")}
-function showPlugins(){$("plansView").style.display="none";setActiveWorkspace("plugins");$("chatView").style.display="none";$("dashboardView").style.display="none";$("dashboardView").classList.add("hidden");$("settingsView").style.display="none";$("settingsView").classList.add("hidden");$("codeView").style.display="none";$("pluginsView").style.display="block";renderMarketplace();toggleSidebarIfMobile()}
+function showPlugins(){zivoHideUtility();$("plansView").style.display="none";setActiveWorkspace("plugins");$("chatView").style.display="none";$("dashboardView").style.display="none";$("dashboardView").classList.add("hidden");$("settingsView").style.display="none";$("settingsView").classList.add("hidden");$("codeView").style.display="none";$("pluginsView").style.display="block";renderMarketplace();toggleSidebarIfMobile()}
 
  function setActiveWorkspace(view){
  document.querySelectorAll("#sidebar .side-action").forEach(button=>{
@@ -637,9 +665,9 @@ function showPlugins(){$("plansView").style.display="none";setActiveWorkspace("p
   if(active)button.setAttribute("aria-current","page");else button.removeAttribute("aria-current");
  });
 }
-function showChat(){$("plansView").style.display="none";setActiveWorkspace("chat");$("chatView").style.display="flex";$("dashboardView").style.display="none";$("dashboardView").classList.add("hidden");$("settingsView").classList.add("hidden");$("codeView").style.display="none";$("pluginsView").style.display="none";toggleSidebarIfMobile()}
-function showDashboard(){$("plansView").style.display="none";setActiveWorkspace("dashboard");$("chatView").style.display="none";$("dashboardView").classList.remove("hidden");$("dashboardView").style.display="block";$("settingsView").classList.add("hidden");$("codeView").style.display="none";$("pluginsView").style.display="none";toggleSidebarIfMobile()}
-function showSettings(){$("plansView").style.display="none";setActiveWorkspace("settings");$("chatView").style.display="none";$("dashboardView").classList.add("hidden");$("dashboardView").style.display="none";$("settingsView").classList.remove("hidden");$("settingsView").style.display="block";$("codeView").style.display="none";$("pluginsView").style.display="none";loadSettings();renderZivoSettingsModules();checkZivoSecurity();toggleSidebarIfMobile()}
+function showChat(){const utility=document.getElementById("zivoUtilityView");if(utility)utility.style.display="none";$("plansView").style.display="none";setActiveWorkspace("chat");$("chatView").style.display="flex";$("dashboardView").style.display="none";$("dashboardView").classList.add("hidden");$("settingsView").classList.add("hidden");$("codeView").style.display="none";$("pluginsView").style.display="none";toggleSidebarIfMobile()}
+function showDashboard(){zivoHideUtility();$("plansView").style.display="none";setActiveWorkspace("dashboard");$("chatView").style.display="none";$("dashboardView").classList.remove("hidden");$("dashboardView").style.display="block";$("settingsView").classList.add("hidden");$("codeView").style.display="none";$("pluginsView").style.display="none";toggleSidebarIfMobile()}
+function showSettings(){zivoHideUtility();$("plansView").style.display="none";setActiveWorkspace("settings");$("chatView").style.display="none";$("dashboardView").classList.add("hidden");$("dashboardView").style.display="none";$("settingsView").classList.remove("hidden");$("settingsView").style.display="block";$("codeView").style.display="none";$("pluginsView").style.display="none";loadSettings();renderZivoSettingsModules();checkZivoSecurity();toggleSidebarIfMobile()}
 function toggleSidebarIfMobile(){if(innerWidth<=760){$("sidebar").classList.remove("open");$("overlay").classList.remove("show")}}
 function newChat(){persistConversation();messages=[];activeConversationId=null;$("chatArea").innerHTML="";$("chatArea").style.display="none";$("welcome").style.display="flex";$("messageInput").value="";resizeInput($("messageInput"));showChat();renderHistory()}
 function usePrompt(text){$("messageInput").value=text;sendMessage()}
@@ -865,7 +893,7 @@ function showChatMenu(chatId,x,y){
  const action=(label,icon,fn,danger=false)=>{const b=document.createElement("button");b.type="button";b.className=danger?"danger":"";b.innerHTML='<span class="menu-icon">'+icon+'</span>'+label;b.onclick=()=>{fn();closeChatMenu()};menu.appendChild(b)};
  action(chat.pinned?"Unpin chat":"Pin chat","⌖",()=>{chat.pinned=!chat.pinned;saveConversations();renderHistory()});
  action("Rename","✎",()=>{const value=prompt("Rename this chat:",chat.title||"New conversation");if(value!==null&&value.trim()){chat.title=value.trim().slice(0,55);saveConversations();renderHistory()}});
- action("Add to project","▣",()=>{const value=prompt("Project name (leave blank to remove):",chat.project||"");if(value!==null){chat.project=value.trim().slice(0,50);saveConversations();renderHistory()}});
+ action("Add to project","▣",()=>zivoAssignChatToProject(chatId));
  action(chat.archived?"Restore from archive":"Archive","▤",()=>{chat.archived=!chat.archived;saveConversations();renderHistory();if(chat.archived&&activeConversationId===chatId)newChat()});
  action("Delete","⌫",()=>{if(!confirm("Delete this conversation? This cannot be undone."))return;conversations=conversations.filter(c=>c.id!==chatId);if(activeConversationId===chatId){messages=[];activeConversationId=null;$("chatArea").innerHTML="";$("chatArea").style.display="none";$("welcome").style.display="flex"}saveConversations();renderHistory()},true);
  document.body.appendChild(menu);chatMenuNode=menu;
@@ -875,7 +903,7 @@ function outsideChatMenu(e){if(chatMenuNode&&!chatMenuNode.contains(e.target))cl
 function renderHistory(){
  const el=$("history"),pinnedEl=$("pinnedHistory");if(!el||!pinnedEl)return;
  el.innerHTML="";pinnedEl.innerHTML="";
- const visible=conversations.filter(c=>!c.archived);
+ const visible=conversations.filter(c=>!c.archived&&(!zivoHistoryQuery||String(c.title||"").toLowerCase().includes(zivoHistoryQuery)||(c.messages||[]).some(m=>String(m.content||"").toLowerCase().includes(zivoHistoryQuery))));
  const pinned=visible.filter(c=>c.pinned).sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
  const recent=visible.filter(c=>!c.pinned).sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
  const makeItem=chat=>{
@@ -1060,7 +1088,7 @@ function handleZivoShortcuts(e){if(localStorage.getItem("zivoShortcutsEnabled")=
 function renderZivoSettingsModules(){zivoOptions("zivoPersonalitySelect",zivoReadJson("zivoPersonalityProfiles",[]),localStorage.getItem("zivoActivePersonality"),"Professional Assistant (default)");zivoOptions("zivoWorkflowSelect",zivoReadJson("zivoWorkflowDrafts",[]),"","Select workflow");zivoOptions("zivoProfileSelect",zivoReadJson("zivoSettingsProfiles",[]),"","Select profile");const u=zivoReadJson("zivoUsageLocal",{count:0});if($("zivoUsageCount"))$("zivoUsageCount").textContent=String(Number(u.count)||0);if($("zivoUsageUpdated"))$("zivoUsageUpdated").textContent=u.updatedAt?"Last counted: "+new Date(u.updatedAt).toLocaleString()+". Provider charges and quotas are separate.":"No successful requests counted yet.";if($("zivoWorkspaceName"))$("zivoWorkspaceName").value=localStorage.getItem("zivoWorkspaceName")||"ZIVO Workspace";if($("zivoWorkspaceDescription"))$("zivoWorkspaceDescription").value=localStorage.getItem("zivoWorkspaceDescription")||"A professional AI workspace";if($("zivoShortcutsEnabled"))$("zivoShortcutsEnabled").checked=localStorage.getItem("zivoShortcutsEnabled")!=="false";if($("zivoSecurityAuditList"))loadZivoSecurityAudit();const l=$("zivoShortcutList");if(l){l.innerHTML="";ZIVO_SHORTCUTS.forEach(x=>{const d=document.createElement("div");d.className="shortcut-row";const a=document.createElement("span"),k=document.createElement("kbd");a.textContent=x.label;k.textContent=x.key;d.append(a,k);l.append(d)})}if($("zivoAccountStatus"))$("zivoAccountStatus").textContent=zivoAuthUser?"Signed in: "+(zivoAuthUser.email||"authenticated account"):"Not signed in · local settings only"}
 document.addEventListener("keydown",handleZivoShortcuts);
 
-function showCodeStudio(){$("plansView").style.display="none";setActiveWorkspace("code"); $("chatView").style.display="none";$("dashboardView").classList.add("hidden");$("dashboardView").style.display="none";$("settingsView").classList.add("hidden");$("settingsView").style.display="none";$("pluginsView").style.display="none";$("codeView").style.display="block";toggleSidebarIfMobile(); }
+function showCodeStudio(){zivoHideUtility();$("plansView").style.display="none";setActiveWorkspace("code"); $("chatView").style.display="none";$("dashboardView").classList.add("hidden");$("dashboardView").style.display="none";$("settingsView").classList.add("hidden");$("settingsView").style.display="none";$("pluginsView").style.display="none";$("codeView").style.display="block";toggleSidebarIfMobile(); }
 function clearCode(){ $("codeEditor").value="";$("codeOutput").value="";$("codePrompt").value="";$("codeResult").textContent="Editors cleared."; }
 function syncCodeFilename(){const name=$("codeFilename").value.trim()||"main.txt";$("codeFileLabel").textContent=name;const out=$("pcsOutputFilename");if(out&&out.textContent==="main.py")out.textContent=name;}
 $("codeFilename").addEventListener("input",syncCodeFilename);
@@ -1252,5 +1280,27 @@ function openZivoFeature(id){if(zivoHasFeature(id)){if(id==="dashboards")showDas
 
 window.addEventListener("DOMContentLoaded",initZivoAuth);
 if(window.matchMedia){const zivoSystemTheme=window.matchMedia("(prefers-color-scheme: dark)");zivoSystemTheme.addEventListener?.("change",()=>{if(localStorage.getItem("zivoTheme")==="system")changeAppTheme("system")})}
+
+
+function zivoHideUtility(){const utility=document.getElementById("zivoUtilityView");if(utility)utility.style.display="none"}
+/* ZIVO workspace features */
+let zivoHistoryQuery="";
+function zivoEsc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function ensureZivoUtilityView(){let v=document.getElementById("zivoUtilityView");if(v)return v;v=document.createElement("section");v.id="zivoUtilityView";v.className="zivo-utility-view";v.innerHTML='<div class="zivo-utility-inner" id="zivoUtilityContent"></div>';document.querySelector("main.main").appendChild(v);return v}
+function zivoShowPanel(title,subtitle,body){const v=ensureZivoUtilityView();["chatView","dashboardView","settingsView","codeView","pluginsView","plansView"].forEach(id=>{const e=document.getElementById(id);if(e){e.style.display="none";e.classList.add("hidden")}});document.getElementById("zivoUtilityContent").innerHTML='<div class="zivo-utility-head"><div><h1>'+zivoEsc(title)+'</h1><p>'+zivoEsc(subtitle)+'</p></div><button class="secondary" type="button" onclick="showChat()">← Back to chat</button></div>'+body;v.style.display="block";toggleSidebarIfMobile()}
+function zivoReadProjects(){try{const p=JSON.parse(localStorage.getItem("zivoWorkspaceProjects")||"[]");return Array.isArray(p)?p:[]}catch(_){return []}}
+function zivoWriteProjects(p){localStorage.setItem("zivoWorkspaceProjects",JSON.stringify(p.slice(0,100)))}
+function showZivoProjects(){const projects=zivoReadProjects();const chats=conversations||[];let body='<div class="zivo-utility-actions"><button onclick="createZivoProject()">＋ New project</button></div><div class="zivo-utility-card"><h3>Your projects</h3><p class="zivo-utility-muted">Keep related chats together. Project names and chat links are stored on this device.</p>';if(!projects.length)body+='<div class="zivo-empty">No projects yet. Create a project to organise your conversations.</div>';projects.forEach(p=>{const count=chats.filter(c=>c.projectId===p.id||c.project===p.name).length;body+='<div class="zivo-project-row"><div class="grow"><strong>'+zivoEsc(p.name)+'</strong><small>'+count+' conversation(s) · Updated '+new Date(p.updatedAt||Date.now()).toLocaleDateString()+'</small></div><button onclick="openZivoProject(\''+zivoEsc(p.id)+'\')">Open</button><button onclick="renameZivoProject(\''+zivoEsc(p.id)+'\')">Rename</button><button onclick="deleteZivoProject(\''+zivoEsc(p.id)+'\')">Delete</button></div>'});body+='</div>';zivoShowPanel("Projects","Organise conversations into focused workspaces.",body)}
+function createZivoProject(){const name=prompt("Project name:");if(!name||!name.trim())return;const p=zivoReadProjects();p.unshift({id:"zproj-"+Date.now(),name:name.trim().slice(0,60),description:"",createdAt:Date.now(),updatedAt:Date.now()});zivoWriteProjects(p);showZivoProjects()}
+function renameZivoProject(id){const p=zivoReadProjects(),x=p.find(v=>v.id===id);if(!x)return;const name=prompt("Rename project:",x.name);if(name&&name.trim()){x.name=name.trim().slice(0,60);x.updatedAt=Date.now();zivoWriteProjects(p);conversations.forEach(c=>{if(c.projectId===id)c.project=x.name});saveConversations();showZivoProjects()}}
+function deleteZivoProject(id){const p=zivoReadProjects(),x=p.find(v=>v.id===id);if(!x||!confirm("Delete project '"+x.name+"'? Its conversations will remain in Chats."))return;zivoWriteProjects(p.filter(v=>v.id!==id));conversations.forEach(c=>{if(c.projectId===id){c.projectId=null;c.project=""}});saveConversations();showZivoProjects()}
+function openZivoProject(id){const p=zivoReadProjects().find(v=>v.id===id);if(!p)return;const list=conversations.filter(c=>c.projectId===id||c.project===p.name);let body='<div class="zivo-utility-card"><h3>'+zivoEsc(p.name)+'</h3><p class="zivo-utility-muted">'+zivoEsc(p.description||"Project conversations")+'</p>';if(!list.length)body+='<div class="zivo-empty">No conversations in this project yet. Use a chat menu to add one.</div>';list.forEach(c=>body+='<div class="zivo-project-row"><div class="grow"><strong>'+zivoEsc(c.title||"New conversation")+'</strong><small>'+new Date(c.updatedAt||Date.now()).toLocaleString()+'</small></div><button onclick="openConversation(\''+zivoEsc(c.id)+'\')">Open chat</button></div>');body+='</div>';zivoShowPanel(p.name,"Project workspace · conversations stay in your chat history.",body)}
+function showZivoArchive(){const archived=conversations.filter(c=>c.archived);let body='<div class="zivo-utility-card"><h3>Archived conversations</h3>';if(!archived.length)body+='<div class="zivo-empty">No archived conversations.</div>';archived.forEach(c=>body+='<div class="zivo-project-row"><div class="grow"><strong>'+zivoEsc(c.title||"New conversation")+'</strong><small>Archived chat</small></div><button onclick="restoreZivoChat(\''+zivoEsc(c.id)+'\')">Restore</button><button onclick="deleteZivoArchivedChat(\''+zivoEsc(c.id)+'\')">Delete</button></div>');body+='</div>';zivoShowPanel("Archived chats","Restore conversations or permanently delete them.",body)}
+function restoreZivoChat(id){const c=conversations.find(x=>x.id===id);if(!c)return;c.archived=false;saveConversations();renderHistory();showZivoArchive()}
+function deleteZivoArchivedChat(id){if(!confirm("Permanently delete this archived conversation?"))return;conversations=conversations.filter(x=>x.id!==id);saveConversations();renderHistory();showZivoArchive()}
+function searchZivoHistory(q){zivoHistoryQuery=String(q||"").trim().toLowerCase();renderHistory()}
+function showZivoImages(){let cards="";(conversations||[]).forEach(c=>{const src=sessionStorage.getItem("zivoLastImage:"+c.id);if(src)cards+='<div><img src="'+src+'" alt="Generated image"><div class="zivo-utility-muted">'+zivoEsc(c.title||"Generated image")+'</div><div class="zivo-utility-actions"><a download="zivo-image.png" href="'+src+'">Download</a></div></div>'});const body='<div class="zivo-utility-card"><h3>Image library</h3><p class="zivo-utility-muted">Images generated in this browser session appear here. Persistent image storage will require an account-backed file store.</p>'+(cards?'<div class="zivo-image-grid">'+cards+'</div>':'<div class="zivo-empty">No generated images in this session yet. Start an image request in Chat.</div>')+'</div><div class="zivo-utility-actions"><button onclick="showChat();document.getElementById(\'messageInput\').value=\'Generate an image of \';document.getElementById(\'messageInput\').focus()">＋ Create image in chat</button></div>';zivoShowPanel("Images","Create and revisit images from your ZIVO conversations.",body)}
+function showZivoRemote(){const body='<div class="zivo-utility-card"><h3>Remote workspace</h3><p class="zivo-utility-muted">This area is reserved for secure remote computer and cloud-task workflows. Remote execution is not connected to this ZIVO deployment yet, so no remote actions are advertised as available.</p><div class="zivo-empty">Remote access is not configured. Your files and account remain unchanged.</div></div>';zivoShowPanel("Remote","Remote computer and cloud-task workspace.",body)}
+function zivoAssignChatToProject(chatId){const c=conversations.find(x=>x.id===chatId);if(!c)return;const ps=zivoReadProjects();let choices=ps.map((p,i)=>(i+1)+". "+p.name).join("\n");const answer=prompt("Choose a project number, or enter a new project name. Leave blank to remove the project.\n"+choices);if(answer===null)return;let p=null;if(/^\d+$/.test(answer.trim()))p=ps[Number(answer)-1];if(!p&&answer.trim()){const name=answer.trim().slice(0,60);p=ps.find(x=>x.name.toLowerCase()===name.toLowerCase());if(!p){p={id:"zproj-"+Date.now(),name,createdAt:Date.now(),updatedAt:Date.now()};ps.unshift(p);zivoWriteProjects(ps)}}c.project=p?.name||"";c.projectId=p?.id||null;saveConversations();renderHistory()}
 
 </script></body></html>
