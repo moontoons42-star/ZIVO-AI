@@ -634,6 +634,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 <script>
 
 let messages=[],rows=[],headers=[],filtered=[],charts={},pendingAttachments=[],backendUrl=localStorage.getItem("zivoApiUrl")||location.origin;
+let zivoHistoryQuery=""; // Must exist before the initial renderHistory() call.
 window.addEventListener("DOMContentLoaded",()=>{if(window.pdfjsLib)pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"});
 let conversations=loadConversations(),activeConversationId=null;
 const $=id=>document.getElementById(id);
@@ -1314,7 +1315,6 @@ function refreshZivoStorage(){const el=document.getElementById("zivoStorageSumma
 function clearZivoImageSession(){if(!confirm("Clear generated images cached for this browser session? This cannot be undone."))return;const keys=[];for(let i=0;i<sessionStorage.length;i++){const k=sessionStorage.key(i)||"";if(k.startsWith("zivoLastImage:"))keys.push(k)}keys.forEach(k=>sessionStorage.removeItem(k));refreshZivoStorage();alert("Session image cache cleared.")}
 
 /* ZIVO workspace features */
-let zivoHistoryQuery="";
 function zivoEsc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function ensureZivoUtilityView(){let v=document.getElementById("zivoUtilityView");if(v)return v;v=document.createElement("section");v.id="zivoUtilityView";v.className="zivo-utility-view";v.innerHTML='<div class="zivo-utility-inner" id="zivoUtilityContent"></div>';document.querySelector("main.main").appendChild(v);return v}
 function zivoShowPanel(title,subtitle,body){const v=ensureZivoUtilityView();["chatView","dashboardView","settingsView","codeView","pluginsView","plansView"].forEach(id=>{const e=document.getElementById(id);if(e){e.style.display="none";e.classList.add("hidden")}});document.getElementById("zivoUtilityContent").innerHTML='<div class="zivo-utility-head"><div><h1>'+zivoEsc(title)+'</h1><p>'+zivoEsc(subtitle)+'</p></div><button class="secondary" type="button" onclick="showChat()">← Back to chat</button></div>'+body;v.style.display="block";toggleSidebarIfMobile()}
