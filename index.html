@@ -1320,19 +1320,19 @@ function clearZivoImageSession(){if(!confirm("Clear generated images cached for 
 
 
 const ZIVO_SETTINGS_GROUPS=[
- {id:"account",label:"Account",icon:"♙",terms:["Multi-account management","Account settings synchronisation"]},
+ {id:"account",label:"Account",icon:"♙",terms:["Account","Multi-account management","Account settings synchronisation"]},
  {id:"customize",label:"Customize ZIVO",icon:"✧",terms:["Appearance","Personality","AI Personality Builder","Settings profiles & presets","Workspace customisation"]},
  {id:"general",label:"General",icon:"⚙",terms:["Chat preferences","Workspace layout","General preferences"]},
  {id:"usage",label:"Usage and limits",icon:"▥",terms:["AI usage & cost management","Usage and limits"]},
  {id:"notifications",label:"Notifications",icon:"♧",terms:["Notifications"]},
- {id:"voice",label:"Voice",icon:"♫",terms:["Voice preferences"]},
+ {id:"voice",label:"Voice",icon:"♫",terms:["Voice","Voice preferences"]},
  {id:"safety",label:"Safety",icon:"⬡",terms:["Safety and responsible use"]},
  {id:"security",label:"Security and login",icon:"▣",terms:["Security & permissions","Security activity log"]},
  {id:"code",label:"Code Studio",icon:"⌘",terms:["Developer control panel","Code Studio preferences"]},
- {id:"storage",label:"Storage",icon:"▤",terms:["Storage and local data"]},
+ {id:"storage",label:"Storage",icon:"▤",terms:["Storage","Storage and local data"]},
  {id:"privacy",label:"Privacy center",icon:"◈",terms:["Privacy center"]},
- {id:"history",label:"History and data",icon:"▣",terms:["Chat history & data","Backup & recovery centre"]},
- {id:"announcements",label:"Announcements and promotions",icon:"♢",terms:["Announcements and promotions"]}
+ {id:"history",label:"History and data",icon:"▣",terms:["History and data","Chat history & data","Backup & recovery centre"]},
+ {id:"announcements",label:"Announcements and promotions",icon:"♢",terms:["Ads controls","Announcements and promotions"]}
 ];
 function zivoSettingsCard(title,html){const d=document.createElement("div");d.className="dash-card zivo-settings-extra-card";d.dataset.settingsTitle=title;d.innerHTML="<h3>"+title+"</h3>"+html;return d}
 function zivoEnsureSettingsCards(){
@@ -1350,7 +1350,7 @@ function zivoEnsureSettingsCards(){
 function zivoSettingsReadPrefs(){const ids=["zivoNotifyTasks","zivoNotifyUpdates","zivoNotifyPromotions","zivoCodeWordWrap","zivoCodeLineNumbers"];ids.forEach(id=>{const e=document.getElementById(id);if(e)e.checked=localStorage.getItem(id)!=="false"&&localStorage.getItem(id)==="true" || (id==="zivoCodeLineNumbers"&&localStorage.getItem(id)!=="false")});["zivoVoiceLanguage","zivoVoiceSpeed","zivoUiLanguage"].forEach(id=>{const e=document.getElementById(id);if(e)e.value=localStorage.getItem(id)||({zivoVoiceLanguage:"en-IN",zivoVoiceSpeed:"1",zivoUiLanguage:"en"}[id])});}
 function zivoSettingsSavePrefs(){["zivoNotifyTasks","zivoNotifyUpdates","zivoNotifyPromotions","zivoCodeWordWrap","zivoCodeLineNumbers","zivoVoiceLanguage","zivoVoiceSpeed","zivoUiLanguage"].forEach(id=>{const e=document.getElementById(id);if(e)localStorage.setItem(id,e.type==="checkbox"?(e.checked?"true":"false"):e.value)});const enabled=["zivoNotifyTasks","zivoNotifyUpdates","zivoNotifyPromotions"].some(id=>document.getElementById(id)?.checked);if(enabled&&"Notification"in window&&Notification.permission==="default")Notification.requestPermission().then(zivoSettingsNotificationStatus);else zivoSettingsNotificationStatus();const lang=document.getElementById("liveTalkLanguage");if(lang&&document.getElementById("zivoVoiceLanguage"))lang.value=document.getElementById("zivoVoiceLanguage").value;}
 function zivoSettingsNotificationStatus(){const e=document.getElementById("zivoNotifyStatus");if(!e)return;const enabled=["zivoNotifyTasks","zivoNotifyUpdates","zivoNotifyPromotions"].some(id=>document.getElementById(id)?.checked);e.textContent=!enabled?"Notifications are off.":!("Notification"in window)?"Browser notifications are unsupported.":Notification.permission==="granted"?"Browser permission granted. Only notification types implemented by ZIVO can be delivered.":Notification.permission==="denied"?"Permission blocked in browser settings.":"Waiting for browser permission."}
-function zivoSettingsFilter(group,query){const root=document.getElementById("settingsView");if(!root)return;const cards=[...root.querySelectorAll(".dash-card")];cards.forEach(card=>{const h=card.querySelector("h3")?.textContent.trim()||"";const g=ZIVO_SETTINGS_GROUPS.find(x=>x.terms.includes(h));const matchGroup=!group||g?.id===group;const matchQuery=!query||(h+" "+card.innerText).toLowerCase().includes(query.toLowerCase());card.style.display=matchGroup&&matchQuery?"":"none"});const label=document.getElementById("zivoSettingsCurrent");if(label)label.textContent=group?ZIVO_SETTINGS_GROUPS.find(x=>x.id===group)?.label||"Settings":"All settings";document.querySelectorAll("[data-zivo-setting-group]").forEach(b=>b.classList.toggle("active",b.dataset.zivoSettingGroup===(group||"")))}
+function zivoSettingsFilter(group,query){const root=document.getElementById("settingsView");if(!root)return;const cards=[...root.querySelectorAll(".dash-card")];cards.forEach(card=>{const h=card.querySelector("h3")?.textContent.trim()||"";const g=ZIVO_SETTINGS_GROUPS.find(x=>x.terms.includes(h));const matchGroup=!group||g?.id===group;const matchQuery=!query||(h+" "+card.innerText).toLowerCase().includes(query.toLowerCase());card.style.display=matchGroup&&matchQuery?"":"none"});const visible=cards.filter(c=>c.style.display!=="none").length;const empty=document.getElementById("zivoSettingsEmpty");if(empty)empty.hidden=visible>0;const label=document.getElementById("zivoSettingsCurrent");if(label)label.textContent=group?ZIVO_SETTINGS_GROUPS.find(x=>x.id===group)?.label||"Settings":"All settings";document.querySelectorAll("[data-zivo-setting-group]").forEach(b=>b.classList.toggle("active",b.dataset.zivoSettingGroup===(group||"")))}
 function zivoBuildSettingsHub(){
  const root=document.getElementById("settingsView");if(!root||root.dataset.hubReady==="true")return;root.dataset.hubReady="true";zivoEnsureSettingsCards();
  const head=root.querySelector(".dash-head");if(!head)return;
