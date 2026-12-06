@@ -824,6 +824,7 @@ async function sendMessage(){
  const pending=addMessage("assistant","Thinking…");pending.classList.add("typing");$("sendBtn").disabled=true;const startedAt=Date.now();
  try{
   const apiMessages=messages.slice(-12).map(m=>({role:m.role,content:m.content}));
+  if(!zivoIncognitoActive){const activeChat=conversations.find(c=>c.id===activeConversationId);if(activeChat?.projectId)await zivoAttachProjectFiles(apiMessages,activeChat.projectId);}
   if(!zivoIncognitoActive){await saveZivoMemoryFromMessage(text);await addZivoMemoryContext(apiMessages);}
   // Send the most recently generated image with the user's follow-up so the vision model can actually inspect it.
    const lastGeneratedImage=zivoIncognitoActive?"":(sessionStorage.getItem("zivoLastImage:"+(activeConversationId||"new"))||"");
@@ -1455,13 +1456,13 @@ async function showZivoImages(){
  }catch(error){root.innerHTML='<div class="zivo-empty">Image library could not be opened: '+zivoEsc(error.message)+'</div>'}
 }
 async function showZivoLibrary(){
- zivoShowPanel("Library","Upload and manage files stored locally on this device.",'<div class="zivo-utility-card"><label for="zivoLibraryUpload"><strong>Upload files</strong></label><p class="zivo-utility-muted">Files are stored in this browser using IndexedDB. They are not automatically uploaded to a cloud account.</p><input id="zivoLibraryUpload" type="file" multiple style="display:block;margin:12px 0"><div id="zivoLibraryStatus" class="zivo-utility-muted" role="status"></div></div><div class="zivo-utility-card"><h3>Your files</h3><div id="zivoLibraryList" class="zivo-library-list">Loading files…</div></div>');
- const input=document.getElementById("zivoLibraryUpload");if(input)input.addEventListener("change",zivoUploadLibraryFiles);
+ zivoShowPanel("Library","Upload and manage files stored locally on this device.",'<div class="zivo-utility-card"><label for="zivoLibraryUpload"><strong>Upload files</strong></label><p class="zivo-utility-muted">Files are stored in this browser using IndexedDB. They are not automatically uploaded to a cloud account.</p><input id="zivoLibraryUpload" type="file" multiple style="display:block;margin:12px 0"><div id="zivoLibraryStatus" class="zivo-utility-muted" role="status"></div></div><div class="zivo-utility-card"><h3>Your files</h3><input id="zivoLibrarySearch" type="search" placeholder="Search files" aria-label="Search Library files" style="width:100%;padding:11px;margin-bottom:12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--text)"><div id="zivoLibraryList" class="zivo-library-list">Loading files…</div></div>');
+ const input=document.getElementById("zivoLibraryUpload");if(input)input.addEventListener("change",zivoUploadLibraryFiles);document.getElementById("zivoLibrarySearch")?.addEventListener("input",zivoRenderLibrary);
  await zivoRenderLibrary();
 }
 async function zivoRenderLibrary(){
  const root=document.getElementById("zivoLibraryList");if(!root)return;
- try{const files=(await zivoDbAll("libraryFiles")).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));root.innerHTML="";
+ try{const q=(document.getElementById("zivoLibrarySearch")?.value||"").trim().toLowerCase();const files=(await zivoDbAll("libraryFiles")).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)).filter(f=>!q||(f.name+" "+(f.type||"")).toLowerCase().includes(q));root.innerHTML="";
   if(!files.length){root.innerHTML='<div class="zivo-empty">Your Library is empty. Upload a document or image to get started.</div>';return}
   files.forEach(f=>{const row=document.createElement("div");row.className="zivo-project-row";const info=document.createElement("div");info.className="grow";const name=document.createElement("strong");name.textContent=f.name;const meta=document.createElement("small");meta.textContent=(f.type||"File")+" · "+(f.size/1024).toFixed(1)+" KB · "+new Date(f.createdAt).toLocaleDateString();info.append(name,meta);const download=document.createElement("button");download.textContent="Download";download.onclick=()=>zivoDownloadLibraryFile(f.id);const del=document.createElement("button");del.textContent="Delete";del.onclick=async()=>{if(!confirm("Delete "+f.name+" from Library?"))return;await zivoDbDelete("libraryFiles",f.id);zivoRenderLibrary()};row.append(info,download,del);root.append(row)});
  }catch(error){root.textContent="Library storage is unavailable: "+error.message}
@@ -1503,4 +1504,17 @@ async function zivoDownloadProjectFile(id){try{const f=await zivoDbGet("projectF
 
 window.zivoPendingProjectId=null;
 function startZivoProjectChat(id){const p=zivoReadProjects().find(x=>x.id===id);if(!p)return;window.zivoPendingProjectId=id;newChat();showActionToast("New chat will be added to "+p.name+".")}
+
+async function zivoAttachProjectFiles(apiMessages,projectId){
+ try{
+  const files=(await zivoDbAll("projectFiles")).filter(f=>f.projectId===projectId&&/\.(txt|md|csv|json|xml|html|log)$/i.test(f.name));
+  let used=0,parts=[];
+  for(const file of files){if(used>=14000)break;const text=await file.blob.text();const piece=text.slice(0,Math.min(5000,14000-used));if(piece){parts.push("PROJECT FILE: "+file.name+"\n"+piece);used+=piece.length}}
+  if(!parts.length)return;
+  const context="PROJECT REFERENCE MATERIAL (local files attached to this project; use only when relevant):\n"+parts.join("\n\n---\n\n");
+  const last=apiMessages.at(-1);if(!last)return;
+  if(typeof last.content==="string")last.content=context+"\n\nCURRENT MESSAGE:\n"+last.content;
+  else if(Array.isArray(last.content))last.content.unshift({type:"text",text:context});
+ }catch(error){console.warn("Project reference files could not be added to context:",error)}
+}
 </script></body></html>
