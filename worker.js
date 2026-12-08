@@ -366,7 +366,20 @@ async function chat(request, env) {
       if(/4006|daily free allocation|used up.*neurons|10,000 neurons/i.test(String(primaryError?.message||primaryError))) return json({error:"Cloudflare Workers AI daily free allocation has been exhausted. Try again after the daily reset.",code:"WORKERS_AI_DAILY_LIMIT"},429);
       if(hasImage) throw primaryError;
       selectedModel=fallbackModel;
-      result=await env.AI.run(selectedModel,modelOptions);
+      try {
+        result=await env.AI.run(selectedModel,modelOptions);
+      } catch(fallbackError) {
+        console.error("ZIVO AI primary and fallback model requests failed", {
+          primaryModel,
+          fallbackModel,
+          primaryError:String(primaryError?.message||primaryError).slice(0,240),
+          fallbackError:String(fallbackError?.message||fallbackError).slice(0,240)
+        });
+        return json({
+          error:"ZIVO AI could not reach either configured Workers AI model. Primary: "+String(primaryError?.message||primaryError).slice(0,180)+". Fallback: "+String(fallbackError?.message||fallbackError).slice(0,180),
+          code:"AI_MODEL_REQUEST_FAILED"
+        },502);
+      }
     }
     if (body.stream === true) {
       let reader;
