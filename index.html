@@ -1420,13 +1420,14 @@ async function zivoDbGet(store,id){const db=await zivoDbOpen();return new Promis
 async function zivoDbAll(store){const db=await zivoDbOpen();return new Promise((resolve,reject)=>{const tx=db.transaction(store,"readonly"),req=tx.objectStore(store).getAll();req.onsuccess=()=>{db.close();resolve(req.result||[])};req.onerror=()=>{db.close();reject(req.error)}})}
 async function zivoDbDelete(store,id){const db=await zivoDbOpen();return new Promise((resolve,reject)=>{const tx=db.transaction(store,"readwrite");tx.objectStore(store).delete(id);tx.oncomplete=()=>{db.close();resolve(true)};tx.onerror=()=>{db.close();reject(tx.error)}})}
 const zivoBaseSaveConversations=saveConversations;
-function saveConversations(){
+function saveConversationsWithWorkspaceBackup(){
  if(zivoIncognitoActive)return false;
  const ok=zivoBaseSaveConversations();
  const snapshot=conversations.map(c=>({...c,messages:(c.messages||[]).map(m=>({role:m.role,content:typeof m.content==="string"?m.content:(m.displayContent||"[Image attachment]"),sources:Array.isArray(m.sources)?m.sources.slice(0,20):[]}))}));
  zivoDbPut("history",{id:"all",data:snapshot,updatedAt:Date.now()}).catch(err=>console.warn("IndexedDB history backup unavailable:",err));
  return ok;
 }
+saveConversations=saveConversationsWithWorkspaceBackup;
 async function zivoHydrateHistory(){
  try{
   const saved=await zivoDbGet("history","all");
