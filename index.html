@@ -482,6 +482,41 @@ button:disabled{cursor:not-allowed;opacity:.48}
 @media(max-width:600px){.composer-wrap{width:calc(100% - 22px);padding-bottom:max(9px,env(safe-area-inset-bottom))}.composer{border-radius:17px;padding:9px 10px 8px}.composer textarea{font-size:16px}.compose-tools{padding-top:5px}.composer-icon-btn,.live-talk-btn,.send{width:35px;height:35px;min-width:35px}.tools-menu{left:0}.chat-area{padding-bottom:12px}}
 @media(prefers-reduced-motion:reduce){button:not(:disabled){transition:none}}
 
+
+/* ZIVO compact attachment and tools composer */
+.tools-menu,.plugins-menu{position:absolute;left:0;bottom:calc(100% + 10px);z-index:80;width:min(310px,calc(100vw - 34px));padding:8px;background:var(--panel,#202329);border:1px solid var(--line,#41454d);border-radius:16px;box-shadow:0 16px 44px #0006;max-height:min(70vh,520px);overflow:auto}
+.tools-menu[hidden],.plugins-menu[hidden]{display:none!important}
+.tool-menu-action{width:100%;min-height:54px;display:flex;align-items:center;gap:12px;text-align:left;padding:9px 10px;border:1px solid transparent;border-radius:11px;background:transparent;color:var(--text);cursor:pointer}
+.tool-menu-action:hover{background:var(--panel2);border-color:var(--line)}
+.tool-menu-action b{display:block;font-size:13px;font-weight:600}
+.tool-menu-action small{display:block;color:var(--muted);font-size:11px;margin-top:3px;font-weight:400}
+.tool-menu-icon{width:36px;height:36px;flex:0 0 36px;display:grid;place-items:center;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--text)}
+.tool-menu-icon svg,.tool-selected-check svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tool-selected-check{display:none;margin-left:auto;width:23px;height:23px;place-items:center;color:#8eabc9}
+.tool-menu-action.selected{background:rgba(111,148,188,.17);border-color:rgba(130,164,201,.62)}
+.tool-menu-action.selected .tool-menu-icon{color:#91afd0;border-color:rgba(130,164,201,.55)}
+.tool-menu-action.selected .tool-selected-check{display:grid}
+.tools-menu-head{padding:9px 10px 12px;color:var(--text);font-size:14px}
+.tools-menu-head small{display:block;color:var(--muted);font-size:11px;margin-top:3px;font-weight:400}
+.tool-menu-divider{height:1px;background:var(--line);margin:7px 4px}
+.voice-menu-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px;color:var(--muted);font-size:11px}
+.voice-language{max-width:135px;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:7px;font-size:11px}
+.composer-wrap{width:min(790px,calc(100% - 26px));padding:8px 0 max(10px,env(safe-area-inset-bottom))}
+.composer{padding:9px 11px 8px;border-radius:19px}
+.composer textarea{min-height:30px;max-height:150px;padding:3px 2px;font-size:15px;line-height:1.5}
+.compose-tools{display:flex;align-items:center;justify-content:space-between;padding-top:6px;min-height:38px}
+.tool-left,.tool-right{display:flex;align-items:center;gap:7px}
+.composer-icon-btn,.live-talk-btn,.send{width:36px;height:36px;min-width:36px;border-radius:11px;display:grid;place-items:center;padding:8px}
+.composer-icon-btn svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.upload-action{background:var(--panel2);border:1px solid var(--line);color:var(--text)}
+.upload-action.active{border-color:#819fbe;color:#91afd0;background:rgba(111,148,188,.15)}
+.live-talk-btn{background:var(--panel2);border:1px solid var(--line);color:var(--text)}
+.send{background:var(--accent2,#93a9c0);border:1px solid var(--accent2,#93a9c0);color:#101820}
+.send svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.live-talk-btn[hidden],.send[hidden]{display:none!important}
+.attachment-list{display:none;flex-wrap:wrap;gap:7px;padding:8px 2px 2px}
+@media(max-width:600px){.composer-wrap{width:calc(100% - 20px);padding-bottom:max(8px,env(safe-area-inset-bottom))}.composer{padding:8px 10px 7px;border-radius:17px}.composer textarea{font-size:16px}.tools-menu,.plugins-menu{left:0;width:min(310px,calc(100vw - 30px));max-height:65vh}}
+
 </style><style>.zivo-quota-notice{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin:0 0 10px;padding:12px 14px;border:1px solid #8b6b32;border-radius:13px;background:#2a2418;color:#f4e4c2;font-size:12px;line-height:1.5}.zivo-quota-notice[hidden]{display:none!important}.zivo-quota-notice strong{display:block;color:#ffe0a0;font-size:13px}.zivo-quota-notice p{margin:4px 0 0;color:#e1d1b1}.zivo-quota-dismiss{flex:0 0 32px;min-width:32px;min-height:32px;border:0;border-radius:8px;background:#47391f;color:#ffe0a0;font-size:20px}</style>
 <style id=zivo-silver-dashboard-polish>
 :root{--bg:#0b0d10;--side:#090b0e;--panel:#13171c;--panel2:#1a2027;--line:#2a323b;--text:#f4f6f8;--muted:#9ba6b2;--accent:#c5d0dc;--accent2:#91a4b8;--green:#48c9a2;color-scheme:dark}
@@ -650,25 +685,32 @@ textarea,select,.studio-controls select,.prompt-row input){border-radius:var(--z
   <div class="composer-wrap"><div class="composer" id="zivoComposer">
   <textarea id="messageInput" rows="1" placeholder="Message ZIVO AI..." oninput="resizeInput(this);updateComposerMode()" onkeydown="inputKey(event)" aria-label="Message ZIVO AI"></textarea>
   <div id="commandPalette" class="command-palette" hidden role="listbox" aria-label="Commands"></div>
-  <input id="chatFile" type="file" multiple hidden accept="image/*,.pdf,.docx,.xlsx,.xls,.csv,.json,.txt,.md,.html,.xml,.js,.ts,.jsx,.tsx,.css,.py,.java,.c,.cpp,.h,.sql,.log,.yaml,.yml,.toml,.ini">
+  <input id="chatFile" type="file" multiple hidden accept=".pdf,.docx,.xlsx,.xls,.csv,.json,.txt,.md,.html,.xml,.js,.ts,.jsx,.tsx,.css,.py,.java,.c,.cpp,.h,.sql,.log,.yaml,.yml,.toml,.ini">
+  <input id="cameraFile" type="file" accept="image/*" capture="environment" hidden>
+  <input id="photoFile" type="file" accept="image/*" multiple hidden>
   <div id="attachmentList" class="attachment-list" aria-live="polite"></div>
-  <div class="tools-menu" id="toolsMenu" hidden>
-   <div class="tools-menu-head"><span>Tools</span><span class="tools-menu-sub">Choose an option</span></div>
-   <button class="tool-menu-action" id="webSearchBtn" onclick="toggleWebSearch()" aria-pressed="false"><span><b>Web search</b><small>Find current information online</small></span><span class="tool-check">Off</span></button>
-   <button class="tool-menu-action" id="researchModeBtn" onclick="toggleResearchMode()" aria-pressed="false"><span><b>Research mode</b><small>Read sources and prepare a report</small></span><span class="tool-check">Off</span></button>
-   <button class="tool-menu-action" onclick="showDashboard();toggleToolsMenu(false)"><span><b>Dashboard Studio</b><small>Build interactive data dashboards</small></span></button>
+  <div class="tools-menu" id="toolsMenu" hidden role="menu" aria-label="Add to message">
+   <button class="tool-menu-action" type="button" onclick="chooseComposerSource('cameraFile')"><span class="tool-menu-icon"><svg viewBox="0 0 24 24"><path d="M4 7h3l2-2h6l2 2h3v12H4zM12 10a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z"/></svg></span><span><b>Camera</b><small>Take a photo</small></span></button>
+   <button class="tool-menu-action" type="button" onclick="chooseComposerSource('photoFile')"><span class="tool-menu-icon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9" r="1.5"/><path d="m21 15-5-5L5 20"/></svg></span><span><b>Photos</b><small>Choose images from your device</small></span></button>
+   <button class="tool-menu-action" type="button" onclick="chooseComposerSource('chatFile')"><span class="tool-menu-icon"><svg viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6"/></svg></span><span><b>Files</b><small>Upload documents and data</small></span></button>
+   <button class="tool-menu-action" type="button" onclick="openPluginsPopup()"><span class="tool-menu-icon"><svg viewBox="0 0 24 24"><path d="M9 3v3m6-3v3M9 18v3m6-3v3M3 9h3m-3 6h3m12-6h3m-3 6h3M8 8h8v8H8z"/></svg></span><span><b>Plugins</b><small>Connected tools and integrations</small></span></button>
+   <button class="tool-menu-action" id="thinkHarderBtn" type="button" onclick="toggleThinkHarder()" aria-pressed="false"><span class="tool-menu-icon"><svg viewBox="0 0 24 24"><path d="M9 18h6m-5 3h4m-5-6a7 7 0 1 1 6 0c-.8.6-1 1.2-1 2H10c0-.8-.2-1.4-1-2Z"/></svg></span><span><b>Think Harder</b><small>Use deeper reasoning</small></span><span class="tool-selected-check" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg></span></button>
    <div class="tool-menu-divider"></div>
    <div class="voice-menu-row"><label for="voiceLanguage">Voice typing language</label><select id="voiceLanguage" class="voice-language" aria-label="Speech recognition language"><option value="en-IN">English (India)</option><option value="ta-IN">தமிழ்</option><option value="hi-IN">हिन्दी</option></select></div>
-   <button class="tool-menu-action" id="voiceInputBtn" onclick="voiceNotice()" title="Voice typing" aria-label="Start voice typing" aria-pressed="false"><span><b>Voice typing</b><small>Dictate a message</small></span><span class="tool-check">Start</span></button>
+   <button class="tool-menu-action voice-action" id="voiceInputBtn" type="button" onclick="voiceNotice()"><span class="tool-menu-icon"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3m-4 0h8"/></svg></span><span><b>Voice typing</b><small>Dictate your message</small></span><span class="tool-check">Start</span></button>
+  </div>
+  <div class="plugins-menu" id="pluginsMenu" hidden role="menu" aria-label="Plugins">
+   <div class="tools-menu-head"><b>Plugins</b><small>Use available connected integrations</small></div>
+   <button class="tool-menu-action" type="button" onclick="showPluginDirectory()"><span><b>Discover plugins</b><small>Explore integrations available to ZIVO</small></span></button>
+   <button class="tool-menu-action" type="button" onclick="showPluginSettings()"><span><b>Manage plugins</b><small>Review plugin connections</small></span></button>
   </div>
   <div class="compose-tools">
    <div class="tool-left">
-    <button class="composer-icon-btn upload-action" type="button" onclick="document.getElementById('chatFile').click()" title="Upload files or images" aria-label="Upload files or images"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M5 14.5v4A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5v-4"/></svg></button>
-    <button class="composer-tools-trigger" id="toolsMenuToggle" type="button" onclick="toggleToolsMenu()" aria-expanded="false" aria-controls="toolsMenu">Tools</button>
+    <button class="composer-icon-btn upload-action" id="composerPlusBtn" type="button" onclick="toggleToolsMenu()" title="Add to message" aria-label="Add to message" aria-expanded="false" aria-controls="toolsMenu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
    </div>
    <div class="tool-right">
     <button class="composer-icon-btn live-talk-btn" id="liveTalkBtn" type="button" onclick="toggleLiveTalk()" title="Open Live Talk" aria-label="Open Live Talk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4m4-7v10m4-14v18m4-13v8m4-11v14m4-9v4"/></svg></button>
-    <button class="composer-icon-btn send" id="sendBtn" type="button" onclick="sendMessage()" aria-label="Send message" title="Send message"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M12 5l7 7-7 7"/></svg></button>
+    <button class="composer-icon-btn send" id="sendBtn" type="button" onclick="sendMessage()" aria-label="Send message" title="Send message"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 6 6L21 6"/></svg></button>
    </div>
   </div>
  </div></div>
@@ -876,16 +918,20 @@ function renderAttachments(){
  el.style.display="flex";
  pendingAttachments.forEach((a,i)=>{const chip=document.createElement("span");chip.style.cssText="background:#343846;border:1px solid #464c5c;border-radius:9px;padding:6px 9px;display:flex;gap:7px;align-items:center";chip.textContent=(a.kind==="image"?"🖼 ":"📄 ")+a.name+" ×";chip.onclick=()=>{pendingAttachments.splice(i,1);renderAttachments()};el.appendChild(chip)});
 }
-$("chatFile").addEventListener("change",async e=>{
- const files=[...e.target.files];e.target.value="";
+async function handleComposerFiles(files){
  for(const file of files){try{if(pendingAttachments.length>=4)throw Error("Attach up to 4 files per message.");pendingAttachments.push(await readAttachment(file))}catch(err){alert(err.message)}}
  renderAttachments();updateComposerMode();
-});
-function updateToolStates(){const web=localStorage.getItem("zivoWebSearch")==="true",research=localStorage.getItem("zivoResearchMode")==="true";for(const [id,on] of [["webSearchBtn",web],["researchModeBtn",research]]){const b=$(id);if(b){b.classList.toggle("active",on);b.setAttribute("aria-pressed",String(on));const check=b.querySelector(".tool-check");if(check)check.textContent=on?"On":"Off"}}const trigger=$("toolsMenuToggle");if(trigger)trigger.classList.toggle("active",web||research);}
-function toggleToolsMenu(force){const menu=$("toolsMenu"),btn=$("toolsMenuToggle");if(!menu)return;const open=typeof force==="boolean"?force:menu.hidden;menu.hidden=!open;if(btn)btn.setAttribute("aria-expanded",String(open))}
-function toggleWebSearch(){const enabled=localStorage.getItem("zivoWebSearch")!=="true";localStorage.setItem("zivoWebSearch",String(enabled));if(!enabled&&localStorage.getItem("zivoResearchMode")==="true")localStorage.setItem("zivoResearchMode","false");updateToolStates()}
-function toggleResearchMode(){const enabled=localStorage.getItem("zivoResearchMode")!=="true";localStorage.setItem("zivoResearchMode",String(enabled));if(enabled)localStorage.setItem("zivoWebSearch","true");updateToolStates()}
-(function(){updateToolStates();updateComposerMode();document.addEventListener("pointerdown",e=>{const menu=$("toolsMenu"),btn=$("toolsMenuToggle");if(menu&&!menu.hidden&&!menu.contains(e.target)&&!btn?.contains(e.target))toggleToolsMenu(false)})})();
+}
+["chatFile","cameraFile","photoFile"].forEach(id=>$(id).addEventListener("change",async e=>{const files=[...e.target.files];e.target.value="";await handleComposerFiles(files);}));
+function updateToolStates(){const trigger=$("composerPlusBtn");if(trigger)trigger.classList.toggle("active",localStorage.getItem("zivoThinkHarder")==="true");}
+function closeComposerPopups(){const menu=$("toolsMenu"),plugins=$("pluginsMenu"),btn=$("composerPlusBtn");if(menu)menu.hidden=true;if(plugins)plugins.hidden=true;if(btn)btn.setAttribute("aria-expanded","false");}
+function toggleToolsMenu(force){const menu=$("toolsMenu"),btn=$("composerPlusBtn");if(!menu)return;const open=typeof force==="boolean"?force:menu.hidden;menu.hidden=!open;if(open&&$("pluginsMenu"))$("pluginsMenu").hidden=true;if(btn)btn.setAttribute("aria-expanded",String(open));}
+function chooseComposerSource(id){closeComposerPopups();const el=$(id);if(el)el.click();}
+function toggleThinkHarder(){const enabled=localStorage.getItem("zivoThinkHarder")!=="true";localStorage.setItem("zivoThinkHarder",String(enabled));updateToolStates();const item=$("thinkHarderBtn");if(item){item.classList.toggle("selected",enabled);item.setAttribute("aria-pressed",String(enabled));}closeComposerPopups();}
+function openPluginsPopup(){const menu=$("pluginsMenu"),plus=$("toolsMenu");if(plus)plus.hidden=true;if(menu)menu.hidden=false;}
+function showPluginDirectory(){closeComposerPopups();if(typeof showPlugins==="function")showPlugins();else if(typeof showExplore==="function")showExplore();else showPluginSettings();}
+function showPluginSettings(){closeComposerPopups();const settingsButton=[...document.querySelectorAll("button,a")].find(x=>/plugins|integrations/i.test(x.textContent||""));if(settingsButton)settingsButton.click();else if(typeof showSettings==="function")showSettings();else showExplore();}
+(function(){updateToolStates();updateComposerMode();const think=$("thinkHarderBtn");if(think){const active=localStorage.getItem("zivoThinkHarder")==="true";think.classList.toggle("selected",active);think.setAttribute("aria-pressed",String(active));}document.addEventListener("pointerdown",e=>{const menu=$("toolsMenu"),plugins=$("pluginsMenu"),plus=$("composerPlusBtn");if(menu&&!menu.hidden&&!menu.contains(e.target)&&!plus?.contains(e.target)&&!plugins?.contains(e.target))closeComposerPopups();else if(plugins&&!plugins.hidden&&!plugins.contains(e.target)&&!menu?.contains(e.target)&&!plus?.contains(e.target))closeComposerPopups();});})();
 
 const ZIVO_QUOTA_LOCK_KEY="zivoWorkersAiQuotaLock";
 function getZivoQuotaLock(){try{const x=JSON.parse(localStorage.getItem(ZIVO_QUOTA_LOCK_KEY)||"null");if(!x||!Number.isFinite(x.resetAt)||x.resetAt<=Date.now()){localStorage.removeItem(ZIVO_QUOTA_LOCK_KEY);return null;}return x;}catch(_){return null;}}
@@ -937,7 +983,7 @@ async function sendMessage(){
  if(!text&&!pendingAttachments.length)return;
  const attachments=pendingAttachments.splice(0);renderAttachments();input.value="";resizeInput(input);updateComposerMode();updateComposerMode();
  const textFiles=attachments.filter(a=>a.kind==="text"),images=attachments.filter(a=>a.kind==="image");
- const responseStyle=localStorage.getItem("zivoResponseStyle")||"balanced";const styleHint=responseStyle==="concise"?"Answer concisely, prioritizing the key result. ":responseStyle==="detailed"?"Give a thorough, structured explanation with useful examples. ":"";const activeGPT=(()=>{try{return JSON.parse(localStorage.getItem("zivoActiveGPT")||"null")}catch(_){return null}})();const gptHint=activeGPT?.instructions?"\n\nACTIVE CUSTOM GPT ("+activeGPT.name+"): "+activeGPT.instructions:"";const activeProject=conversations.find(c=>c.id===activeConversationId)?.projectId?zivoReadProjects().find(p=>p.id===conversations.find(c=>c.id===activeConversationId).projectId):null;const projectHint=activeProject?.instructions?"\n\nPROJECT INSTRUCTIONS ("+activeProject.name+"): "+activeProject.instructions:"";const prompt=styleHint+(parsed.instruction?parsed.instruction+" ":"")+(text||"Please analyze the attached file(s).")+gptHint+projectHint+(textFiles.length?"\n\nATTACHED FILE CONTENT:\n"+textFiles.map(a=>"FILE: "+a.name+"\n"+a.text).join("\n\n---\n\n"):"");
+ const responseStyle=localStorage.getItem("zivoResponseStyle")||"balanced";const styleHint=responseStyle==="concise"?"Answer concisely, prioritizing the key result. ":responseStyle==="detailed"?"Give a thorough, structured explanation with useful examples. ":"";const activeGPT=(()=>{try{return JSON.parse(localStorage.getItem("zivoActiveGPT")||"null")}catch(_){return null}})();const gptHint=activeGPT?.instructions?"\n\nACTIVE CUSTOM GPT ("+activeGPT.name+"): "+activeGPT.instructions:"";const activeProject=conversations.find(c=>c.id===activeConversationId)?.projectId?zivoReadProjects().find(p=>p.id===conversations.find(c=>c.id===activeConversationId).projectId):null;const projectHint=activeProject?.instructions?"\n\nPROJECT INSTRUCTIONS ("+activeProject.name+"): "+activeProject.instructions:"";const thinkHint=localStorage.getItem("zivoThinkHarder")==="true"?"\n\nUse deeper reasoning: think carefully through the problem, check assumptions and provide a well-considered answer.":"";const prompt=styleHint+(parsed.instruction?parsed.instruction+" ":"")+(text||"Please analyze the attached file(s).")+thinkHint+gptHint+projectHint+(textFiles.length?"\n\nATTACHED FILE CONTENT:\n"+textFiles.map(a=>"FILE: "+a.name+"\n"+a.text).join("\n\n---\n\n"):"");
  const content=images.length?[{type:"text",text:prompt},...images.map(a=>({type:"image_url",image_url:{url:a.dataUrl}}))]:prompt;
  const isFirstMessage=!activeConversationId&&messages.length===0;const titleSource=text||"Analyze the attached file(s)";
  const displayText=(text||"Please analyze the attached file(s).")+(attachments.length?"\n\n📎 "+attachments.map(a=>a.name).join(", "):"");
@@ -1057,6 +1103,7 @@ function renderHistory(){
 }
 let zivoSpeechRecognition=null;
 function voiceNotice(){
+ closeComposerPopups();
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
  const button=$("voiceInputBtn"),input=$("messageInput"),language=$("voiceLanguage");
  if(!SR){alert("Voice typing is not supported in this browser. Try the latest Google Chrome on Android.");return;}
