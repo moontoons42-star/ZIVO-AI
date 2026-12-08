@@ -431,6 +431,57 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 .primary:hover,.auth-row .auth-primary:hover{background:linear-gradient(135deg,#e3eaf1,#aebdcd)!important}
 .side-action.active .ico,.brand span,.auth-status,.live-talk-state{color:#c1ccd8}
 .market-tab.active{background:#303943!important;border-color:#9eacbc!important;color:#f2f5f8!important}
+
+/* ZIVO unified professional controls and compact composer */
+:root{--zivo-control-radius:11px;--zivo-control-height:38px;--zivo-focus:rgba(148,169,192,.32)}
+button{font-family:inherit;letter-spacing:0}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--accent,#96a8bc);outline-offset:2px}
+button:not(:disabled){transition:background-color .16s ease,border-color .16s ease,color .16s ease,box-shadow .16s ease,transform .16s ease}
+button:disabled{cursor:not-allowed;opacity:.48}
+.side-action,.quick-action,.secondary,.primary,.template-btn,.saved-item,.dash-actions button,.tool-menu-action{font-family:inherit;font-weight:550}
+.side-action{min-height:42px;border-radius:11px}
+.iconbtn{border-radius:11px}
+.primary,.secondary,.template-btn,.tool-menu-action,.composer-tools-trigger{border-radius:var(--zivo-control-radius)}
+.primary{background:#879bb1;color:#101820;border:1px solid #aebdcd;font-weight:650}
+.secondary{background:var(--panel2);border:1px solid var(--line);color:var(--text)}
+.primary:hover,.secondary:hover,.template-btn:hover{filter:brightness(1.08)}
+.chat-action-menu{padding:6px;border-radius:13px}
+.chat-action-menu button{display:flex;align-items:center;gap:0;min-height:40px;padding:10px 12px;border-radius:9px;font-size:13px}
+.chat-action-menu .menu-icon{display:none!important}
+.composer-wrap{width:min(790px,calc(100% - 32px));padding:9px 0 max(14px,env(safe-area-inset-bottom))}
+.composer{position:relative;background:var(--panel,#242424);border:1px solid var(--line,#414141);border-radius:19px;padding:10px 12px 9px;box-shadow:0 8px 26px #0002}
+.composer:focus-within{border-color:var(--accent2,#96a8bc);box-shadow:0 0 0 3px var(--zivo-focus)}
+.composer textarea{display:block;min-height:28px;max-height:150px;padding:4px 3px;font-size:15px;line-height:1.5}
+.compose-tools{padding-top:7px;min-height:40px}
+.tool-left,.tool-right{display:flex;align-items:center;gap:7px}
+.composer-icon-btn{width:36px;height:36px;display:grid;place-items:center;border:1px solid transparent;border-radius:11px;background:transparent;color:var(--text);padding:8px}
+.composer-icon-btn svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.composer-icon-btn:hover{background:var(--panel2);border-color:var(--line)}
+.upload-action{background:var(--panel2);border-color:var(--line)}
+.composer-tools-trigger{height:34px;padding:0 12px;background:transparent;border:1px solid transparent;color:var(--muted);font-size:12px;font-weight:600}
+.composer-tools-trigger:hover,.composer-tools-trigger.active{background:var(--panel2);border-color:var(--line);color:var(--text)}
+.live-talk-btn,.send{width:36px;height:36px;min-width:36px;border:1px solid var(--line);border-radius:11px;padding:8px;display:grid;place-items:center}
+.live-talk-btn{background:var(--panel2);color:var(--text)}
+.send{background:var(--accent2,#96a8bc);color:#101820;border-color:var(--accent2,#96a8bc)}
+.send svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.live-talk-btn[hidden],.send[hidden]{display:none!important}
+.attachment-list{display:none;gap:7px;flex-wrap:wrap;padding:7px 2px 2px;color:var(--text);font-size:12px}
+.attachment-list:not(:empty){display:flex}
+.tools-menu{position:absolute;left:10px;bottom:calc(100% + 10px);z-index:30;width:min(320px,calc(100vw - 42px));padding:10px;background:var(--panel);border:1px solid var(--line);border-radius:15px;box-shadow:0 18px 44px #0005}
+.tools-menu-head{display:flex;flex-direction:column;gap:3px;padding:7px 9px 10px;font-size:13px;font-weight:650}
+.tools-menu-sub{font-size:11px;font-weight:400;color:var(--muted)}
+.tool-menu-action{width:100%;min-height:48px;display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;padding:9px 10px;background:transparent;border:1px solid transparent;color:var(--text)}
+.tool-menu-action:hover,.tool-menu-action.active{background:var(--panel2);border-color:var(--line)}
+.tool-menu-action b{display:block;font-size:12px;font-weight:600}
+.tool-menu-action small{display:block;color:var(--muted);font-size:10px;margin-top:3px}
+.tool-check{font-size:11px;color:var(--accent);font-weight:650}
+.tool-menu-divider{height:1px;background:var(--line);margin:7px 2px}
+.voice-menu-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 10px;color:var(--muted);font-size:11px}
+.voice-language{max-width:132px;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:11px}
+.hint,#commandHint{display:none!important}
+@media(max-width:600px){.composer-wrap{width:calc(100% - 22px);padding-bottom:max(9px,env(safe-area-inset-bottom))}.composer{border-radius:17px;padding:9px 10px 8px}.composer textarea{font-size:16px}.compose-tools{padding-top:5px}.composer-icon-btn,.live-talk-btn,.send{width:35px;height:35px;min-width:35px}.tools-menu{left:0}.chat-area{padding-bottom:12px}}
+@media(prefers-reduced-motion:reduce){button:not(:disabled){transition:none}}
+
 </style><style>.zivo-quota-notice{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin:0 0 10px;padding:12px 14px;border:1px solid #8b6b32;border-radius:13px;background:#2a2418;color:#f4e4c2;font-size:12px;line-height:1.5}.zivo-quota-notice[hidden]{display:none!important}.zivo-quota-notice strong{display:block;color:#ffe0a0;font-size:13px}.zivo-quota-notice p{margin:4px 0 0;color:#e1d1b1}.zivo-quota-dismiss{flex:0 0 32px;min-width:32px;min-height:32px;border:0;border-radius:8px;background:#47391f;color:#ffe0a0;font-size:20px}</style>
 <style id=zivo-silver-dashboard-polish>
 :root{--bg:#0b0d10;--side:#090b0e;--panel:#13171c;--panel2:#1a2027;--line:#2a323b;--text:#f4f6f8;--muted:#9ba6b2;--accent:#c5d0dc;--accent2:#91a4b8;--green:#48c9a2;color-scheme:dark}
@@ -596,7 +647,31 @@ textarea,select,.studio-controls select,.prompt-row input){border-radius:var(--z
    </div>
   </section>
   <section class="chat-area" id="chatArea" aria-live="polite"></section><section id="liveTalkScreen" class="live-talk-screen" hidden aria-label="Live Talk"><header class="live-talk-header"><div><div class="live-talk-brand">ZIVO <span>LIVE</span></div><div class="live-talk-subtitle">Voice conversation</div></div><button class="live-talk-close" type="button" onclick="closeLiveTalkScreen()" aria-label="Close Live Talk">×</button></header><main class="live-talk-stage"><div class="live-talk-orb" id="liveTalkOrb" role="button" tabindex="0" aria-label="Interrupt ZIVO and speak" onclick="interruptLiveTalk()" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();interruptLiveTalk();}"><span></span><span></span><span></span><span></span><span></span></div><div class="live-talk-state" id="liveTalkState">Listening…</div><div class="live-talk-current" id="liveTalkCurrent" aria-live="polite"><div class="live-talk-placeholder">Start speaking. Your conversation will appear here.</div></div></main><footer class="live-talk-footer"><select id="liveTalkLanguage" class="live-talk-language" aria-label="Speech language"><option value="en-IN">English (India)</option><option value="ta-IN">தமிழ்</option><option value="hi-IN">हिन्दी</option></select><button id="liveTalkInterruptBtn" class="live-talk-interrupt" type="button" onclick="interruptLiveTalk()" disabled>Interrupt</button><div class="live-talk-note">Speak naturally · interrupt by speaking or tapping Interrupt</div></footer></section>
-  <div class="composer-wrap"><div class="composer"><textarea id="messageInput" rows="1" placeholder="Message ZIVO AI..." oninput="resizeInput(this)" onkeydown="inputKey(event)"></textarea><div id="commandPalette" class="command-palette" hidden role="listbox" aria-label="Commands"></div><div id="commandHint" class="command-hint">Type @ for tools or / for response commands</div><input id="chatFile" type="file" multiple hidden accept="image/*,.pdf,.docx,.xlsx,.xls,.csv,.json,.txt,.md,.html,.xml,.js,.ts,.jsx,.tsx,.css,.py,.java,.c,.cpp,.h,.sql,.log,.yaml,.yml,.toml,.ini"><div id="attachmentList" style="display:none;gap:6px;flex-wrap:wrap;padding:5px 4px;color:#c7cad2;font-size:12px"></div><div class="tools-menu" id="toolsMenu" hidden><div class="tools-menu-head"><span>Workspace tools</span><span class="tools-menu-sub">Choose what ZIVO can use</span></div><button class="tool-menu-action" id="webSearchBtn" onclick="toggleWebSearch()" aria-pressed="false"><span class="tool-menu-icon">⌕</span><span><b>Web search</b><small>Find current information online</small></span><span class="tool-check">○</span></button><button class="tool-menu-action" id="researchModeBtn" onclick="toggleResearchMode()" aria-pressed="false"><span class="tool-menu-icon">✦</span><span><b>Research mode</b><small>Read sources and prepare a report</small></span><span class="tool-check">○</span></button><button class="tool-menu-action" onclick="showDashboard();toggleToolsMenu(false)"><span class="tool-menu-icon">▦</span><span><b>Dashboard studio</b><small>Build interactive data dashboards</small></span><span class="tool-check">↗</span></button></div><div class="compose-tools"><div class="tool-left"><button class="toolbtn attach-action" onclick="document.getElementById('chatFile').click()" title="Attach files and images" aria-label="Attach files">＋</button><button class="tools-trigger" id="toolsMenuToggle" onclick="toggleToolsMenu()" aria-expanded="false" aria-controls="toolsMenu"><span>☷</span> Tools <span id="toolsStatus" class="tools-status"></span> <span class="tools-chevron">⌄</span></button></div><div class="tool-right"><select id="voiceLanguage" class="voice-language" aria-label="Speech recognition language" title="Speech language"><option value="en-IN">EN</option><option value="ta-IN">தமிழ்</option><option value="hi-IN">हिन्दी</option></select><button class="toolbtn voice-btn" id="voiceInputBtn" title="Voice typing" onclick="voiceNotice()" aria-label="Voice typing" aria-pressed="false">🎙</button><button class="live-talk-btn" id="liveTalkBtn" onclick="toggleLiveTalk()" title="Open Live Talk">Live</button><button class="send" id="sendBtn" onclick="sendMessage()" aria-label="Send message">↑</button></div></div></div><div class="hint">ZIVO can make mistakes. Check important information.</div></div>
+  <div class="composer-wrap"><div class="composer" id="zivoComposer">
+  <textarea id="messageInput" rows="1" placeholder="Message ZIVO AI..." oninput="resizeInput(this);updateComposerMode()" onkeydown="inputKey(event)" aria-label="Message ZIVO AI"></textarea>
+  <div id="commandPalette" class="command-palette" hidden role="listbox" aria-label="Commands"></div>
+  <input id="chatFile" type="file" multiple hidden accept="image/*,.pdf,.docx,.xlsx,.xls,.csv,.json,.txt,.md,.html,.xml,.js,.ts,.jsx,.tsx,.css,.py,.java,.c,.cpp,.h,.sql,.log,.yaml,.yml,.toml,.ini">
+  <div id="attachmentList" class="attachment-list" aria-live="polite"></div>
+  <div class="tools-menu" id="toolsMenu" hidden>
+   <div class="tools-menu-head"><span>Tools</span><span class="tools-menu-sub">Choose an option</span></div>
+   <button class="tool-menu-action" id="webSearchBtn" onclick="toggleWebSearch()" aria-pressed="false"><span><b>Web search</b><small>Find current information online</small></span><span class="tool-check">Off</span></button>
+   <button class="tool-menu-action" id="researchModeBtn" onclick="toggleResearchMode()" aria-pressed="false"><span><b>Research mode</b><small>Read sources and prepare a report</small></span><span class="tool-check">Off</span></button>
+   <button class="tool-menu-action" onclick="showDashboard();toggleToolsMenu(false)"><span><b>Dashboard Studio</b><small>Build interactive data dashboards</small></span></button>
+   <div class="tool-menu-divider"></div>
+   <div class="voice-menu-row"><label for="voiceLanguage">Voice typing language</label><select id="voiceLanguage" class="voice-language" aria-label="Speech recognition language"><option value="en-IN">English (India)</option><option value="ta-IN">தமிழ்</option><option value="hi-IN">हिन्दी</option></select></div>
+   <button class="tool-menu-action" id="voiceInputBtn" onclick="voiceNotice()" title="Voice typing" aria-label="Start voice typing" aria-pressed="false"><span><b>Voice typing</b><small>Dictate a message</small></span><span class="tool-check">Start</span></button>
+  </div>
+  <div class="compose-tools">
+   <div class="tool-left">
+    <button class="composer-icon-btn upload-action" type="button" onclick="document.getElementById('chatFile').click()" title="Upload files or images" aria-label="Upload files or images"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M5 14.5v4A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5v-4"/></svg></button>
+    <button class="composer-tools-trigger" id="toolsMenuToggle" type="button" onclick="toggleToolsMenu()" aria-expanded="false" aria-controls="toolsMenu">Tools</button>
+   </div>
+   <div class="tool-right">
+    <button class="composer-icon-btn live-talk-btn" id="liveTalkBtn" type="button" onclick="toggleLiveTalk()" title="Open Live Talk" aria-label="Open Live Talk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4m4-7v10m4-14v18m4-13v8m4-11v14m4-9v4"/></svg></button>
+    <button class="composer-icon-btn send" id="sendBtn" type="button" onclick="sendMessage()" aria-label="Send message" title="Send message"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M12 5l7 7-7 7"/></svg></button>
+   </div>
+  </div>
+ </div></div>
  </div>
  <section class="dashboard-view" id="dashboardView">
   <div class="dash-head"><div><h2>Dashboard workspace</h2><p>Explore your data, build reports and turn numbers into decisions.</p></div><div class="dash-actions"><button class="secondary" onclick="showChat()">← Back to chat</button><button class="primary" onclick="saveDashboard()">Save report</button></div></div>
@@ -715,9 +790,16 @@ function showChat(){const utility=document.getElementById("zivoUtilityView");if(
 function showDashboard(){zivoHideUtility();$("plansView").style.display="none";setActiveWorkspace("dashboard");$("chatView").style.display="none";$("dashboardView").classList.remove("hidden");$("dashboardView").style.display="block";$("settingsView").classList.add("hidden");$("codeView").style.display="none";$("pluginsView").style.display="none";toggleSidebarIfMobile()}
 function showSettings(){zivoHideUtility();ensureZivoSettingsExtra();zivoBuildSettingsHub();refreshZivoStorage();$("plansView").style.display="none";setActiveWorkspace("settings");$("chatView").style.display="none";$("dashboardView").classList.add("hidden");$("dashboardView").style.display="none";$("settingsView").classList.remove("hidden");$("settingsView").style.display="block";$("codeView").style.display="none";$("pluginsView").style.display="none";loadSettings();renderZivoSettingsModules();checkZivoSecurity();toggleSidebarIfMobile()}
 function toggleSidebarIfMobile(){if(innerWidth<=760){$("sidebar").classList.remove("open");$("overlay").classList.remove("show")}}
-function newChat(){if(zivoIncognitoActive){endZivoIncognito(false);return;}persistConversation();localStorage.removeItem("zivoLastActiveConversation");messages=[];activeConversationId=null;$("chatArea").innerHTML="";$("chatArea").style.display="none";$("welcome").style.display="flex";$("messageInput").value="";resizeInput($("messageInput"));showChat();renderHistory()}
+function newChat(){if(zivoIncognitoActive){endZivoIncognito(false);return;}persistConversation();localStorage.removeItem("zivoLastActiveConversation");messages=[];activeConversationId=null;$("chatArea").innerHTML="";$("chatArea").style.display="none";$("welcome").style.display="flex";$("messageInput").value="";resizeInput($("messageInput"));updateComposerMode();showChat();renderHistory()}
 function usePrompt(text){$("messageInput").value=text;sendMessage()}
-function resizeInput(el){el.style.height="auto";el.style.height=Math.min(el.scrollHeight,160)+"px"}
+function resizeInput(el){el.style.height="auto";el.style.height=Math.min(el.scrollHeight,160)+"px";updateComposerMode()}
+function updateComposerMode(){
+ const input=$("messageInput"),send=$("sendBtn"),live=$("liveTalkBtn"),wrap=$("zivoComposer");
+ if(!input||!send||!live)return;
+ const hasContent=!!input.value.trim()||pendingAttachments.length>0;
+ send.hidden=!hasContent;live.hidden=hasContent;
+ if(wrap)wrap.classList.toggle("has-content",hasContent);
+}
 function inputKey(e){if(e.key==="Enter"&&!e.shiftKey&&localStorage.getItem("zivoEnterToSend")!=="false"){e.preventDefault();sendMessage()}}
 function renderResearchSources(bubble,sources){const wrap=document.createElement("details");wrap.className="research-sources";const summary=document.createElement("summary");const read=sources.filter(s=>s.pageRead).length;summary.textContent="Sources · "+sources.length+" checked · "+read+" pages read";wrap.appendChild(summary);const list=document.createElement("div");list.className="source-list";sources.forEach((s,i)=>{const item=document.createElement("div");item.className="source-item";const link=document.createElement("a");link.href=s.url;link.target="_blank";link.rel="noopener noreferrer";link.textContent=(i+1)+". "+(s.pageTitle||s.title||s.host||"Source");const meta=document.createElement("div");meta.className="source-meta";meta.textContent=(s.credibility||"Unverified source")+" · "+(s.pageRead?"Full page read":"Search result only")+" · "+(s.host||"");const status=document.createElement("span");status.className="source-status";status.textContent=s.pageRead?"Page content retrieved":"Only search snippet available";item.append(link,meta,status);list.appendChild(item)});wrap.appendChild(list);bubble.after(wrap)}
 function renderMessageContent(el,text){const value=String(text??"");if(window.marked&&window.DOMPurify){el.innerHTML=DOMPurify.sanitize(marked.parse(value,{gfm:true,breaks:true}));decorateTextPanels(el);}else{el.textContent=value}}
@@ -797,9 +879,9 @@ function renderAttachments(){
 $("chatFile").addEventListener("change",async e=>{
  const files=[...e.target.files];e.target.value="";
  for(const file of files){try{if(pendingAttachments.length>=4)throw Error("Attach up to 4 files per message.");pendingAttachments.push(await readAttachment(file))}catch(err){alert(err.message)}}
- renderAttachments();
+ renderAttachments();updateComposerMode();
 });
-function updateToolStates(){const web=localStorage.getItem("zivoWebSearch")==="true",research=localStorage.getItem("zivoResearchMode")==="true";for(const [id,on] of [["webSearchBtn",web],["researchModeBtn",research]]){const b=$(id);if(b){b.classList.toggle("active",on);b.setAttribute("aria-pressed",String(on));const check=b.querySelector(".tool-check");if(check)check.textContent=on?"✓":"○"}}const trigger=$("toolsMenuToggle"),status=$("toolsStatus");if(trigger)trigger.classList.toggle("active",web||research);if(status)status.textContent=web||research?"• On":""}
+function updateToolStates(){const web=localStorage.getItem("zivoWebSearch")==="true",research=localStorage.getItem("zivoResearchMode")==="true";for(const [id,on] of [["webSearchBtn",web],["researchModeBtn",research]]){const b=$(id);if(b){b.classList.toggle("active",on);b.setAttribute("aria-pressed",String(on));const check=b.querySelector(".tool-check");if(check)check.textContent=on?"On":"Off"}}const trigger=$("toolsMenuToggle");if(trigger)trigger.classList.toggle("active",web||research);}
 function toggleToolsMenu(force){const menu=$("toolsMenu"),btn=$("toolsMenuToggle");if(!menu)return;const open=typeof force==="boolean"?force:menu.hidden;menu.hidden=!open;if(btn)btn.setAttribute("aria-expanded",String(open))}
 function toggleWebSearch(){const enabled=localStorage.getItem("zivoWebSearch")!=="true";localStorage.setItem("zivoWebSearch",String(enabled));if(!enabled&&localStorage.getItem("zivoResearchMode")==="true")localStorage.setItem("zivoResearchMode","false");updateToolStates()}
 function toggleResearchMode(){const enabled=localStorage.getItem("zivoResearchMode")!=="true";localStorage.setItem("zivoResearchMode",String(enabled));if(enabled)localStorage.setItem("zivoWebSearch","true");updateToolStates()}
@@ -853,7 +935,7 @@ async function sendMessage(){
  if(zivoQuotaBlocked()){showActionToast("AI requests are paused until the daily limit resets. Your draft is still here.");return;}
  const input=$("messageInput"),rawText=input.value.trim();const directImageIntent=detectImageRequest(rawText);if(directImageIntent){await handleImageRequest(rawText,directImageIntent);return;}const parsed=parseZivoCommands(rawText);if(parsed.cancel){input.value="";$("commandPalette").hidden=true;return;}const text=parsed.text;if(parsed.notice)showCommandNotice(parsed.notice);const imageIntent=detectImageRequest(text);if(imageIntent){await handleImageRequest(text,imageIntent);return;}
  if(!text&&!pendingAttachments.length)return;
- const attachments=pendingAttachments.splice(0);renderAttachments();input.value="";resizeInput(input);
+ const attachments=pendingAttachments.splice(0);renderAttachments();input.value="";resizeInput(input);updateComposerMode();updateComposerMode();
  const textFiles=attachments.filter(a=>a.kind==="text"),images=attachments.filter(a=>a.kind==="image");
  const responseStyle=localStorage.getItem("zivoResponseStyle")||"balanced";const styleHint=responseStyle==="concise"?"Answer concisely, prioritizing the key result. ":responseStyle==="detailed"?"Give a thorough, structured explanation with useful examples. ":"";const activeGPT=(()=>{try{return JSON.parse(localStorage.getItem("zivoActiveGPT")||"null")}catch(_){return null}})();const gptHint=activeGPT?.instructions?"\n\nACTIVE CUSTOM GPT ("+activeGPT.name+"): "+activeGPT.instructions:"";const activeProject=conversations.find(c=>c.id===activeConversationId)?.projectId?zivoReadProjects().find(p=>p.id===conversations.find(c=>c.id===activeConversationId).projectId):null;const projectHint=activeProject?.instructions?"\n\nPROJECT INSTRUCTIONS ("+activeProject.name+"): "+activeProject.instructions:"";const prompt=styleHint+(parsed.instruction?parsed.instruction+" ":"")+(text||"Please analyze the attached file(s).")+gptHint+projectHint+(textFiles.length?"\n\nATTACHED FILE CONTENT:\n"+textFiles.map(a=>"FILE: "+a.name+"\n"+a.text).join("\n\n---\n\n"):"");
  const content=images.length?[{type:"text",text:prompt},...images.map(a=>({type:"image_url",image_url:{url:a.dataUrl}}))]:prompt;
@@ -982,9 +1064,9 @@ function voiceNotice(){
  const recognition=new SR();zivoSpeechRecognition=recognition;
  recognition.lang=language?.value||"en-IN";recognition.continuous=true;recognition.interimResults=true;recognition.maxAlternatives=1;
  const startingText=input.value.trim();let finalText="";
- const setRecording=active=>{if(button){button.classList.toggle("recording",active);button.setAttribute("aria-pressed",String(active));button.title=active?"Stop voice typing":"Start voice typing";button.setAttribute("aria-label",active?"Stop voice typing":"Start voice typing");button.textContent=active?"■":"🎙";}if(language)language.disabled=active;};
+ const setRecording=active=>{if(button){button.classList.toggle("recording",active);button.setAttribute("aria-pressed",String(active));button.title=active?"Stop voice typing":"Start voice typing";button.setAttribute("aria-label",active?"Stop voice typing":"Start voice typing");const label=button.querySelector("b");if(label)label.textContent=active?"Stop voice typing":"Voice typing";const status=button.querySelector(".tool-check");if(status)status.textContent=active?"Stop":"Start";}if(language)language.disabled=active;};
  recognition.onstart=()=>setRecording(true);
- recognition.onresult=event=>{let interim="";for(let i=event.resultIndex;i<event.results.length;i++){const transcript=event.results[i][0]?.transcript||"";if(event.results[i].isFinal)finalText+=transcript;else interim+=transcript;}const spoken=(finalText+" "+interim).trim();input.value=[startingText,spoken].filter(Boolean).join(startingText&&spoken?" ":"");resizeInput(input);};
+ recognition.onresult=event=>{let interim="";for(let i=event.resultIndex;i<event.results.length;i++){const transcript=event.results[i][0]?.transcript||"";if(event.results[i].isFinal)finalText+=transcript;else interim+=transcript;}const spoken=(finalText+" "+interim).trim();input.value=[startingText,spoken].filter(Boolean).join(startingText&&spoken?" ":"");resizeInput(input);updateComposerMode();};
  recognition.onerror=event=>{if(event.error==="not-allowed"||event.error==="service-not-allowed")alert("Microphone permission was blocked. Allow microphone access for ZIVO in your browser settings, then try again.");else if(event.error==="audio-capture")alert("No microphone was detected. Check your device microphone.");else if(event.error==="network")alert("Speech recognition needs an internet connection. Please check your connection and try again.");else if(event.error!=="no-speech"&&event.error!=="aborted")alert("Voice typing stopped: "+event.error);};
  recognition.onend=()=>{if(zivoSpeechRecognition===recognition)zivoSpeechRecognition=null;setRecording(false);resizeInput(input);input.focus();};
  try{recognition.start();}catch(error){zivoSpeechRecognition=null;setRecording(false);alert("Could not start voice typing. Please try again.");}
