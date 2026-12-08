@@ -503,6 +503,31 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 .sidebar .history-empty{padding:9px 10px}
 @media(max-width:760px){.sidebar{height:100dvh;max-height:100dvh}.sidebar>.recent-section .history{max-height:24dvh}.sidebar>.side-bottom{padding-bottom:max(12px,env(safe-area-inset-bottom))}}
 </style>
+<style id="zivo-longpress-rounded-refresh">
+/* Chat actions: touch long-press on mobile; context menu/right-click on desktop */
+.history-row{width:100%;min-width:0;border-radius:12px;transition:background .15s ease}
+.history-item{width:100%;min-height:42px;border-radius:11px;padding:10px 12px;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.history-row:hover{background:var(--panel2)}
+.chat-action-menu{border-radius:16px;padding:7px;min-width:196px;overflow:hidden}
+.chat-action-menu button{min-height:42px;border-radius:10px}
+.chat-action-menu button.danger{color:#d94b4b}
+:root[data-theme="black"] .chat-action-menu button.danger{color:#ff8585}
+/* Consistent, restrained corner system across the workspace */
+:root{--zivo-radius-control:11px;--zivo-radius-card:15px;--zivo-radius-panel:18px}
+:where(.side-action,.history-row,.history-item,.chat-action-menu,.chat-action-menu button,
+.composer,.suggestion,.dash-card,.metric,.chartbox,.template-btn,.saved-item,.upload,
+.data-drop,.code-editor-wrap,.code-result,.secondary,.primary,.quick-action,
+.zivo-utility-card,.zivo-incognito-banner,.zivo-incognito-notice,.market-card,
+.plan-card,.project-card,.library-card,.image-card,.settings-card,.modal,.dialog){border-radius:var(--zivo-radius-card)}
+:where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+textarea,select,.studio-controls select,.prompt-row input){border-radius:var(--zivo-radius-control)}
+:where(.composer,.zivo-utility-card,.zivo-incognito-notice,.modal,.dialog){border-radius:var(--zivo-radius-panel)}
+:where(.send,.toolbtn,.iconbtn,.avatar,.mini-avatar,.welcome-mark){border-radius:50%}
+@media(max-width:760px){
+ .history-item{min-height:44px;padding:11px 12px}
+ .chat-action-menu{min-width:min(220px,calc(100vw - 24px))}
+}
+</style>
 </head>
 <body>
 <div id="zivoSplash" role="status" aria-label="Loading ZIVO AI">
@@ -935,11 +960,12 @@ function renderHistory(){
   if(chat.id===activeConversationId)b.classList.add("active");
   if(chat.project){const tag=document.createElement("small");tag.className="history-project";tag.textContent=chat.project;b.appendChild(tag)}
   b.onclick=()=>{if(suppressHistoryClick){suppressHistoryClick=false;return}closeChatMenu();openConversation(chat.id)};
-  b.addEventListener("pointerdown",e=>{if(e.button!==0)return;clearTimeout(chatMenuTimer);const x=e.clientX,y=e.clientY;chatMenuTimer=setTimeout(()=>{suppressHistoryClick=true;showChatMenu(chat.id,x||24,y||100)},550)});
+  b.addEventListener("pointerdown",e=>{if(e.button!==0||e.pointerType==="mouse")return;clearTimeout(chatMenuTimer);const x=e.clientX,y=e.clientY;chatMenuTimer=setTimeout(()=>{suppressHistoryClick=true;showChatMenu(chat.id,x||24,y||100)},500)});
   ["pointerup","pointercancel","pointerleave"].forEach(name=>b.addEventListener(name,()=>clearTimeout(chatMenuTimer)));
   b.addEventListener("contextmenu",e=>{e.preventDefault();suppressHistoryClick=true;showChatMenu(chat.id,e.clientX,e.clientY)});
-  const more=document.createElement("button");more.type="button";more.className="history-more";more.textContent="···";more.setAttribute("aria-label","Chat options");more.onclick=e=>{e.stopPropagation();showChatMenu(chat.id,Math.min(e.clientX||innerWidth-210,innerWidth-210),e.clientY||120)};
-  wrap.append(b,more);return wrap;
+  b.setAttribute("aria-haspopup","menu");
+  b.addEventListener("keydown",e=>{if(e.key==="ContextMenu"||(e.shiftKey&&e.key==="F10")){e.preventDefault();const r=b.getBoundingClientRect();suppressHistoryClick=true;showChatMenu(chat.id,Math.min(r.left,innerWidth-205),Math.min(r.bottom,innerHeight-270));}});
+  wrap.appendChild(b);return wrap;
  };
  pinned.forEach(c=>pinnedEl.appendChild(makeItem(c)));
  recent.forEach(c=>el.appendChild(makeItem(c)));
