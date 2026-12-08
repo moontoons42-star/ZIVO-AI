@@ -25,13 +25,13 @@ for (let index = stringStart; index < worker.length; index += 1) {
     escaped = true;
     continue;
   }
-  if (character === "\\") {
+  if (character === '"') {
     stringEnd = index;
     break;
   }
 }
 
-if (worker[stringEnd + 1] !== ";") {
+if (stringEnd < 0 || worker[stringEnd + 1] !== ";") {
   console.error("HOME_HTML is not terminated as a JavaScript string assignment.");
   process.exit(1);
 }
