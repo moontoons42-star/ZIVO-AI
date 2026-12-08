@@ -7,6 +7,10 @@ ZIVO AI is a unified AI workspace: conversational assistant, file and image anal
 - App: https://zivo-ai.moontoons42.workers.dev/
 - Repository: https://github.com/moontoons42-star/ZIVO-AI
 
+## Cross-platform direction
+
+ZIVO is being developed as one shared product in this repository. The target delivery strategy is a responsive website/PWA, Capacitor for Android and iOS, and Tauri 2 for Windows, macOS and Linux. The existing Worker and root frontend remain the production baseline during a gradual migration. See [Cross-platform architecture](docs/CROSS_PLATFORM_ARCHITECTURE.md) and [Offline-first specification](docs/OFFLINE_FIRST_SPEC.md).
+
 ## Architecture
 
 The currently deployed application is a Cloudflare Worker (worker.js) serving the current web UI (index.html, also embedded in the Worker as HOME_HTML). The repository is being expanded into documented modules and language examples without removing the working deployment.

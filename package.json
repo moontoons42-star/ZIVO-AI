@@ -1,0 +1,15 @@
+{
+  "name": "zivo-ai",
+  "version": "0.1.0",
+  "private": true,
+  "description": "ZIVO AI shared web-first application and cross-platform workspace",
+  "scripts": {
+    "check:worker": "node --check worker.js",
+    "check:source-sync": "node scripts/verify-source.mjs",
+    "check": "npm run check:worker && npm run check:validator && npm run check:source-sync",
+    "check:validator": "node --check scripts/verify-source.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
