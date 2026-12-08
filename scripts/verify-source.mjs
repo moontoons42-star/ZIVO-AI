@@ -5,15 +5,40 @@ const [worker, html] = await Promise.all([
   readFile(new URL("../index.html", import.meta.url), "utf8")
 ]);
 
-const match = worker.match(/^const HOME_HTML = ("(?:\\\\.|[^"\\\\])*");$/m);
-if (!match) {
-  console.error("Could not find the JSON-encoded HOME_HTML assignment in worker.js.");
+const marker = "const HOME_HTML = ";
+const markerIndex = worker.indexOf(marker);
+if (markerIndex < 0) {
+  console.error("Could not find the HOME_HTML assignment in worker.js.");
+  process.exit(1);
+}
+
+const stringStart = markerIndex + marker.length;
+let escaped = false;
+let stringEnd = -1;
+for (let index = stringStart; index < worker.length; index += 1) {
+  const character = worker[index];
+  if (escaped) {
+    escaped = false;
+    continue;
+  }
+  if (character === "\\\\") {
+    escaped = true;
+    continue;
+  }
+  if (character === '"') {
+    stringEnd = index;
+    break;
+  }
+}
+
+if (worker[stringEnd + 1] !== ";") {
+  console.error("HOME_HTML is not terminated as a JavaScript string assignment.");
   process.exit(1);
 }
 
 let embeddedHtml;
 try {
-  embeddedHtml = JSON.parse(match[1]);
+  embeddedHtml = JSON.parse(worker.slice(stringStart, stringEnd + 1));
 } catch (error) {
   console.error("HOME_HTML is not a valid JSON string:", error.message);
   process.exit(1);
@@ -41,4 +66,4 @@ if (!html.includes('rel="manifest"') || !html.includes('serviceWorker.register("
   process.exit(1);
 }
 
-console.log("Source checks passed: Worker syntax is checked separately, embedded HTML matches index.html, and PWA routes are present.");
+console.log("Source checks passed: embedded HTML matches index.html and PWA routes are present.");
