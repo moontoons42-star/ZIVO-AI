@@ -21,11 +21,11 @@ for (let index = stringStart; index < worker.length; index += 1) {
     escaped = false;
     continue;
   }
-  if (character === "\\\\") {
+  if (character === "\\") {
     escaped = true;
     continue;
   }
-  if (character === '"') {
+  if (character === "\\") {
     stringEnd = index;
     break;
   }
