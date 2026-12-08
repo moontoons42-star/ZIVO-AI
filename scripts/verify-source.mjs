@@ -15,7 +15,7 @@ if (markerIndex < 0) {
 const stringStart = markerIndex + marker.length;
 let escaped = false;
 let stringEnd = -1;
-for (let index = stringStart; index < worker.length; index += 1) {
+for (let index = stringStart + 1; index < worker.length; index += 1) {
   const character = worker[index];
   if (escaped) {
     escaped = false;
