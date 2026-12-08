@@ -3,6 +3,13 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#111318">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ZIVO AI">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icon.svg">
 <meta name="description" content="Explore ZIVO AI, a free-first online AI workspace for AI chat, web research, file and image analysis, data dashboards, and coding assistance.">
 <link rel="canonical" href="https://zivo-ai.moontoons42.workers.dev/">
 <meta property="og:type" content="website">
@@ -520,7 +527,7 @@ button:disabled{cursor:not-allowed;opacity:.48}
 
 /* ZIVO Live Talk polish: remove language selector, use the neutral steel-blue identity. */
 .live-talk-language-note{font-size:12px;color:#aeb9c5;text-align:center;padding:10px 14px;border:1px solid #ffffff20;border-radius:999px;background:#ffffff08}.live-talk-orb{background:radial-gradient(circle at 50% 45%,#9eafc255,#60788f25 48%,#ffffff08 70%);border-color:#b5c4d344;box-shadow:0 0 35px #71869b22,inset 0 0 25px #9eafc218}.live-talk-orb.speaking{box-shadow:0 0 55px #8196aa55,inset 0 0 30px #aab9c844}.live-talk-orb.speaking span{background:#e7edf3;box-shadow:0 0 12px #b5c2d0}
-</style><style>.zivo-quota-notice{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin:0 0 10px;padding:12px 14px;border:1px solid #8b6b32;border-radius:13px;background:#2a2418;color:#f4e4c2;font-size:12px;line-height:1.5}.zivo-quota-notice[hidden]{display:none!important}.zivo-quota-notice strong{display:block;color:#ffe0a0;font-size:13px}.zivo-quota-notice p{margin:4px 0 0;color:#e1d1b1}.zivo-quota-dismiss{flex:0 0 32px;min-width:32px;min-height:32px;border:0;border-radius:8px;background:#47391f;color:#ffe0a0;font-size:20px}</style>
+#zivoInstallButton{white-space:nowrap;min-height:38px;border-radius:11px;border:1px solid var(--line);background:var(--panel);color:var(--text);padding:0 12px;font-weight:650}#zivoInstallButton:disabled{opacity:.7;cursor:default}@media(max-width:520px){#zivoInstallButton{padding:0 9px;font-size:12px}}</style><style>.zivo-quota-notice{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin:0 0 10px;padding:12px 14px;border:1px solid #8b6b32;border-radius:13px;background:#2a2418;color:#f4e4c2;font-size:12px;line-height:1.5}.zivo-quota-notice[hidden]{display:none!important}.zivo-quota-notice strong{display:block;color:#ffe0a0;font-size:13px}.zivo-quota-notice p{margin:4px 0 0;color:#e1d1b1}.zivo-quota-dismiss{flex:0 0 32px;min-width:32px;min-height:32px;border:0;border-radius:8px;background:#47391f;color:#ffe0a0;font-size:20px}</style>
 <style id=zivo-silver-dashboard-polish>
 :root{--bg:#0b0d10;--side:#090b0e;--panel:#13171c;--panel2:#1a2027;--line:#2a323b;--text:#f4f6f8;--muted:#9ba6b2;--accent:#c5d0dc;--accent2:#91a4b8;--green:#48c9a2;color-scheme:dark}
 html,body{background:var(--bg)}
@@ -792,7 +799,7 @@ textarea,select,.studio-controls select,.prompt-row input){border-radius:var(--z
 </aside>
 <div class="mobile-overlay" id="overlay" onclick="toggleSidebar()"></div>
 <main class="main">
- <header class="topbar"><div class="top-left"><button class="iconbtn mobile-menu" onclick="toggleSidebar()" aria-label="Open menu">☰</button><button class="model-select" onclick="showChat()">ZIVO AI <span class="model-caret">⌄</span></button><span class="topbar-context">Assistant</span></div><div class="top-actions"><a class="topbar-link" href="/apps" style="text-decoration:none">ZIVO Apps</a><button class="topbar-link" onclick="showSettings()">Workspace settings</button><button class="iconbtn top-new-chat" onclick="newChat()" aria-label="New chat" title="New chat">＋</button></div></header>
+ <header class="topbar"><div class="top-left"><button class="iconbtn mobile-menu" onclick="toggleSidebar()" aria-label="Open menu">☰</button><button class="model-select" onclick="showChat()">ZIVO AI <span class="model-caret">⌄</span></button><span class="topbar-context">Assistant</span></div><div class="top-actions"><a class="topbar-link" href="/apps" style="text-decoration:none">ZIVO Apps</a><button class="topbar-link" onclick="showSettings()">Workspace settings</button><button class="topbar-link" id="zivoInstallButton" type="button" onclick="zivoInstallApp()" aria-label="Install ZIVO AI app">Install app</button><button class="iconbtn top-new-chat" onclick="newChat()" aria-label="New chat" title="New chat">＋</button></div></header>
  <div class="content" id="chatView">
   <section class="welcome" id="welcome">
    <div class="welcome-brand"><span class="welcome-mark">Z</span><span>ZIVO <i>AI</i></span></div>
@@ -1842,4 +1849,4 @@ async function zivoAttachProjectFiles(apiMessages,projectId){
   else if(Array.isArray(last.content))last.content.unshift({type:"text",text:context});
  }catch(error){console.warn("Project reference files could not be added to context:",error)}
 }
-</script></body></html>
+</script><script>(()=>{let installPrompt=null;const button=document.getElementById("zivoInstallButton");const standalone=()=>window.matchMedia("(display-mode: standalone)").matches||window.navigator.standalone===true;const setInstalled=()=>{if(button){button.textContent="App installed";button.disabled=true;button.setAttribute("aria-label","ZIVO AI is installed");}};if(standalone()){setInstalled();return;}window.addEventListener("beforeinstallprompt",event=>{event.preventDefault();installPrompt=event;if(button){button.hidden=false;button.disabled=false;button.textContent="Install app";}});window.addEventListener("appinstalled",()=>{installPrompt=null;setInstalled();});window.zivoInstallApp=async()=>{if(standalone()){setInstalled();return;}if(installPrompt){const promptEvent=installPrompt;installPrompt=null;try{await promptEvent.prompt();const choice=await promptEvent.userChoice;if(choice?.outcome==="accepted")setInstalled();}catch(error){console.warn("ZIVO install prompt could not open:",error);}return;}alert("To install ZIVO AI, open your browser menu (⋮) and choose “Install app” or “Add to Home screen”.");};if("serviceWorker" in navigator&&location.protocol==="https:"){window.addEventListener("load",()=>navigator.serviceWorker.register("/sw.js",{scope:"/"}).catch(error=>console.warn("ZIVO offline support could not be enabled:",error)));}})();</script></body></html>
