@@ -314,14 +314,14 @@ test("chat rejects JSON primitives and arrays as invalid request objects",async(
 });
 
 
-test("settings hub exposes the fourteen agreed categories and maps existing modules",async()=>{
+test("settings hub exposes the thirteen requested categories and maps existing modules",async()=>{
  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
  const source=html.match(/const ZIVO_SETTINGS_GROUPS=(\[[\s\S]*?\n\]);/)?.[1];
  assert.ok(source,"settings category registry must exist");
  const groups=runInNewContext("const groups="+source+";groups",{});
  assert.equal(JSON.stringify(groups.map(group=>group.id)),JSON.stringify([
   "account","appearance","personalization","chats","voice","privacy","files",
-  "notifications","workspace","dashboard","code","connected","accessibility","about"
+  "notifications","workspace","dashboard","code","connected","accessibility"
  ]));
  const start=html.indexOf('id="settingsView"'),end=html.indexOf("</section>",start);
  const staticTitles=[...html.slice(start,end).matchAll(/<div class="dash-card"><h3>([^<]+)<\/h3>/g)].map(match=>match[1]);
@@ -438,11 +438,11 @@ test("image editing routes reference images through FLUX.2 multipart input",asyn
 });
 
 test("dashboard generation returns a validated AI chart plan using dataset fields",async()=>{
- const plan={title:"Revenue overview",subtitle:"Monthly sales performance",layout:"three",categoryField:"month",measureField:"revenue",charts:[{title:"Revenue by month",type:"line",metric:"sum"},{title:"Orders by month",type:"bar",metric:"count"}],insights:["Compare revenue across months."]};
+ const plan={title:"Revenue overview",subtitle:"Monthly sales performance",layout:"four",categoryField:"month",measureField:"revenue",charts:[{title:"Revenue by month",type:"line",metric:"sum"},{title:"Orders by month",type:"bar",metric:"count"},{title:"Category heat",type:"heatmap",metric:"sum"},{title:"Detail table",type:"table",metric:"count"},{title:"Total revenue",type:"kpi",metric:"sum"},{title:"Cost versus revenue",type:"scatter",metric:"sum",xField:"cost",yField:"revenue"},{title:"Revenue radar",type:"radar",metric:"sum"},{title:"Order mix",type:"polarArea",metric:"count"}],insights:["Compare revenue across months."]};
  let selectedModel="";
- const request=new Request("https://zivo.test/api/dashboard",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({prompt:"Show monthly revenue",rows:[{month:"Jan",revenue:100},{month:"Feb",revenue:140}]})});
+ const request=new Request("https://zivo.test/api/dashboard",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({prompt:"Show monthly revenue",rows:[{month:"Jan",revenue:100,cost:60,orders:4},{month:"Feb",revenue:140,cost:80,orders:6}]})});
  const response=await worker.fetch(request,{AI:{run:async(model,options)=>{selectedModel=model;assert.equal(options.response_format.type,"json_object");return {choices:[{message:{content:JSON.stringify(plan)}}]};}}});
- const data=await response.json();assert.equal(response.status,200);assert.equal(data.ai_generated,true);assert.equal(selectedModel,"@cf/meta/llama-3.3-70b-instruct-fp8-fast");assert.equal(data.plan.categoryField,"month");assert.equal(data.plan.measureField,"revenue");assert.equal(data.plan.charts[0].type,"line");assert.equal(data.plan.layout,"three");
+ const data=await response.json();assert.equal(response.status,200);assert.equal(data.ai_generated,true);assert.equal(selectedModel,"@cf/meta/llama-3.3-70b-instruct-fp8-fast");assert.equal(data.plan.categoryField,"month");assert.equal(data.plan.measureField,"revenue");assert.equal(data.plan.charts[0].type,"line");assert.equal(data.plan.layout,"four");assert.equal(data.plan.charts.length,8);assert.equal(data.plan.charts[2].type,"heatmap");assert.equal(data.plan.charts[3].type,"table");assert.equal(data.plan.charts[4].type,"kpi");assert.equal(data.plan.charts[5].xField,"cost");assert.equal(data.plan.charts[5].yField,"revenue");
 });
 
 test("dashboard request rejects non-object payloads without calling the model",async()=>{
@@ -466,8 +466,35 @@ test("ZIVO appearance and dashboard charts use Dark/Light with no purple palette
 });
 
 
-test("provider-backed Realtime voice is honestly disabled without a paid API secret",async()=>{
+test("provider-backed Realtime voice stays disabled without explicit paid-use approval",async()=>{
  const request=new Request("https://zivo.test/api/realtime/session",{method:"POST",headers:{"content-type":"application/json"},body:"{}"});
- const response=await worker.fetch(request,{AI:{run:async()=>({})}});
- const data=await response.json();assert.equal(response.status,503);assert.match(data.error,/OPENAI_API_KEY/);assert.match(data.error,/usage-billed/);
+ const response=await worker.fetch(request,{AI:{run:async()=>({})},OPENAI_API_KEY:"test-key"});
+ const data=await response.json();assert.equal(response.status,503);assert.match(data.error,/ENABLE_PAID_REALTIME=true/);assert.match(data.error,/free-first/);
+});
+
+
+test("chat file picker supports PowerPoint and RTF while excluding audio/video",async()=>{
+ const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
+ const accept=html.match(/id="chatFile"[^>]*accept="([^"]+)"/)?.[1]||"";
+ assert.match(accept,/\.pptx/);assert.match(accept,/\.rtf/);assert.match(accept,/\.odt/);assert.match(accept,/\.ods/);assert.match(accept,/\.odp/);
+ assert.doesNotMatch(accept,/\.mp3|\.mp4|\.wav|\.webm/);
+ assert.match(html,/fflate\.unzipSync/);
+ assert.match(html,/name\.endsWith\("\.rtf"\)/);assert.match(html,/getElementsByTagName\("draw:page"\)/);
+});
+
+
+test("Dashboard Studio renders dynamic chart, table, KPI and four-column modules",async()=>{
+ const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
+ assert.match(html,/planned\.length\?planned:defaults/);
+ assert.match(html,/slice\(0,8\)/);
+ assert.match(html,/type==="heatmap"/);assert.match(html,/type==="table"/);assert.match(html,/type==="kpi"/);assert.match(html,/type==="scatter"/);
+ assert.match(html,/value="four"/);assert.match(html,/charts\[data-layout=four\]/);
+});
+
+
+test("System Default continuously follows OS theme while dashboard selector shows resolved Dark or Light",async()=>{
+ const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
+ assert.match(html,/prefers-color-scheme: dark/);
+ assert.match(html,/media\.addEventListener\("change",applySystemTheme\)/);
+ assert.match(html,/if\(dash\)dash\.value=resolved/);
 });

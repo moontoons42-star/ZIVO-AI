@@ -36,6 +36,7 @@
 <script defer src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/fflate@0.8.2/umd/index.js"></script>
 <style>
 :root{color-scheme:dark;--bg:#111318;--side:#17191f;--panel:#1d2028;--panel2:#252934;--line:#303541;--text:#f4f5f7;--muted:#a2a7b2;--accent:#afbdcc;--accent2:#9aacbf;--green:#48c9a2}
 *{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}body{min-height:100vh}button,input,textarea,select{font:inherit}button{cursor:pointer;color:inherit}.shell{min-height:100vh;display:flex}.sidebar{width:264px;flex:0 0 264px;background:var(--side);border-right:1px solid #252832;padding:16px 12px;display:flex;flex-direction:column;gap:18px;transition:transform .25s}.brandrow{display:flex;align-items:center;justify-content:space-between;padding:3px 7px 10px}.brand{font-weight:850;font-size:23px;letter-spacing:2px}.brand span{color:var(--accent)}.iconbtn{width:38px;height:38px;border:0;border-radius:11px;background:transparent;color:#c7cad2;display:grid;place-items:center;font-size:19px}.iconbtn:hover,.side-action:hover,.history-item:hover{background:#282c36}.side-action{width:100%;display:flex;align-items:center;gap:12px;padding:12px 13px;border:1px solid transparent;border-radius:12px;background:transparent;text-align:left;color:#e7e8ed;font-size:14px}.side-action.primary-side{background:#292c37;border-color:#363a47}.side-action .ico{font-size:18px;width:20px;text-align:center}.side-label{font-size:11px;color:#858b98;font-weight:700;letter-spacing:.09em;padding:9px 12px 3px;text-transform:uppercase}.history{display:flex;flex-direction:column;gap:3px;overflow:auto}.history-item{border:0;background:transparent;text-align:left;border-radius:9px;padding:9px 12px;color:#c7cad2;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.side-bottom{margin-top:auto;border-top:1px solid #2b2e37;padding-top:12px}.profile{display:flex;align-items:center;gap:10px;padding:10px;border-radius:12px}.avatar{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#b9c5d2,#7b92aa);font-weight:800}.profile small{display:block;color:var(--muted);margin-top:2px}.main{min-width:0;flex:1;display:flex;flex-direction:column;min-height:100vh}.topbar{height:64px;flex:0 0 64px;display:flex;align-items:center;justify-content:space-between;padding:0 24px;border-bottom:1px solid #242832;background:rgba(17,19,24,.92);position:sticky;top:0;z-index:5}.top-left{display:flex;align-items:center;gap:12px}.model-select{border:0;background:transparent;color:var(--text);font-weight:650;font-size:15px;padding:8px;border-radius:9px}.model-select:hover{background:var(--panel)}.top-actions{display:flex;align-items:center;gap:8px}.upgrade{border:1px solid #34414f;background:#252f3a;color:#d7dee6;padding:8px 13px;border-radius:999px;font-size:12px;font-weight:700}.content{flex:1;display:flex;flex-direction:column;min-height:0}.welcome{width:min(780px,calc(100% - 36px));margin:auto;display:flex;flex-direction:column;align-items:center;padding:42px 0 28px}.orb{width:48px;height:48px;border-radius:16px;background:linear-gradient(145deg,#b9c5d2,#889db3);display:grid;place-items:center;font-size:24px;box-shadow:0 8px 35px #4f83cc44;margin-bottom:20px}.welcome h1{font-size:clamp(25px,4vw,34px);letter-spacing:-.04em;margin:0 0 10px;text-align:center}.welcome p{color:var(--muted);font-size:14px;margin:0 0 30px;text-align:center}.suggestions{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.suggestion{background:#191c23;border:1px solid #303541;border-radius:15px;padding:16px;text-align:left;min-height:91px;transition:.15s}.suggestion:hover{border-color:#889db3;background:#20232c;transform:translateY(-1px)}.suggestion .sicon{font-size:19px;margin-bottom:9px}.suggestion strong{display:block;font-size:13px;font-weight:650}.suggestion small{display:block;color:var(--muted);font-size:12px;margin-top:4px}.composer-wrap{width:min(790px,calc(100% - 32px));margin:0 auto;padding:12px 0 max(18px,env(safe-area-inset-bottom));}.composer{background:#22252e;border:1px solid #3a3e49;border-radius:23px;padding:12px 13px 10px;box-shadow:0 8px 30px #0002}.composer textarea{width:100%;resize:none;min-height:28px;max-height:160px;border:0;outline:0;background:transparent;color:var(--text);font-size:15px;line-height:1.5;padding:3px 5px}.composer textarea::placeholder{color:#969ba7}.compose-tools{display:flex;align-items:center;justify-content:space-between;padding-top:5px}.tool-left,.tool-right{display:flex;align-items:center;gap:8px}.toolbtn{width:34px;height:34px;border:0;border-radius:50%;background:transparent;color:#c7cad2;font-size:18px}.toolbtn:hover{background:#363a46}.toolbtn.active{background:#394859;color:#e4e8ed;border:1px solid #8096ae}.web-search-toggle{width:auto;min-width:62px;padding:0 10px;border-radius:18px;font-size:12px;white-space:nowrap}.send{width:36px;height:36px;border:0;border-radius:50%;background:#f1f2f5;color:#17191f;font-size:18px;font-weight:800}.send:disabled{opacity:.45;cursor:not-allowed}.hint{text-align:center;color:#818793;font-size:11px;padding:7px 0 0}.chat-area{width:min(790px,calc(100% - 32px));margin:0 auto;flex:1;padding:26px 0 10px;display:none;overflow-y:auto}.message{display:flex;gap:12px;margin:0 0 25px;align-items:flex-start}.message.user{justify-content:flex-end}.message .bubble{max-width:min(86%,680px);font-size:15px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}.message.user .bubble{background:#2b2e38;border:1px solid #383d49;border-radius:20px;padding:12px 16px}.message.assistant .bubble{padding:3px 0}.message .mini-avatar{width:30px;height:30px;flex:0 0 30px;border-radius:11px;background:linear-gradient(145deg,#b9c5d2,#889db3);display:grid;place-items:center;font-weight:800;font-size:13px}.typing{color:var(--muted);font-size:13px}.mobile-overlay{display:none}.dashboard-view{display:none;padding:22px;overflow:auto}.dash-card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:18px;margin-bottom:16px}.dash-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.metric{background:#151820;border:1px solid var(--line);padding:15px;border-radius:12px}.metric label{display:block;color:var(--muted);font-size:12px}.metric strong{display:block;font-size:23px;margin-top:9px}.charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.charts[data-layout=one]{grid-template-columns:1fr}.charts[data-layout=three]{grid-template-columns:repeat(3,minmax(0,1fr))}.studio-controls,.template-grid,.collection-list{display:grid;gap:10px}.studio-controls{grid-template-columns:repeat(3,minmax(0,1fr))}.template-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.collection-list{grid-template-columns:repeat(2,minmax(0,1fr))}.studio-controls label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px}.studio-controls select{width:100%;padding:10px;border-radius:9px;background:#151820;color:var(--text);border:1px solid var(--line)}.template-btn,.saved-item{background:#151820;border:1px solid var(--line);border-radius:10px;padding:12px;color:var(--text);text-align:left}.template-btn b{display:block;margin-bottom:4px}.saved-item{display:flex;align-items:center;justify-content:space-between;gap:10px}.saved-item small{display:block;color:var(--muted);margin-top:4px}:root[data-theme=light]{color-scheme:light;--bg:#f4f6fb;--side:#fff;--panel:#fff;--panel2:#eef1f7;--line:#dce1eb;--text:#202838;--muted:#657084}.chartbox{background:#151820;border:1px solid var(--line);border-radius:12px;padding:15px;min-width:0}.chartbox canvas{max-height:260px}.upload{border:1px dashed #555d70;border-radius:12px;padding:22px;text-align:center;color:var(--muted)}.prompt-row{display:flex;gap:10px;flex-wrap:wrap}.prompt-row input{flex:1;min-width:180px;background:#151820;border:1px solid var(--line);color:white;border-radius:10px;padding:12px}.primary{background:var(--accent2);color:white;border:0;border-radius:10px;padding:12px 17px;font-weight:700}.secondary{background:#292e39;border:1px solid #3b414e;border-radius:10px;padding:10px 14px}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;font-size:12px}th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line);white-space:nowrap}th{color:#c4cfda}#status{color:var(--green);font-size:13px;margin-top:10px}.hidden{display:none!important}.mobile-menu{display:none}
@@ -776,6 +777,16 @@ textarea,select,.studio-controls select,.prompt-row input){border-radius:var(--z
 .zivo-dashboard-orientation-hint{display:none;margin:0 0 14px;padding:11px 14px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--text);font-size:13px}
 @media(max-width:760px) and (orientation:portrait){#dashboardView[data-landscape-hint="true"] .zivo-dashboard-orientation-hint{display:block}}
 </style>
+
+<style id="zivo-dashboard-layout-enhancements">
+.charts[data-layout=four]{grid-template-columns:repeat(4,minmax(0,1fr))}
+.zivo-heatmap{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.zivo-heat-cell{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:10px;border-radius:8px;background:rgba(79,131,204,var(--heat,.2));min-width:0}
+.zivo-heat-cell span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}
+.zivo-heat-cell b{font-size:12px;white-space:nowrap}
+@media(max-width:1100px){.charts[data-layout=four]{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.charts[data-layout=four],.charts[data-layout=three],.charts[data-layout=two]{grid-template-columns:1fr}}
+</style>
 </head>
 <body>
 <div id="zivoSplash" role="status" aria-label="Loading ZIVO AI">
@@ -859,7 +870,7 @@ textarea,select,.studio-controls select,.prompt-row input){border-radius:var(--z
   <div class="composer-wrap"><div class="composer" id="zivoComposer">
   <textarea id="messageInput" rows="1" placeholder="Message ZIVO AI..." oninput="resizeInput(this);updateComposerMode()" onkeydown="inputKey(event)" aria-label="Message ZIVO AI"></textarea>
   <div id="commandPalette" class="command-palette" hidden role="listbox" aria-label="Commands"></div>
-  <input id="chatFile" type="file" multiple hidden accept=".pdf,.docx,.xlsx,.xls,.csv,.json,.txt,.md,.html,.xml,.js,.ts,.jsx,.tsx,.css,.py,.java,.c,.cpp,.h,.sql,.log,.yaml,.yml,.toml,.ini">
+  <input id="chatFile" type="file" multiple hidden accept=".pdf,.docx,.pptx,.rtf,.odt,.ods,.odp,.xlsx,.xls,.csv,.json,.txt,.md,.html,.xml,.js,.ts,.jsx,.tsx,.css,.py,.java,.c,.cpp,.h,.sql,.log,.yaml,.yml,.toml,.ini">
   <input id="cameraFile" type="file" accept="image/*" capture="environment" hidden>
   <input id="photoFile" type="file" accept="image/*" multiple hidden>
   <div id="attachmentList" class="attachment-list" aria-live="polite"></div>
@@ -898,14 +909,14 @@ textarea,select,.studio-controls select,.prompt-row input){border-radius:var(--z
   </div></div>
   <div class="dash-card"><h3>Report configuration</h3><div class="studio-controls">
    <div><label for="dashTheme">Workspace theme</label><select id="dashTheme" onchange="applyDashboardTheme(this.value)"><option value="black">Dark</option><option value="white">Light</option></select></div>
-   <div><label for="dashLayout">Canvas layout</label><select id="dashLayout" onchange="applyDashboardLayout(this.value)"><option value="two">Two columns</option><option value="one">Single column</option><option value="three">Three columns</option></select></div>
+   <div><label for="dashLayout">Canvas layout</label><select id="dashLayout" onchange="applyDashboardLayout(this.value)"><option value="two">Two columns</option><option value="one">Single column</option><option value="three">Three columns</option><option value="four">Four columns</option></select></div>
    <div><label for="collection">Save in collection</label><select id="collection"><option>Business</option><option>Finance</option><option>Marketing</option><option>Personal</option><option>Projects</option><option>Reports</option></select></div>
   </div><div style="margin-top:15px"><label for="prompt" style="display:block;font-size:11px;color:#a3a3a3;text-transform:uppercase;letter-spacing:.06em;margin-bottom:7px">Tell ZIVO what to analyze</label><div class="prompt-row"><input id="prompt" placeholder="Example: Show monthly revenue, top 5 products and regional growth"><button class="primary" onclick="generate()">Build dashboard ↗</button></div></div></div>
   <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:23px 0 11px"><div><h3 style="font-size:17px;margin:0 0 4px">Report canvas</h3><div style="font-size:11px;color:#999">Key indicators and interactive visual analysis</div></div><span style="font-size:11px;color:#999">ZIVO ANALYTICS</span></div>
   <div class="zv-filter-panel"><div class="zv-filter-head"><div><b>Connected dashboard filters</b><small>One selection updates all related charts, KPIs and the table.</small></div><button class="secondary" onclick="resetDashboardFilters()">Reset</button></div><div class="zv-filter-controls"><label>Category field<select id="zv-category-field" onchange="updateDashboardFilterOptions();renderInteractiveDashboard()"><option value="">Automatic</option></select></label><label>Category value<select id="zv-category-value" onchange="renderInteractiveDashboard()"><option value="">All categories</option></select></label><label>Measure<select id="zv-measure-field" onchange="renderInteractiveDashboard()"><option value="">Automatic</option></select></label><label>Search records<input id="zv-row-search" type="search" placeholder="Search all columns..." oninput="renderInteractiveDashboard()"></label></div><div id="zv-active-filters" class="zv-active-filters">No filters applied</div></div><div class="dash-grid" id="metrics"><div class="metric"><label>Records</label><strong>—</strong></div><div class="metric"><label>Columns</label><strong>—</strong></div><div class="metric"><label>Numeric fields</label><strong>—</strong></div><div class="metric"><label>Missing values</label><strong>—</strong></div></div>
   <div class="dash-card zivo-dashboard-insights" id="zivoDashboardInsights" hidden></div>
   <div style="display:flex;align-items:center;justify-content:space-between;margin:24px 0 11px"><h3 style="font-size:16px;margin:0">Visual analysis</h3></div>
-  <div class="charts" id="chartGrid" data-layout="two"><div class="chartbox"><h3 id="chartTitle1">Category distribution</h3><canvas id="chart1"></canvas></div><div class="chartbox"><h3 id="chartTitle2">Numeric analysis</h3><canvas id="chart2"></canvas></div><div class="chartbox"><h3 id="chartTitle3">Trend analysis</h3><canvas id="chart3"></canvas></div><div class="chartbox"><h3 id="chartTitle4">Performance breakdown</h3><canvas id="chart4"></canvas></div></div>
+  <div class="charts" id="chartGrid" data-layout="two"></div>
   <div class="dash-card" style="margin-top:16px"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h3 style="margin:0">Saved reports</h3><button class="secondary" onclick="renderSavedDashboards()">Refresh</button></div><div id="savedDashboards" class="collection-list" style="margin-top:12px"></div></div>
   <h3 style="font-size:16px;margin:23px 0 11px">Dataset preview</h3><div class="dash-card table-wrap"><table id="preview"></table></div>
  </section>
@@ -1079,6 +1090,27 @@ async function readAttachment(file){
   extracted=(await mammoth.extractRawText({arrayBuffer:buffer})).value;
  }else if(/\.(xlsx|xls|csv)$/.test(name)){
   const wb=XLSX.read(buffer,{type:"array"});extracted=wb.SheetNames.slice(0,8).map(sheet=>"SHEET: "+sheet+"\n"+XLSX.utils.sheet_to_csv(wb.Sheets[sheet])).join("\n\n");
+ }else if(name.endsWith(".pptx")){
+  if(!window.fflate?.unzipSync)throw Error("PowerPoint reader did not load. Refresh and try again.");
+  const archive=fflate.unzipSync(new Uint8Array(buffer));
+  const slides=Object.keys(archive).filter(path=>/^ppt\/slides\/slide\d+\.xml$/.test(path)).sort((a,b)=>Number(a.match(/slide(\d+)/)?.[1]||0)-Number(b.match(/slide(\d+)/)?.[1]||0));
+  const parser=new DOMParser();
+  extracted=slides.map((path,index)=>{const xml=parser.parseFromString(new TextDecoder().decode(archive[path]),"application/xml");const text=[...xml.getElementsByTagName("a:t")].map(node=>node.textContent||"").join(" ");return "SLIDE "+(index+1)+": "+text}).filter(text=>text.trim().length>8).join("\n\n");
+ }else if(name.endsWith(".rtf")){
+  const raw=new TextDecoder("windows-1252",{fatal:false}).decode(buffer);
+  extracted=raw.replace(/\\par[d]?\b/g,"\n").replace(/\\tab\b/g,"\t").replace(/\\'[0-9a-fA-F]{2}/g,hex=>String.fromCharCode(parseInt(hex.slice(2),16))).replace(/\\[a-zA-Z]+-?\d* ?/g,"").replace(/[{}]/g,"").replace(/\n{3,}/g,"\n\n");
+ }else if(/\.(odt|ods|odp)$/.test(name)){
+  if(!window.fflate?.unzipSync)throw Error("OpenDocument reader did not load. Refresh and try again.");
+  const archive=fflate.unzipSync(new Uint8Array(buffer)),content=archive["content.xml"];
+  if(!content)throw Error("OpenDocument file has no readable content.xml.");
+  const xml=new DOMParser().parseFromString(new TextDecoder().decode(content),"application/xml");
+  if(name.endsWith(".ods")){
+   extracted=[...xml.getElementsByTagName("table:table-row")].map(row=>[...row.getElementsByTagName("table:table-cell")].map(cell=>[...cell.getElementsByTagName("text:p")].map(p=>p.textContent||"").join(" ")).join("\t")).join("\n");
+  }else if(name.endsWith(".odp")){
+   extracted=[...xml.getElementsByTagName("draw:page")].map((page,index)=>"SLIDE "+(index+1)+": "+[...page.getElementsByTagName("text:p")].map(p=>p.textContent||"").join(" ")).join("\n\n");
+  }else{
+   extracted=[...xml.getElementsByTagName("text:h"),...xml.getElementsByTagName("text:p")].map(node=>node.textContent||"").join("\n");
+  }
  }else if(/\.(txt|md|json|html|xml|js|ts|jsx|tsx|css|py|java|c|cpp|h|sql|log|yaml|yml|toml|ini)$/.test(name)){
   extracted=new TextDecoder("utf-8",{fatal:false}).decode(buffer);
  }else throw Error("Unsupported format: "+file.name);
@@ -1400,8 +1432,14 @@ let zivoDashboardAIPlan=null;
 function makeChart(id,type,labels,values,categoryLabels){
  if(charts[id])charts[id].destroy();
  const styles=getComputedStyle(document.documentElement),tc=styles.getPropertyValue("--text").trim()||"#ddd",gc=styles.getPropertyValue("--line").trim()||"#444";
- const colors=["#4f83cc","#2fbf9f","#f2b65d","#e4777a","#65a9d6","#8fbf88","#d4b45d","#6cb7c9"],circular=type==="doughnut"||type==="pie";
- charts[id]=new Chart($(id),{type,data:{labels,datasets:[{label:"Value",data:values,backgroundColor:type==="line"?"rgba(79,131,204,.18)":colors,borderColor:type==="line"?"#4f83cc":colors,borderWidth:type==="line"?2:1,borderRadius:type==="bar"?6:0,tension:.35,fill:type==="line"}]},options:{responsive:true,maintainAspectRatio:true,plugins:{legend:{display:circular,labels:{color:tc}},tooltip:{enabled:true}},scales:circular?{}:{x:{ticks:{color:tc,maxRotation:35},grid:{display:false}},y:{beginAtZero:true,ticks:{color:tc},grid:{color:gc}}},onClick:(e,els)=>{if(!els.length||!categoryLabels)return;const v=categoryLabels[els[0].index];if(v!==undefined){$("zv-category-value").value=String(v);renderInteractiveDashboard()}}}});
+ const colors=["#4f83cc","#2fbf9f","#f2b65d","#e4777a","#65a9d6","#8fbf88","#d4b45d","#6cb7c9"],chartType=type==="area"?"line":type,radial=["doughnut","pie","radar","polarArea"].includes(chartType),circular=["doughnut","pie","polarArea"].includes(chartType);
+ charts[id]=new Chart($(id),{type:chartType,data:{labels,datasets:[{label:"Value",data:values,backgroundColor:chartType==="line"?(type==="area"?"rgba(79,131,204,.28)":"rgba(79,131,204,.18)"):colors,borderColor:chartType==="line"?"#4f83cc":colors,borderWidth:chartType==="line"?2:1,borderRadius:chartType==="bar"?6:0,tension:.35,fill:type==="area"}]},options:{responsive:true,maintainAspectRatio:true,plugins:{legend:{display:circular||chartType==="radar",labels:{color:tc}},tooltip:{enabled:true}},scales:radial?{}:{x:{ticks:{color:tc,maxRotation:35},grid:{display:false}},y:{beginAtZero:true,ticks:{color:tc},grid:{color:gc}}},onClick:(e,els)=>{if(!els.length||!categoryLabels)return;const v=categoryLabels[els[0].index];if(v!==undefined){$("zv-category-value").value=String(v);renderInteractiveDashboard()}}}});
+}
+function makeScatterChart(id,data,xField,yField){
+ if(charts[id])charts[id].destroy();
+ const styles=getComputedStyle(document.documentElement),tc=styles.getPropertyValue("--text").trim()||"#ddd",gc=styles.getPropertyValue("--line").trim()||"#444";
+ const points=data.map(row=>({x:dashboardNumber(row[xField]),y:dashboardNumber(row[yField])})).filter(point=>Number.isFinite(point.x)&&Number.isFinite(point.y));
+ charts[id]=new Chart($(id),{type:"scatter",data:{datasets:[{label:yField+" vs "+xField,data:points,backgroundColor:"#4f83cc"}]},options:{responsive:true,maintainAspectRatio:true,plugins:{legend:{display:false}},scales:{x:{type:"linear",title:{display:true,text:xField,color:tc},ticks:{color:tc},grid:{color:gc}},y:{type:"linear",title:{display:true,text:yField,color:tc},ticks:{color:tc},grid:{color:gc}}}}});
 }
 function applyZivoDashboardPlan(plan){
  zivoDashboardAIPlan=plan&&typeof plan==="object"?plan:null;
@@ -1409,7 +1447,7 @@ function applyZivoDashboardPlan(plan){
  const title=$("zivoDashboardTitle"),subtitle=$("zivoDashboardSubtitle");
  if(title&&plan.title)title.textContent=plan.title;
  if(subtitle&&plan.subtitle)subtitle.textContent=plan.subtitle;
- if(["one","two","three"].includes(plan.layout))applyDashboardLayout(plan.layout);
+ if(["one","two","three","four"].includes(plan.layout)){const layout=$("dashLayout");if(layout)layout.value=plan.layout;applyDashboardLayout(plan.layout)}
  if(headers.includes(plan.categoryField))$("zv-category-field").value=plan.categoryField;
  if(plan.measureField&&headers.includes(plan.measureField))$("zv-measure-field").value=plan.measureField;
 }
@@ -1417,18 +1455,33 @@ function renderInteractiveDashboard(){
  if(!rows.length)return;
  const data=dashboardFilteredRows(),field=$("zv-category-field")?.value||categoryColumn(rows)||headers[0],measure=$("zv-measure-field")?.value||numericColumns(rows)[0]||"",groups={};
  data.forEach(r=>{const k=String(r[field]??"Unknown");(groups[k]||(groups[k]=[])).push(r)});
- const entries=Object.entries(groups).sort((x,y)=>y[1].length-x[1].length).slice(0,12),labels=entries.map(x=>x[0]),counts=entries.map(x=>x[1].length),sums=entries.map(x=>measure?x[1].reduce((n,r)=>n+(Number.isFinite(dashboardNumber(r[measure]))?dashboardNumber(r[measure]):0),0):x[1].length),numbers=data.map(r=>measure?dashboardNumber(r[measure]):NaN).filter(Number.isFinite),total=numbers.reduce((x,y)=>x+y,0),avg=numbers.length?total/numbers.length:0,missing=data.reduce((n,r)=>n+headers.filter(h=>r[h]===null||r[h]==="").length,0);
+ const entries=Object.entries(groups).sort((x,y)=>y[1].length-x[1].length).slice(0,16),labels=entries.map(x=>x[0]),counts=entries.map(x=>x[1].length),sums=entries.map(x=>measure?x[1].reduce((n,r)=>n+(Number.isFinite(dashboardNumber(r[measure]))?dashboardNumber(r[measure]):0),0):x[1].length),averages=entries.map((x,i)=>counts[i]?sums[i]/counts[i]:0),numbers=data.map(r=>measure?dashboardNumber(r[measure]):NaN).filter(Number.isFinite),total=numbers.reduce((x,y)=>x+y,0),avg=numbers.length?total/numbers.length:0,missing=data.reduce((n,r)=>n+headers.filter(h=>r[h]===null||r[h]==="").length,0);
  $("metrics").innerHTML=[["Filtered records",data.length.toLocaleString()],["Total "+(measure||"records"),measure?total.toLocaleString(undefined,{maximumFractionDigits:2}):data.length.toLocaleString()],["Average "+(measure||"per record"),measure?avg.toLocaleString(undefined,{maximumFractionDigits:2}):"—"],["Missing values",missing.toLocaleString()]].map(([x,y])=>'<div class="metric"><label>'+escapeHTML(x)+'</label><strong>'+escapeHTML(y)+'</strong></div>').join("");
  const selected=$("zv-category-value").value,query=$("zv-row-search").value;
  $("zv-active-filters").textContent=[selected?field+" = "+selected:"",query?'Search: "'+query+'"':""].filter(Boolean).join(" · ")||"No filters applied";
- const specs=Array.isArray(zivoDashboardAIPlan?.charts)?zivoDashboardAIPlan.charts:[];
  const defaults=[{title:"Records by "+field,type:"bar",metric:"count"},{title:measure?measure+" by "+field:"Records by category",type:"bar",metric:"sum"},{title:"Category distribution",type:"doughnut",metric:"count"},{title:measure?"Value comparison by "+field:"Category comparison",type:"line",metric:"sum"}];
- for(let i=0;i<4;i++){
-  const spec=specs[i]||defaults[i],type=["bar","line","doughnut","pie"].includes(spec.type)?spec.type:defaults[i].type;
-  $("chartTitle"+(i+1)).textContent=String(spec.title||defaults[i].title).slice(0,90);
-  const values=spec.metric==="count"?counts:sums;
-  makeChart("chart"+(i+1),type,labels,values,labels);
- }
+ const planned=Array.isArray(zivoDashboardAIPlan?.charts)?zivoDashboardAIPlan.charts:[],specs=(planned.length?planned:defaults).slice(0,8),grid=$("chartGrid");
+ Object.values(charts).forEach(chart=>{try{chart.destroy()}catch{}});Object.keys(charts).forEach(key=>delete charts[key]);
+ grid.dataset.layout=$("dashLayout")?.value||zivoDashboardAIPlan?.layout||"two";grid.innerHTML="";
+ specs.forEach((spec,index)=>{
+  const title=String(spec.title||("Analysis "+(index+1))).slice(0,90),type=["bar","line","doughnut","pie","scatter","radar","polarArea","area","heatmap","table","kpi"].includes(spec.type)?spec.type:"bar",values=spec.metric==="count"?counts:spec.metric==="average"?averages:sums;
+  const card=document.createElement("div");card.className="chartbox";
+  if(type==="table"){
+   const tableRows=data.slice(0,20);
+   card.innerHTML="<h3>"+escapeHTML(title)+"</h3><div class=\"table-wrap\"><table><thead><tr>"+headers.map(h=>"<th>"+escapeHTML(h)+"</th>").join("")+"</tr></thead><tbody>"+tableRows.map(row=>"<tr>"+headers.map(h=>"<td>"+escapeHTML(row[h]??"")+"</td>").join("")+"</tr>").join("")+"</tbody></table></div>";
+  }else if(type==="kpi"){
+   const value=spec.metric==="count"?data.length:spec.metric==="average"?avg:total,label=spec.metric==="count"?"Records":spec.metric==="average"?"Average "+measure:"Total "+measure;
+   card.innerHTML="<h3>"+escapeHTML(title)+"</h3><div class=\"metric\"><label>"+escapeHTML(label||"Records")+"</label><strong>"+escapeHTML(Number(value||0).toLocaleString(undefined,{maximumFractionDigits:2}))+"</strong></div>";
+  }else if(type==="heatmap"){
+   const max=Math.max(1,...values);
+   card.innerHTML="<h3>"+escapeHTML(title)+"</h3><div class=\"zivo-heatmap\">"+labels.map((label,i)=>{const intensity=Math.max(.12,Math.min(1,values[i]/max));return "<div class=\"zivo-heat-cell\" style=\"--heat:"+intensity+"\"><span>"+escapeHTML(label)+"</span><b>"+escapeHTML(Number(values[i]||0).toLocaleString(undefined,{maximumFractionDigits:2}))+"</b></div>"}).join("")+"</div>";
+  }else{
+   const canvas=document.createElement("canvas"),id="zivoDashboardChart"+index;canvas.id=id;card.appendChild(canvas);grid.appendChild(card);
+   if(type==="scatter"){const numeric=numericColumns(rows),xField=spec.xField||numeric[0],yField=spec.yField||numeric[1];if(!xField||!yField||xField===yField){card.innerHTML="<h3>"+escapeHTML(title)+"</h3><p>Scatter charts need two different numeric columns.</p>";}else makeScatterChart(id,data,xField,yField);}else makeChart(id,type,labels,values,labels);
+   return;
+  }
+  grid.appendChild(card);
+ });
  const insight=$("zivoDashboardInsights"),insights=Array.isArray(zivoDashboardAIPlan?.insights)?zivoDashboardAIPlan.insights:[];
  if(insight){insight.hidden=!insights.length;insight.innerHTML=insights.length?'<h3>AI analysis</h3><ul>'+insights.map(item=>"<li>"+escapeHTML(item)+"</li>").join("")+"</ul>":""}
  $("preview").innerHTML="<thead><tr>"+headers.map(h=>"<th>"+escapeHTML(h)+"</th>").join("")+"</tr></thead><tbody>"+data.slice(0,100).map(r=>"<tr>"+headers.map(h=>"<td>"+escapeHTML(r[h]??"")+"</td>").join("")+"</tr>").join("")+"</tbody>";
@@ -1462,7 +1515,8 @@ function loadSavedDashboard(index){const d=JSON.parse(localStorage.getItem("zivo
 function saveDashboard(){if(!rows.length){alert("Upload data first.");return}const all=JSON.parse(localStorage.getItem("zivoDashboards")||"[]");const name=($("prompt").value||"My dashboard").slice(0,80);all.push({name,collection:$("collection").value||"Reports",prompt:$("prompt").value,theme:$("dashTheme").value,date:new Date().toLocaleString(),headers,rows:rows.slice(0,500),filters:{categoryField:$("zv-category-field").value,categoryValue:$("zv-category-value").value,measureField:$("zv-measure-field").value,search:$("zv-row-search").value},layout:$("dashLayout").value});localStorage.setItem("zivoDashboards",JSON.stringify(all));$("status").textContent="Dashboard saved to "+($("collection").value||"Reports")+" collection.";renderSavedDashboards()}
 
 try{$("dashTheme").value=localStorage.getItem("zivoTheme")||localStorage.getItem("zivoDashTheme")||"black";applyDashboardTheme($("dashTheme").value);$("dashLayout").value=localStorage.getItem("zivoDashLayout")||"two";applyDashboardLayout($("dashLayout").value);renderSavedDashboards()}catch(e){}
-function changeAppTheme(theme){const allowed=["system","black","white"];const value=allowed.includes(theme)?theme:"system";const resolved=value==="system"?(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches?"black":"white"):value;document.documentElement.dataset.theme=resolved;localStorage.setItem("zivoTheme",value);localStorage.setItem("zivoDashTheme",value);const dash=$("dashTheme");if(dash)dash.value=value;const setting=$("themeSetting");if(setting)setting.value=value;const meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.content=getComputedStyle(document.documentElement).getPropertyValue("--bg").trim()||"#090b10";}
+function changeAppTheme(theme){const allowed=["system","black","white"];const value=allowed.includes(theme)?theme:"system";const resolved=value==="system"?(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches?"black":"white"):value;document.documentElement.dataset.theme=resolved;localStorage.setItem("zivoTheme",value);localStorage.setItem("zivoDashTheme",value);const dash=$("dashTheme");if(dash)dash.value=resolved;const setting=$("themeSetting");if(setting)setting.value=value;const meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.content=getComputedStyle(document.documentElement).getPropertyValue("--bg").trim()||"#090b10";}
+if(window.matchMedia&&!window.__zivoSystemThemeListener){const media=window.matchMedia("(prefers-color-scheme: dark)");const applySystemTheme=()=>{if(localStorage.getItem("zivoTheme")==="system")changeAppTheme("system")};if(media.addEventListener)media.addEventListener("change",applySystemTheme);else if(media.addListener)media.addListener(applySystemTheme);window.__zivoSystemThemeListener=true;}
 function saveChatPreferences(){localStorage.setItem("zivoEnterToSend",$("enterToSendSetting").checked?"true":"false");localStorage.setItem("zivoAutoSave",$("autoSaveSetting").checked?"true":"false");localStorage.setItem("zivoReduceMotion",$("reduceMotionSetting").checked?"true":"false");localStorage.setItem("zivoResponseStyle",$("responseStyleSetting").value);localStorage.setItem("zivoCompactMode",$("compactModeSetting").checked?"true":"false");scheduleZivoSettingsSync();document.documentElement.classList.toggle("reduce-motion", $("reduceMotionSetting").checked);document.documentElement.classList.toggle("compact-mode", $("compactModeSetting").checked)}
 const ZIVO_TONE_PRESETS={default:{warmth:65,enthusiasm:35,formatting:70,emoji:10},professional:{warmth:40,enthusiasm:35,formatting:70,emoji:5},casual:{warmth:75,enthusiasm:65,formatting:40,emoji:35},formal:{warmth:25,enthusiasm:20,formatting:85,emoji:0},direct:{warmth:20,enthusiasm:25,formatting:30,emoji:0},supportive:{warmth:95,enthusiasm:55,formatting:65,emoji:15},playful:{warmth:75,enthusiasm:95,formatting:55,emoji:80},technical:{warmth:25,enthusiasm:30,formatting:90,emoji:5}};
 function updatePersonalitySlider(id,manual=true){const input=$("personality"+id);const output=$("personality"+id+"Value");if(input&&output)output.textContent=input.value+"%";if(manual&&$("aiToneSetting"))$("aiToneSetting").value="custom"}
@@ -1756,7 +1810,7 @@ function clearZivoImageSession(){if(!confirm("Clear generated images cached for 
 
 
 const ZIVO_SETTINGS_GROUPS=[
- {id:"account",label:"Account",icon:"♙",terms:["Account","Local profile","AI usage & cost management"]},
+ {id:"account",label:"Account",icon:"♙",terms:["Account","Local profile","AI usage & cost management","About ZIVO AI"]},
  {id:"appearance",label:"Appearance",icon:"◐",terms:["Appearance","Workspace layout"]},
  {id:"personalization",label:"Personalization",icon:"✧",terms:["Personality","AI Personality Builder","Settings profiles & presets"]},
  {id:"chats",label:"Chats",icon:"▤",terms:["Chat preferences","Chat history & data","History and data"]},
@@ -1766,10 +1820,9 @@ const ZIVO_SETTINGS_GROUPS=[
  {id:"notifications",label:"Notifications",icon:"♧",terms:["Notifications","Announcements and promotions","Ads controls"]},
  {id:"workspace",label:"Workspace",icon:"▦",terms:["Workspace customisation","Automation & workflows","Local settings"]},
  {id:"dashboard",label:"Dashboard Studio",icon:"▥",terms:["Dashboard Studio"]},
- {id:"code",label:"Code Studio",icon:"⌘",terms:["Code Studio preferences"]},
+ {id:"code",label:"Code Studio",icon:"⌘",terms:["Code Studio preferences","Developer control panel"]},
  {id:"connected",label:"Connected Apps",icon:"⌁",terms:["AI connection","Connected Apps"]},
- {id:"accessibility",label:"Accessibility",icon:"◎",terms:["Accessibility","Advanced keyboard shortcuts","General preferences"]},
- {id:"about",label:"About & Support",icon:"ⓘ",terms:["About ZIVO AI","Developer control panel"]}
+ {id:"accessibility",label:"Accessibility",icon:"◎",terms:["Accessibility","Advanced keyboard shortcuts","General preferences"]}
 ];
 function zivoSettingsCard(title,html){const d=document.createElement("div");d.className="dash-card zivo-settings-extra-card";d.dataset.settingsTitle=title;d.innerHTML="<h3>"+title+"</h3>"+html;return d}
 function zivoEnsureSettingsCards(){
