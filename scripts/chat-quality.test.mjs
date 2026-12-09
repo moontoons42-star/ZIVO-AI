@@ -146,3 +146,61 @@ test("appearance settings expose only Dark and Light themes",async()=>{
  assert.ok(themeFn.includes('theme==="white"?"white":"black"'));
  assert.ok(!html.includes('changeAppTheme("system")'));
 });
+
+test("Incognito conversation persistence is blocked from local history and IndexedDB",async()=>{
+ const persist=html.match(/function persistConversation\\(\\)\\{[\\s\\S]*?\\n\\}/)?.[0];
+ const backup=html.match(/function saveConversationsWithWorkspaceBackup\\(\\)\\{[\\s\\S]*?\\n\\}/)?.[0];
+ assert.ok(persist&&backup,"the active persistence functions must exist");
+ let localSaveCalls=0,indexedDbWrites=0;
+ const context={
+  zivoIncognitoActive:true,
+  messages:[{role:"user",content:"private text"}],
+  zivoBaseSaveConversations:()=>{localSaveCalls++;return true},
+  conversations:[{id:"private-chat",messages:[{role:"user",content:"private text"}]}],
+  zivoDbPut:()=>{indexedDbWrites++;return Promise.resolve(true)},
+  Date,console
+ };
+ const api=runInNewContext([persist,backup,"({persistConversation,saveConversationsWithWorkspaceBackup})"].join("\\n"),context);
+ assert.equal(api.persistConversation(),false,"Incognito must not persist the active conversation");
+ assert.equal(api.saveConversationsWithWorkspaceBackup(),false,"Incognito must not create a durable backup");
+ assert.equal(localSaveCalls,0,"Incognito must not write normal local history");
+ assert.equal(indexedDbWrites,0,"Incognito must not write IndexedDB history");
+});
+
+test("normal chat persistence retains the complete message sequence and active chat pointer",async()=>{
+ const persist=html.match(/function persistConversation\\(\\)\\{[\\s\\S]*?\\n\\}/)?.[0];
+ const backup=html.match(/function saveConversationsWithWorkspaceBackup\\(\\)\\{[\\s\\S]*?\\n\\}/)?.[0];
+ assert.ok(persist&&backup,"the active persistence functions must exist");
+ const values=new Map();let dbSnapshot=null;
+ const context={
+  zivoIncognitoActive:false,
+  messages:[
+   {role:"user",content:"First question"},
+   {role:"assistant",content:"First answer"},
+   {role:"user",content:[{type:"image_url"}],displayContent:"Please inspect this image"},
+   {role:"assistant",content:"Image analysis"}
+  ],
+  conversations:[],activeConversationId:null,
+  window:{zivoPendingProjectId:null},
+  zivoReadProjects:()=>[],
+  fallbackConversationTitle:value=>String(value).slice(0,48),
+  localStorage:{setItem:(key,value)=>values.set(key,value)},
+  saveConversations:()=>true,renderHistory:()=>{},
+  Date,Math,console
+ };
+ const api=runInNewContext([persist,"({persistConversation})"].join("\\n"),context);
+ assert.equal(api.persistConversation(),true);
+ assert.equal(context.conversations.length,1);
+ assert.equal(context.conversations[0].messages.length,4,"all messages must remain in saved history");
+ assert.equal(context.conversations[0].messages[2].content,"Please inspect this image","image messages must persist their readable display text");
+ assert.equal(values.get("zivoLastActiveConversation"),context.activeConversationId);
+ const backupApi=runInNewContext([backup,"({saveConversationsWithWorkspaceBackup})"].join("\\n"),{
+  zivoIncognitoActive:false,zivoBaseSaveConversations:()=>true,
+  conversations:context.conversations,
+  zivoDbPut:(_store,value)=>{dbSnapshot=value;return Promise.resolve(true)},
+  Date,console
+ });
+ assert.equal(backupApi.saveConversationsWithWorkspaceBackup(),true);
+ await Promise.resolve();
+ assert.equal(dbSnapshot.data[0].messages.length,4,"IndexedDB backup must preserve the complete conversation");
+});
