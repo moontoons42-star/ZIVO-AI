@@ -5,14 +5,14 @@ Last updated: 2026-12-09
 ## Product constraints
 - Free-first implementation; no Supabase dependency and no paid app-builder dependency.
 - One shared web/PWA codebase is the current target. Native Android and desktop packaging must not be claimed until built and tested.
-- Professional ChatGPT-style workspace with only Dark and Light themes; steel-blue/graphite palette, no purple.
+- Professional ChatGPT-style workspace with Dark and Light visual themes; System Default is an OS-following mode, not a third theme. Steel-blue/graphite palette, no purple.
 - Local-first storage. Normal chats persist; Incognito is ephemeral and must not enter history, projects, backups, or memory.
 - No decorative-only controls or capability claims without a working implementation.
 
 ## Implemented in this upgrade branch
 - Desktop Settings category navigation and mobile category-list/detail/back navigation.
 - Thirteen Settings categories (About grouped under Account; Developer control panel grouped under Code Studio).
-- Dark/Light dashboard theme selector and steel-blue chart palette.
+- Dark/Light dashboard theme selector and steel-blue chart palette. System Default continuously follows OS color-scheme changes and the dashboard selector shows the resolved mode.
 - Worker chat streaming via Workers AI SSE; the frontend already consumes partial response chunks and now receives a streamed Worker response.
 - Image generation through Workers AI FLUX.1 schnell; reference-image editing through FLUX.2 Klein 4B with up to four resized references.
 - AI dashboard planning from dataset field profiles; validated title, layout, category/measure fields, chart types and insights are applied to the dashboard. Chart values remain calculated from the uploaded data in the browser.
