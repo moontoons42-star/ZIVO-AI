@@ -398,3 +398,16 @@ test("Cloudflare preview environment binds the same Workers AI binding as produc
  assert.equal(config.ai?.binding,"AI");
  assert.equal(config.previews?.ai?.binding,config.ai.binding,"preview builds must bind Workers AI as AI");
 });
+
+
+test("Incognito and reduced-motion controls are exposed in their intended settings categories",async()=>{
+ const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
+ const groups=runInNewContext("const groups="+html.match(/const ZIVO_SETTINGS_GROUPS=(\[[\s\S]*?\n\]);/)?.[1]+";groups",{});
+ const privacy=groups.find(group=>group.id==="privacy");
+ const accessibility=groups.find(group=>group.id==="accessibility");
+ assert.ok(privacy.terms.includes("Incognito Chat"));
+ assert.ok(accessibility.terms.includes("Advanced keyboard shortcuts"));
+ assert.match(html,/onclick="startZivoIncognito\(\)">Start Incognito Chat/);
+ assert.match(html,/id="reduceMotionSetting" type="checkbox" onchange="saveChatPreferences\(\)"/);
+ assert.doesNotMatch(html.match(/<div class="dash-card"><h3>Chat preferences<\/h3>[\s\S]*?<\/div>/)?.[0]||"",/reduceMotionSetting/);
+});
