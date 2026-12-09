@@ -10,7 +10,7 @@
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/icon.svg">
-<meta name="description" content="Explore ZIVO AI, a free-first online AI workspace for AI chat, web research, file and image analysis, data dashboards, and coding assistance.">
+<meta name="description" content="Explore ZIVO AI, a free-first online AI workspace for AI chat, file and image analysis, data dashboards, and coding assistance.">
 <link rel="canonical" href="https://zivo-ai.moontoons42.workers.dev/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="ZIVO AI | AI Chat, Dashboards &amp; Code">
@@ -546,6 +546,7 @@ button:disabled{cursor:not-allowed;opacity:.48}
  .composer-wrap{width:calc(100% - 20px);padding:8px 0 max(10px,env(safe-area-inset-bottom))}
 }
 
+.market-card button:disabled{opacity:.48;cursor:not-allowed;filter:saturate(.45)}
 </style><style>.zivo-quota-notice{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin:0 0 10px;padding:12px 14px;border:1px solid #8b6b32;border-radius:13px;background:#2a2418;color:#f4e4c2;font-size:12px;line-height:1.5}.zivo-quota-notice[hidden]{display:none!important}.zivo-quota-notice strong{display:block;color:#ffe0a0;font-size:13px}.zivo-quota-notice p{margin:4px 0 0;color:#e1d1b1}.zivo-quota-dismiss{flex:0 0 32px;min-width:32px;min-height:32px;border:0;border-radius:8px;background:#47391f;color:#ffe0a0;font-size:20px}</style>
 <style id=zivo-silver-dashboard-polish>
 :root{--bg:#0b0d10;--side:#090b0e;--panel:#13171c;--panel2:#1a2027;--line:#2a323b;--text:#f4f6f8;--muted:#9ba6b2;--accent:#c5d0dc;--accent2:#91a4b8;--green:#48c9a2;color-scheme:dark}
@@ -1693,7 +1694,7 @@ const ZIVO_SLASH=[
 ["/explain","Explain clearly"],["/simple","Simple language"],["/beginner","Beginner-friendly"],["/expert","Expert-level detail"],["/stepbystep","Step-by-step instructions"],["/eli5","Explain like I'm five"],["/teach","Teach the topic"],["/example","Include examples"],["/analogy","Use an analogy"],["/deepdive","Deep technical explanation"],
 ["/professional","Professional tone"],["/formal","Formal tone"],["/casual","Casual tone"],["/friendly","Friendly tone"],["/creative","Creative style"],["/academic","Academic style"],["/technical","Technical style"],["/persuasive","Persuasive writing"],["/humanize","Natural human tone"],["/grammar","Correct grammar"],["/rewrite","Rewrite text"],["/proofread","Proofread text"],
 ["/table","Format as a table"],["/bullet","Use bullet points"],["/numbered","Use numbered steps"],["/checklist","Use a checklist"],["/outline","Create an outline"],["/markdown","Use Markdown"],["/codeblock","Return in code block"],["/json","Return valid JSON"],["/xml","Return XML"],["/yaml","Return YAML"],["/csv","Return CSV"],["/plaintext","Plain text only"],["/document","Format as document"],
-["/analyze","Analyze in depth"],["/research","Research with sources"],["/deepresearch","Detailed research report"],["/compare","Compare options"],["/evaluate","Evaluate critically"],["/calculate","Show calculations"],["/statistics","Statistical analysis"],["/visualize","Suggest visualization"],["/summarize","Summarize key points"],["/extract","Extract key information"],["/classify","Classify content"],["/predict","Reasoned forecast"],["/factcheck","Check factual claims"],["/citations","Include citations"],["/proscons","List pros and cons"],["/recommend","Give a recommendation"],
+["/analyze","Analyze in depth"],["/research","Analyse supplied sources (no live web search)"],["/deepresearch","Detailed analysis of supplied sources (no live web search)"],["/compare","Compare options"],["/evaluate","Evaluate critically"],["/calculate","Show calculations"],["/statistics","Statistical analysis"],["/visualize","Suggest visualization"],["/summarize","Summarize key points"],["/extract","Extract key information"],["/classify","Classify content"],["/predict","Reasoned forecast"],["/factcheck","Check claims against supplied sources (no live web search)"],["/citations","Citations from user-provided sources only"],["/proscons","List pros and cons"],["/recommend","Give a recommendation"],
 ["/generate","Generate requested output"],["/debug","Find and fix code issues"],["/review","Review code quality"],["/optimize","Optimize solution"],["/refactor","Refactor cleanly"],["/convert","Convert format or language"],["/documentcode","Document code"],["/explaincode","Explain code"],["/tests","Create tests"],["/sqlquery","Write SQL query"],["/architecture","Design software architecture"],
 ["/continue","Continue previous answer"],["/expand","Expand answer"],["/shorten","Shorten answer"],["/retry","Try request again"],["/regenerate","Generate fresh version"],["/plan","Create action plan"],["/verify","Verify answer"],["/critique","Critique result"],["/improve","Improve result"],["/quiz","Create a quiz"],["/flashcards","Create flashcards"],["/exam","Create exam questions"],["/tutor","Teach interactively"],["/interview","Run mock interview"]
 ].map(x=>({name:x[0],description:x[1],type:"slash"}));
