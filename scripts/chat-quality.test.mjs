@@ -466,10 +466,10 @@ test("ZIVO appearance and dashboard charts use Dark/Light with no purple palette
 });
 
 
-test("provider-backed Realtime voice is honestly disabled without a paid API secret",async()=>{
+test("provider-backed Realtime voice stays disabled without explicit paid-use approval",async()=>{
  const request=new Request("https://zivo.test/api/realtime/session",{method:"POST",headers:{"content-type":"application/json"},body:"{}"});
- const response=await worker.fetch(request,{AI:{run:async()=>({})}});
- const data=await response.json();assert.equal(response.status,503);assert.match(data.error,/OPENAI_API_KEY/);assert.match(data.error,/usage-billed/);
+ const response=await worker.fetch(request,{AI:{run:async()=>({})},OPENAI_API_KEY:"test-key"});
+ const data=await response.json();assert.equal(response.status,503);assert.match(data.error,/ENABLE_PAID_REALTIME=true/);assert.match(data.error,/free-first/);
 });
 
 
