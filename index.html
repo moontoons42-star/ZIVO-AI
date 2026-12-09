@@ -777,6 +777,16 @@ textarea,select,.studio-controls select,.prompt-row input){border-radius:var(--z
 .zivo-dashboard-orientation-hint{display:none;margin:0 0 14px;padding:11px 14px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--text);font-size:13px}
 @media(max-width:760px) and (orientation:portrait){#dashboardView[data-landscape-hint="true"] .zivo-dashboard-orientation-hint{display:block}}
 </style>
+
+<style id="zivo-dashboard-layout-enhancements">
+.charts[data-layout=four]{grid-template-columns:repeat(4,minmax(0,1fr))}
+.zivo-heatmap{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.zivo-heat-cell{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:10px;border-radius:8px;background:rgba(79,131,204,var(--heat,.2));min-width:0}
+.zivo-heat-cell span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}
+.zivo-heat-cell b{font-size:12px;white-space:nowrap}
+@media(max-width:1100px){.charts[data-layout=four]{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.charts[data-layout=four],.charts[data-layout=three],.charts[data-layout=two]{grid-template-columns:1fr}}
+</style>
 </head>
 <body>
 <div id="zivoSplash" role="status" aria-label="Loading ZIVO AI">
@@ -899,14 +909,14 @@ textarea,select,.studio-controls select,.prompt-row input){border-radius:var(--z
   </div></div>
   <div class="dash-card"><h3>Report configuration</h3><div class="studio-controls">
    <div><label for="dashTheme">Workspace theme</label><select id="dashTheme" onchange="applyDashboardTheme(this.value)"><option value="black">Dark</option><option value="white">Light</option></select></div>
-   <div><label for="dashLayout">Canvas layout</label><select id="dashLayout" onchange="applyDashboardLayout(this.value)"><option value="two">Two columns</option><option value="one">Single column</option><option value="three">Three columns</option></select></div>
+   <div><label for="dashLayout">Canvas layout</label><select id="dashLayout" onchange="applyDashboardLayout(this.value)"><option value="two">Two columns</option><option value="one">Single column</option><option value="three">Three columns</option><option value="four">Four columns</option></select></div>
    <div><label for="collection">Save in collection</label><select id="collection"><option>Business</option><option>Finance</option><option>Marketing</option><option>Personal</option><option>Projects</option><option>Reports</option></select></div>
   </div><div style="margin-top:15px"><label for="prompt" style="display:block;font-size:11px;color:#a3a3a3;text-transform:uppercase;letter-spacing:.06em;margin-bottom:7px">Tell ZIVO what to analyze</label><div class="prompt-row"><input id="prompt" placeholder="Example: Show monthly revenue, top 5 products and regional growth"><button class="primary" onclick="generate()">Build dashboard ↗</button></div></div></div>
   <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:23px 0 11px"><div><h3 style="font-size:17px;margin:0 0 4px">Report canvas</h3><div style="font-size:11px;color:#999">Key indicators and interactive visual analysis</div></div><span style="font-size:11px;color:#999">ZIVO ANALYTICS</span></div>
   <div class="zv-filter-panel"><div class="zv-filter-head"><div><b>Connected dashboard filters</b><small>One selection updates all related charts, KPIs and the table.</small></div><button class="secondary" onclick="resetDashboardFilters()">Reset</button></div><div class="zv-filter-controls"><label>Category field<select id="zv-category-field" onchange="updateDashboardFilterOptions();renderInteractiveDashboard()"><option value="">Automatic</option></select></label><label>Category value<select id="zv-category-value" onchange="renderInteractiveDashboard()"><option value="">All categories</option></select></label><label>Measure<select id="zv-measure-field" onchange="renderInteractiveDashboard()"><option value="">Automatic</option></select></label><label>Search records<input id="zv-row-search" type="search" placeholder="Search all columns..." oninput="renderInteractiveDashboard()"></label></div><div id="zv-active-filters" class="zv-active-filters">No filters applied</div></div><div class="dash-grid" id="metrics"><div class="metric"><label>Records</label><strong>—</strong></div><div class="metric"><label>Columns</label><strong>—</strong></div><div class="metric"><label>Numeric fields</label><strong>—</strong></div><div class="metric"><label>Missing values</label><strong>—</strong></div></div>
   <div class="dash-card zivo-dashboard-insights" id="zivoDashboardInsights" hidden></div>
   <div style="display:flex;align-items:center;justify-content:space-between;margin:24px 0 11px"><h3 style="font-size:16px;margin:0">Visual analysis</h3></div>
-  <div class="charts" id="chartGrid" data-layout="two"><div class="chartbox"><h3 id="chartTitle1">Category distribution</h3><canvas id="chart1"></canvas></div><div class="chartbox"><h3 id="chartTitle2">Numeric analysis</h3><canvas id="chart2"></canvas></div><div class="chartbox"><h3 id="chartTitle3">Trend analysis</h3><canvas id="chart3"></canvas></div><div class="chartbox"><h3 id="chartTitle4">Performance breakdown</h3><canvas id="chart4"></canvas></div></div>
+  <div class="charts" id="chartGrid" data-layout="two"></div>
   <div class="dash-card" style="margin-top:16px"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h3 style="margin:0">Saved reports</h3><button class="secondary" onclick="renderSavedDashboards()">Refresh</button></div><div id="savedDashboards" class="collection-list" style="margin-top:12px"></div></div>
   <h3 style="font-size:16px;margin:23px 0 11px">Dataset preview</h3><div class="dash-card table-wrap"><table id="preview"></table></div>
  </section>
@@ -1422,8 +1432,14 @@ let zivoDashboardAIPlan=null;
 function makeChart(id,type,labels,values,categoryLabels){
  if(charts[id])charts[id].destroy();
  const styles=getComputedStyle(document.documentElement),tc=styles.getPropertyValue("--text").trim()||"#ddd",gc=styles.getPropertyValue("--line").trim()||"#444";
- const colors=["#4f83cc","#2fbf9f","#f2b65d","#e4777a","#65a9d6","#8fbf88","#d4b45d","#6cb7c9"],circular=type==="doughnut"||type==="pie";
- charts[id]=new Chart($(id),{type,data:{labels,datasets:[{label:"Value",data:values,backgroundColor:type==="line"?"rgba(79,131,204,.18)":colors,borderColor:type==="line"?"#4f83cc":colors,borderWidth:type==="line"?2:1,borderRadius:type==="bar"?6:0,tension:.35,fill:type==="line"}]},options:{responsive:true,maintainAspectRatio:true,plugins:{legend:{display:circular,labels:{color:tc}},tooltip:{enabled:true}},scales:circular?{}:{x:{ticks:{color:tc,maxRotation:35},grid:{display:false}},y:{beginAtZero:true,ticks:{color:tc},grid:{color:gc}}},onClick:(e,els)=>{if(!els.length||!categoryLabels)return;const v=categoryLabels[els[0].index];if(v!==undefined){$("zv-category-value").value=String(v);renderInteractiveDashboard()}}}});
+ const colors=["#4f83cc","#2fbf9f","#f2b65d","#e4777a","#65a9d6","#8fbf88","#d4b45d","#6cb7c9"],chartType=type==="area"?"line":type,radial=["doughnut","pie","radar","polarArea"].includes(chartType),circular=["doughnut","pie","polarArea"].includes(chartType);
+ charts[id]=new Chart($(id),{type:chartType,data:{labels,datasets:[{label:"Value",data:values,backgroundColor:chartType==="line"?(type==="area"?"rgba(79,131,204,.28)":"rgba(79,131,204,.18)"):colors,borderColor:chartType==="line"?"#4f83cc":colors,borderWidth:chartType==="line"?2:1,borderRadius:chartType==="bar"?6:0,tension:.35,fill:type==="area"}]},options:{responsive:true,maintainAspectRatio:true,plugins:{legend:{display:circular||chartType==="radar",labels:{color:tc}},tooltip:{enabled:true}},scales:radial?{}:{x:{ticks:{color:tc,maxRotation:35},grid:{display:false}},y:{beginAtZero:true,ticks:{color:tc},grid:{color:gc}}},onClick:(e,els)=>{if(!els.length||!categoryLabels)return;const v=categoryLabels[els[0].index];if(v!==undefined){$("zv-category-value").value=String(v);renderInteractiveDashboard()}}}});
+}
+function makeScatterChart(id,values){
+ if(charts[id])charts[id].destroy();
+ const styles=getComputedStyle(document.documentElement),tc=styles.getPropertyValue("--text").trim()||"#ddd",gc=styles.getPropertyValue("--line").trim()||"#444";
+ const points=values.map((value,index)=>({x:index+1,y:value}));
+ charts[id]=new Chart($(id),{type:"scatter",data:{datasets:[{label:"Value by category index",data:points,backgroundColor:"#4f83cc"}]},options:{responsive:true,maintainAspectRatio:true,plugins:{legend:{display:false}},scales:{x:{type:"linear",title:{display:true,text:"Category index",color:tc},ticks:{color:tc},grid:{color:gc}},y:{beginAtZero:true,ticks:{color:tc},grid:{color:gc}}}}});
 }
 function applyZivoDashboardPlan(plan){
  zivoDashboardAIPlan=plan&&typeof plan==="object"?plan:null;
@@ -1431,7 +1447,7 @@ function applyZivoDashboardPlan(plan){
  const title=$("zivoDashboardTitle"),subtitle=$("zivoDashboardSubtitle");
  if(title&&plan.title)title.textContent=plan.title;
  if(subtitle&&plan.subtitle)subtitle.textContent=plan.subtitle;
- if(["one","two","three"].includes(plan.layout))applyDashboardLayout(plan.layout);
+ if(["one","two","three","four"].includes(plan.layout)){const layout=$("dashLayout");if(layout)layout.value=plan.layout;applyDashboardLayout(plan.layout)}
  if(headers.includes(plan.categoryField))$("zv-category-field").value=plan.categoryField;
  if(plan.measureField&&headers.includes(plan.measureField))$("zv-measure-field").value=plan.measureField;
 }
@@ -1439,18 +1455,33 @@ function renderInteractiveDashboard(){
  if(!rows.length)return;
  const data=dashboardFilteredRows(),field=$("zv-category-field")?.value||categoryColumn(rows)||headers[0],measure=$("zv-measure-field")?.value||numericColumns(rows)[0]||"",groups={};
  data.forEach(r=>{const k=String(r[field]??"Unknown");(groups[k]||(groups[k]=[])).push(r)});
- const entries=Object.entries(groups).sort((x,y)=>y[1].length-x[1].length).slice(0,12),labels=entries.map(x=>x[0]),counts=entries.map(x=>x[1].length),sums=entries.map(x=>measure?x[1].reduce((n,r)=>n+(Number.isFinite(dashboardNumber(r[measure]))?dashboardNumber(r[measure]):0),0):x[1].length),numbers=data.map(r=>measure?dashboardNumber(r[measure]):NaN).filter(Number.isFinite),total=numbers.reduce((x,y)=>x+y,0),avg=numbers.length?total/numbers.length:0,missing=data.reduce((n,r)=>n+headers.filter(h=>r[h]===null||r[h]==="").length,0);
+ const entries=Object.entries(groups).sort((x,y)=>y[1].length-x[1].length).slice(0,16),labels=entries.map(x=>x[0]),counts=entries.map(x=>x[1].length),sums=entries.map(x=>measure?x[1].reduce((n,r)=>n+(Number.isFinite(dashboardNumber(r[measure]))?dashboardNumber(r[measure]):0),0):x[1].length),averages=entries.map((x,i)=>counts[i]?sums[i]/counts[i]:0),numbers=data.map(r=>measure?dashboardNumber(r[measure]):NaN).filter(Number.isFinite),total=numbers.reduce((x,y)=>x+y,0),avg=numbers.length?total/numbers.length:0,missing=data.reduce((n,r)=>n+headers.filter(h=>r[h]===null||r[h]==="").length,0);
  $("metrics").innerHTML=[["Filtered records",data.length.toLocaleString()],["Total "+(measure||"records"),measure?total.toLocaleString(undefined,{maximumFractionDigits:2}):data.length.toLocaleString()],["Average "+(measure||"per record"),measure?avg.toLocaleString(undefined,{maximumFractionDigits:2}):"—"],["Missing values",missing.toLocaleString()]].map(([x,y])=>'<div class="metric"><label>'+escapeHTML(x)+'</label><strong>'+escapeHTML(y)+'</strong></div>').join("");
  const selected=$("zv-category-value").value,query=$("zv-row-search").value;
  $("zv-active-filters").textContent=[selected?field+" = "+selected:"",query?'Search: "'+query+'"':""].filter(Boolean).join(" · ")||"No filters applied";
- const specs=Array.isArray(zivoDashboardAIPlan?.charts)?zivoDashboardAIPlan.charts:[];
  const defaults=[{title:"Records by "+field,type:"bar",metric:"count"},{title:measure?measure+" by "+field:"Records by category",type:"bar",metric:"sum"},{title:"Category distribution",type:"doughnut",metric:"count"},{title:measure?"Value comparison by "+field:"Category comparison",type:"line",metric:"sum"}];
- for(let i=0;i<4;i++){
-  const spec=specs[i]||defaults[i],type=["bar","line","doughnut","pie"].includes(spec.type)?spec.type:defaults[i].type;
-  $("chartTitle"+(i+1)).textContent=String(spec.title||defaults[i].title).slice(0,90);
-  const values=spec.metric==="count"?counts:sums;
-  makeChart("chart"+(i+1),type,labels,values,labels);
- }
+ const planned=Array.isArray(zivoDashboardAIPlan?.charts)?zivoDashboardAIPlan.charts:[],specs=(planned.length?planned:defaults).slice(0,8),grid=$("chartGrid");
+ Object.values(charts).forEach(chart=>{try{chart.destroy()}catch{}});Object.keys(charts).forEach(key=>delete charts[key]);
+ grid.dataset.layout=$("dashLayout")?.value||zivoDashboardAIPlan?.layout||"two";grid.innerHTML="";
+ specs.forEach((spec,index)=>{
+  const title=String(spec.title||("Analysis "+(index+1))).slice(0,90),type=["bar","line","doughnut","pie","scatter","radar","polarArea","area","heatmap","table","kpi"].includes(spec.type)?spec.type:"bar",values=spec.metric==="count"?counts:spec.metric==="average"?averages:sums;
+  const card=document.createElement("div");card.className="chartbox";
+  if(type==="table"){
+   const tableRows=data.slice(0,20);
+   card.innerHTML="<h3>"+escapeHTML(title)+"</h3><div class=\"table-wrap\"><table><thead><tr>"+headers.map(h=>"<th>"+escapeHTML(h)+"</th>").join("")+"</tr></thead><tbody>"+tableRows.map(row=>"<tr>"+headers.map(h=>"<td>"+escapeHTML(row[h]??"")+"</td>").join("")+"</tr>").join("")+"</tbody></table></div>";
+  }else if(type==="kpi"){
+   const value=spec.metric==="count"?data.length:spec.metric==="average"?avg:total,label=spec.metric==="count"?"Records":spec.metric==="average"?"Average "+measure:"Total "+measure;
+   card.innerHTML="<h3>"+escapeHTML(title)+"</h3><div class=\"metric\"><label>"+escapeHTML(label||"Records")+"</label><strong>"+escapeHTML(Number(value||0).toLocaleString(undefined,{maximumFractionDigits:2}))+"</strong></div>";
+  }else if(type==="heatmap"){
+   const max=Math.max(1,...values);
+   card.innerHTML="<h3>"+escapeHTML(title)+"</h3><div class=\"zivo-heatmap\">"+labels.map((label,i)=>{const intensity=Math.max(.12,Math.min(1,values[i]/max));return "<div class=\"zivo-heat-cell\" style=\"--heat:"+intensity+"\"><span>"+escapeHTML(label)+"</span><b>"+escapeHTML(Number(values[i]||0).toLocaleString(undefined,{maximumFractionDigits:2}))+"</b></div>"}).join("")+"</div>";
+  }else{
+   const canvas=document.createElement("canvas"),id="zivoDashboardChart"+index;canvas.id=id;card.appendChild(canvas);grid.appendChild(card);
+   if(type==="scatter")makeScatterChart(id,values);else makeChart(id,type,labels,values,labels);
+   return;
+  }
+  grid.appendChild(card);
+ });
  const insight=$("zivoDashboardInsights"),insights=Array.isArray(zivoDashboardAIPlan?.insights)?zivoDashboardAIPlan.insights:[];
  if(insight){insight.hidden=!insights.length;insight.innerHTML=insights.length?'<h3>AI analysis</h3><ul>'+insights.map(item=>"<li>"+escapeHTML(item)+"</li>").join("")+"</ul>":""}
  $("preview").innerHTML="<thead><tr>"+headers.map(h=>"<th>"+escapeHTML(h)+"</th>").join("")+"</tr></thead><tbody>"+data.slice(0,100).map(r=>"<tr>"+headers.map(h=>"<td>"+escapeHTML(r[h]??"")+"</td>").join("")+"</tr>").join("")+"</tbody>";
