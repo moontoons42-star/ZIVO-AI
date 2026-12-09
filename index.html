@@ -1575,76 +1575,47 @@ $("messageInput").addEventListener("keydown",handleCommandKeys);
 /* ZIVO splash screen lifecycle */
 (function zivoSplashLaunch(){const splash=document.getElementById("zivoSplash");if(!splash)return;const dismiss=()=>splash.classList.add("is-leaving");window.addEventListener("load",()=>setTimeout(dismiss,2200),{once:true});setTimeout(dismiss,4800);})();
 
-/* Supabase account and private cross-chat memory */
-const ZIVO_SUPABASE_URL="https://blrquyyiumnmrpeyisma.supabase.co";
-const ZIVO_SUPABASE_KEY="sb_publishable_K8Z-4_Xrc8OiubM_GSCjXg_QRnrdSVv";
-
+/* Local profile and explicitly saved memories */
 function zivoAuthStatus(message){const el=$("authStatus");if(el)el.textContent=message||""}
-function zivoSafeText(value){return String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]))}
-function initZivoAuth(){
- if(!window.supabase?.createClient){console.warn("Supabase client library did not load.");const el=$("authButtonSubtitle");if(el)el.textContent="Account service unavailable";return}
- zivoSupabase=window.supabase.createClient(ZIVO_SUPABASE_URL,ZIVO_SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
- zivoSupabase.auth.onAuthStateChange((_event,session)=>{zivoAuthUser=session?.user||null;renderZivoAuth();if(zivoAuthUser){loadZivoMemories(false);loadZivoMembership();loadZivoSettingsCloud();}else{zivoSettingsSyncReady=false;zivoMemoryCache=[];renderZivoMemoryList()}});
- zivoSupabase.auth.getSession().then(({data,error})=>{if(error)console.warn("Could not restore ZIVO session:",error);zivoAuthUser=data?.session?.user||null;renderZivoAuth();if(zivoAuthUser){loadZivoMemories(false);loadZivoMembership();loadZivoSettingsCloud();}});
-}
-function renderZivoAuth(){
- const title=$("authButtonTitle"),subtitle=$("authButtonSubtitle"),avatar=$("authAvatar"),form=$("authForm"),signed=$("authSignedIn"),email=$("authSignedInEmail");
- if(title)title.textContent=zivoAuthUser?"My account":"Sign in / Create account";
- if(subtitle)subtitle.textContent=zivoAuthUser?(zivoAuthUser.email||"Signed in"):"Sync memories across chats";
- if(avatar)avatar.textContent=zivoAuthUser?(zivoAuthUser.email||"Z").slice(0,1).toUpperCase():"Z";
- if(form)form.hidden=!!zivoAuthUser;if(signed)signed.hidden=!zivoAuthUser;if(email&&zivoAuthUser)email.textContent=zivoAuthUser.email||"Signed in";
-}
-function openAuthModal(){const modal=$("authModal");if(!modal)return;modal.classList.add("open");zivoAuthStatus("");renderZivoAuth();if(zivoAuthUser)loadZivoMemories(false)}
+function renderZivoAuth(){const title=$("authButtonTitle"),subtitle=$("authButtonSubtitle"),avatar=$("authAvatar");if(title)title.textContent="Profile & memories";if(subtitle)subtitle.textContent="Saved on this device";if(avatar)avatar.textContent="Z"}
+function openAuthModal(){const modal=$("authModal");if(!modal)return;modal.classList.add("open");zivoAuthStatus("");loadZivoMemories(false)}
 function closeAuthModal(){$("authModal")?.classList.remove("open")}
-async function signUpZivo(){
- if(!zivoSupabase){zivoAuthStatus("Account service is still loading. Refresh and try again.");return}
- const email=$("authEmail").value.trim(),password=$("authPassword").value;
- if(!email||password.length<8){zivoAuthStatus("Enter a valid email and a password with at least 8 characters.");return}
- zivoAuthStatus("Creating your account…");const {data,error}=await zivoSupabase.auth.signUp({email,password,options:{emailRedirectTo:location.origin}});
- if(error){zivoAuthStatus(error.message);return}zivoAuthStatus(data.session?"Account created and signed in.":"Account created. Check your email to confirm it, then sign in.");
-}
-async function signInZivo(){
- if(!zivoSupabase){zivoAuthStatus("Account service is still loading. Refresh and try again.");return}
- const email=$("authEmail").value.trim(),password=$("authPassword").value;if(!email||!password){zivoAuthStatus("Enter your email and password.");return}
- zivoAuthStatus("Signing in…");const {error}=await zivoSupabase.auth.signInWithPassword({email,password});zivoAuthStatus(error?error.message:"Signed in successfully.");
-}
-async function signOutZivo(){if(!zivoSupabase)return;const {error}=await zivoSupabase.auth.signOut();zivoAuthStatus(error?error.message:"Signed out.")}
 function memoryIntentContent(text){
- let value=String(text||"").trim();if(!/\b(remember|save this|keep this in mind|don't forget|do not forget)\b/i.test(value))return "";
- value=value.replace(/\b(?:please\s+)?remember\s+(?:these details|this|that|it)\s+(?:for|in)\s+(?:this|our)\s+conversation\b[.!?]?/ig,"");
- value=value.replace(/\b(?:please\s+)?remember\s+(?:these details|this|that)\b[.!?]?/ig,"");
- value=value.replace(/^\s*(?:please\s+)?remember\s+(?=(?:my|i\s|we\s|the\s|that\s|our\s))/i,"");
- value=value.replace(/\b(?:please\s+)?(?:save this|keep this in mind|don't forget|do not forget)\b[.!?]?/ig,"");
- return value.replace(/\s+/g," ").trim().slice(0,1800);
+ let value=String(text||"").trim();if(!/\\b(remember|save this|keep this in mind|don't forget|do not forget)\\b/i.test(value))return "";
+ value=value.replace(/\\b(?:please\\s+)?remember\\s+(?:these details|this|that|it)\\s+(?:for|in)\\s+(?:this|our)\\s+conversation\\b[.!?]?/ig,"");
+ value=value.replace(/\\b(?:please\\s+)?remember\\s+(?:these details|this|that)\\b[.!?]?/ig,"");
+ value=value.replace(/^\\s*(?:please\\s+)?remember\\s+(?=(?:my|i\\s|we\\s|the\\s|that\\s|our\\s))/i,"");
+ value=value.replace(/\\b(?:please\\s+)?(?:save this|keep this in mind|don't forget|do not forget)\\b[.!?]?/ig,"");
+ return value.replace(/\\s+/g," ").trim().slice(0,1800);
 }
 async function saveZivoMemoryFromMessage(text){
- if(zivoIncognitoActive||!zivoSupabase||!zivoAuthUser)return;const content=memoryIntentContent(text);if(!content||content.length<3)return;
- const {data,error}=await zivoSupabase.from("user_memories").select("id").eq("user_id",zivoAuthUser.id).eq("content",content).limit(1);
- if(error){console.warn("Could not check existing ZIVO memory:",error);return}if(data?.length)return;
- const {error:insertError}=await zivoSupabase.from("user_memories").insert({user_id:zivoAuthUser.id,content});
- if(insertError){console.warn("Could not save ZIVO memory:",insertError);return}zivoMemoryCache.unshift({content});zivoMemoryCache=zivoMemoryCache.slice(0,30);renderZivoMemoryList();
+ if(zivoIncognitoActive)return;const content=memoryIntentContent(text);if(!content||content.length<3)return;
+ const memories=await loadZivoMemories(false);if(memories.some(m=>m.content.toLowerCase()===content.toLowerCase()))return;
+ const id="memory-"+(crypto.randomUUID?crypto.randomUUID():Date.now()+"-"+Math.random().toString(36).slice(2,8));
+ memories.unshift({id,content,createdAt:new Date().toISOString()});zivoMemoryCache=memories.slice(0,30);
+ try{localStorage.setItem("zivoLocalMemories",JSON.stringify(zivoMemoryCache));renderZivoMemoryList()}catch(error){console.warn("ZIVO could not save this memory locally:",error);zivoAuthStatus("Browser storage is full. This memory was not saved.")}
 }
 async function loadZivoMemories(showStatus){
- if(!zivoSupabase||!zivoAuthUser)return [];const {data,error}=await zivoSupabase.from("user_memories").select("id,content,created_at").eq("user_id",zivoAuthUser.id).order("created_at",{ascending:false}).limit(30);
- if(error){if(showStatus)zivoAuthStatus("Could not load memories: "+error.message);console.warn("Could not load ZIVO memories:",error);return []}
- zivoMemoryCache=data||[];renderZivoMemoryList();if(showStatus)zivoAuthStatus(zivoMemoryCache.length+" saved memories loaded.");return zivoMemoryCache;
+ try{const stored=JSON.parse(localStorage.getItem("zivoLocalMemories")||"[]");zivoMemoryCache=Array.isArray(stored)?stored.filter(m=>m&&typeof m.id==="string"&&typeof m.content==="string").slice(0,30):[]}
+ catch(error){console.warn("ZIVO local memories could not be read:",error);zivoMemoryCache=[]}
+ renderZivoMemoryList();if(showStatus)zivoAuthStatus(zivoMemoryCache.length+" saved memories on this device.");return zivoMemoryCache;
 }
 function renderZivoMemoryList(){
- const list=$("authMemoryList");if(!list)return;if(!zivoAuthUser){list.innerHTML='<p style="color:#aaa;font-size:12px">Sign in to use saved memories.</p>';return}
- if(!zivoMemoryCache.length){list.innerHTML='<p style="color:#aaa;font-size:12px">No saved memories yet. Tell ZIVO: “Remember that my favourite colour is blue.”</p>';return}
- list.innerHTML=zivoMemoryCache.map(m=>'<div class="auth-memory-item"><span>'+zivoSafeText(m.content)+'</span><button type="button" data-memory-id="'+zivoSafeText(m.id)+'" onclick="deleteZivoMemory(this.dataset.memoryId)">Delete</button></div>').join("");
+ const list=$("authMemoryList");if(!list)return;list.replaceChildren();
+ if(!zivoMemoryCache.length){list.textContent="No saved memories yet. Tell ZIVO: ‘Remember that I prefer short, clear answers.’";return}
+ zivoMemoryCache.forEach(memory=>{const row=document.createElement("div");row.className="auth-memory-item";const content=document.createElement("span"),remove=document.createElement("button");content.textContent=memory.content;remove.type="button";remove.textContent="Delete";remove.addEventListener("click",()=>deleteZivoMemory(memory.id));row.append(content,remove);list.append(row)});
 }
 async function deleteZivoMemory(id){
- if(!zivoSupabase||!zivoAuthUser||!id)return;const {error}=await zivoSupabase.from("user_memories").delete().eq("id",id).eq("user_id",zivoAuthUser.id);
- if(error){zivoAuthStatus("Could not delete memory: "+error.message);return}zivoMemoryCache=zivoMemoryCache.filter(m=>m.id!==id);renderZivoMemoryList();zivoAuthStatus("Memory deleted.");
+ if(!id)return;zivoMemoryCache=(await loadZivoMemories(false)).filter(m=>m.id!==id);
+ try{localStorage.setItem("zivoLocalMemories",JSON.stringify(zivoMemoryCache));renderZivoMemoryList();zivoAuthStatus("Memory deleted from this device.")}
+ catch(error){zivoAuthStatus("Could not update local memories: "+String(error.message||error))}
 }
 async function addZivoMemoryContext(apiMessages){
- if(zivoIncognitoActive||!zivoSupabase||!zivoAuthUser||!apiMessages.length)return;const memories=await loadZivoMemories(false);if(!memories.length)return;
- const context="SAVED USER MEMORIES (private facts the user explicitly asked ZIVO to remember). Use these only when relevant. Do not claim to remember anything not listed here:\n"+memories.map(m=>"- "+m.content).join("\n");
+ if(zivoIncognitoActive||!apiMessages.length)return;const memories=await loadZivoMemories(false);if(!memories.length)return;
+ const context="SAVED USER MEMORIES (facts the user explicitly asked ZIVO to remember, stored on this device). Use only when relevant. Do not claim to remember anything not listed here:\\n"+memories.map(m=>"- "+m.content).join("\\n");
  const last=apiMessages[apiMessages.length-1];if(!last||last.role!=="user")return;
- if(typeof last.content==="string")last.content=context+"\n\nCURRENT MESSAGE:\n"+last.content;else if(Array.isArray(last.content))last.content.unshift({type:"text",text:context});
+ if(typeof last.content==="string")last.content=context+"\\n\\nCURRENT MESSAGE:\\n"+last.content;else if(Array.isArray(last.content))last.content.unshift({type:"text",text:context});
 }
-
 const ZIVO_PLANS=[
 {id:"free",name:"Free",tag:"ESSENTIAL",desc:"Essential AI for everyday tasks",features:["chat","history","basic_files"]},
 {id:"go",name:"Go",tag:"PRODUCTIVITY",desc:"A smoother everyday productivity workspace",features:["chat","history","basic_files","research"]},
