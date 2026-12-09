@@ -537,3 +537,19 @@ test("image generation command converts its prompt into the working image reques
  assert.match(html,/if\(cmd==="@imagegen"\)\{forceImage=true/);
  assert.match(html,/text:forceImage\?"Create an image of "\+cleaned:cleaned/);
 });
+
+
+test("chat prompt requires impartial AI comparisons and accurate explanations",async()=>{
+ let system="";
+ const {response}=await postChat({messages:[{role:"user",content:"Which is better, ZIVO or ChatGPT?"}]},async(_model,input)=>{
+  system=input.messages[0].content;
+  return {choices:[{message:{content:"It depends on the task and the evidence available."}}]};
+ });
+ assert.equal(response.status,200);
+ assert.match(system,/strictly impartial/);
+ assert.match(system,/never claim ZIVO is more accurate/);
+ assert.match(system,/Distinguish the ZIVO application from the underlying AI model and provider/);
+ assert.match(system,/do not invent model architecture, training data, benchmarks, or integrations/);
+ assert.match(system,/Answer questions about profanity directly and accurately/);
+ assert.match(system,/Avoid repetitive filler/);
+});
