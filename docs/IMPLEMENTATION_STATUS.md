@@ -47,3 +47,18 @@
 - [ ] Verify API rate limits, validation and safe errors.
 - [ ] Verify no secrets or private source files are exposed.
 - [ ] Verify all new features have tests and documentation.
+
+## Master upgrade execution — December 2026
+- Work is isolated on `zivo/master-upgrade-foundation`; `main` and the deployed Worker have not been changed.
+- Appearance controls now expose only Dark and Light; legacy saved `system` values resolve to Dark.
+- The standalone UI and Worker-embedded HTML are synchronized after the appearance update.
+- Added regression coverage for normal conversation persistence, active-chat restoration pointer, image-message display text, and Incognito exclusion from local history and IndexedDB backups.
+- Added a Node 22 GitHub Actions quality workflow running `npm run check` on pushes and pull requests.
+- The workflow run and full test suite have not yet been confirmed in this environment.
+
+## Next implementation gates
+1. Run the automated workflow and repair any real failures without weakening existing assertions.
+2. Verify normal chat save/restore, Incognito lifecycle, archive/delete, and storage quota behavior in a browser.
+3. Harden the Worker API boundary (request limits, abuse controls, safe errors, and provider failure behavior).
+4. Establish the native packaging build with a shared web frontend, Android via Capacitor, and desktop via Tauri; verify native API routing before claiming installable builds.
+5. Implement and verify Live Talk speech input/output; it is not production-complete yet.
