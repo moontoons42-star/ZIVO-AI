@@ -858,6 +858,7 @@ textarea,select,.studio-controls select,.prompt-row input){border-radius:var(--z
  </div></div>
  </div>
  <section class="dashboard-view" id="dashboardView">
+  <div class="zivo-dashboard-rotate-hint" role="note" aria-label="Landscape viewing recommendation"><span class="rotate-symbol" aria-hidden="true">↻</span><div><strong>Rotate your phone for the full dashboard</strong><small>Dashboard Studio is designed for landscape viewing. Turn your device sideways to see charts, filters and tables together.</small></div></div>
   <div class="dash-head"><div><h2>Dashboard workspace</h2><p>Explore your data, build reports and turn numbers into decisions.</p></div><div class="dash-actions"><button class="secondary" onclick="showChat()">← Back to chat</button><button class="primary" onclick="saveDashboard()">Save report</button></div></div>
   <div class="dash-card"><h3>Data source</h3><div class="data-toolbar"><label class="data-drop" for="file"><span class="drop-icon">↥</span><span><b>Upload your dataset</b><small>CSV, Excel or JSON · Select a file to start</small></span><input id="file" type="file" accept=".csv,.xlsx,.xls,.json" style="max-width:145px;font-size:11px"></label><div id="status">Waiting for a data file...</div></div></div>
   <div class="dash-card"><h3>Start from a template</h3><div class="template-grid">
@@ -1531,6 +1532,15 @@ else if(lang==="React"||lang==="TypeScript"){srcdoc=`<!doctype html><html><head>
  .quick-copy strong{font-size:11px}
 }
 
+
+/* Dashboard Studio: guide phone users into the intended landscape workspace. */
+.zivo-dashboard-rotate-hint{display:none;align-items:center;gap:13px;padding:14px 16px;margin:0 0 16px;border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--text)}
+.zivo-dashboard-rotate-hint .rotate-symbol{display:grid;place-items:center;flex:0 0 42px;width:42px;height:42px;border-radius:12px;background:var(--panel2);font-size:27px;color:var(--accent)}
+.zivo-dashboard-rotate-hint strong,.zivo-dashboard-rotate-hint small{display:block}
+.zivo-dashboard-rotate-hint strong{font-size:13px;margin-bottom:4px}
+.zivo-dashboard-rotate-hint small{font-size:11px;line-height:1.5;color:var(--muted)}
+@media(max-width:760px) and (orientation:portrait){.zivo-dashboard-rotate-hint{display:flex}.dashboard-view .dash-head{align-items:flex-start}.dashboard-view .dash-actions{width:100%}.dashboard-view .dash-actions button{flex:1}}
+@media(max-height:520px) and (orientation:landscape){.dashboard-view{height:calc(100dvh - 48px);overflow:auto}.dashboard-view .dash-head{padding-top:2px}}
 </style><script crossorigin src='https://unpkg.com/react@18/umd/react.development.js'><\/script><script crossorigin src='https://unpkg.com/react-dom@18/umd/react-dom.development.js'><\/script><script src='https://unpkg.com/@babel/standalone/babel.min.js'><\/script></head><body><div id='root'></div><script type='text/babel' data-presets='react,typescript'>try{${code}}catch(e){document.getElementById('root').textContent=e.stack||e}<\/script></body></html>`;}
  else if(lang==="Python"){frame.hidden=true;terminal.hidden=false;note.hidden=true;return;}
 else{setPreviewNote("Code generated successfully","A live browser preview is not available for "+lang+" in this workspace yet. You can view, edit, copy and download the complete code in the Code tab.");return;}
