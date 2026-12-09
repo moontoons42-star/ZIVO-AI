@@ -1710,7 +1710,7 @@ function clearZivoImageSession(){if(!confirm("Clear generated images cached for 
 
 
 const ZIVO_SETTINGS_GROUPS=[
- {id:"account",label:"Account",icon:"♙",terms:["Local profile","AI usage & cost management"]},
+ {id:"account",label:"Account",icon:"♙",terms:["Local profile","AI usage & cost management","About ZIVO AI"]},
  {id:"appearance",label:"Appearance",icon:"◐",terms:["Appearance","Workspace layout"]},
  {id:"personalization",label:"Personalization",icon:"✧",terms:["Personality","AI Personality Builder","Settings profiles & presets"]},
  {id:"chats",label:"Chats",icon:"▤",terms:["Chat preferences","Chat history & data","History and data"]},
@@ -1720,10 +1720,9 @@ const ZIVO_SETTINGS_GROUPS=[
  {id:"notifications",label:"Notifications",icon:"♧",terms:["Notifications","Announcements and promotions","Ads controls"]},
  {id:"workspace",label:"Workspace",icon:"▦",terms:["Workspace customisation","Automation & workflows","Local settings"]},
  {id:"dashboard",label:"Dashboard Studio",icon:"▥",terms:["Dashboard Studio"]},
- {id:"code",label:"Code Studio",icon:"⌘",terms:["Code Studio preferences"]},
+ {id:"code",label:"Code Studio",icon:"⌘",terms:["Code Studio preferences","Developer control panel"]},
  {id:"connected",label:"Connected Apps",icon:"⌁",terms:["AI connection","Connected Apps"]},
- {id:"accessibility",label:"Accessibility",icon:"◎",terms:["Accessibility","Advanced keyboard shortcuts","General preferences"]},
- {id:"about",label:"About & Support",icon:"ⓘ",terms:["About ZIVO AI","Developer control panel"]}
+ {id:"accessibility",label:"Accessibility",icon:"◎",terms:["Accessibility","Advanced keyboard shortcuts","General preferences"]}
 ];
 function zivoSettingsCard(title,html){const d=document.createElement("div");d.className="dash-card zivo-settings-extra-card";d.dataset.settingsTitle=title;d.innerHTML="<h3>"+title+"</h3>"+html;return d}
 function zivoEnsureSettingsCards(){
