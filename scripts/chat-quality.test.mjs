@@ -151,8 +151,17 @@ test("appearance settings expose only Dark and Light themes",async()=>{
 function extractWorkspaceFunction(source,name){
  const start=source.lastIndexOf("function "+name+"(");
  if(start<0)return "";
- const end=source.indexOf("\\n}",start);
- return end<0?"":source.slice(start,end+2);
+ if(name==="persistConversation"){
+  const end=source.indexOf("\\nfunction startZivoIncognito",start);
+  return end<0?"":source.slice(start,end);
+ }
+ if(name==="saveConversationsWithWorkspaceBackup"){
+  const end=source.indexOf("\\nsaveConversations=saveConversationsWithWorkspaceBackup;",start);
+  if(end<0)return "";
+  const close=source.lastIndexOf("\\n}",end);
+  return close<0?"":source.slice(start,close+2);
+ }
+ return "";
 }
 
 test("Incognito conversation persistence is blocked from local history and IndexedDB",async()=>{
