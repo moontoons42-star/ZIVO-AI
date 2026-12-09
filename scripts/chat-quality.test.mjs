@@ -490,3 +490,11 @@ test("Dashboard Studio renders dynamic chart, table, KPI and four-column modules
  assert.match(html,/type==="heatmap"/);assert.match(html,/type==="table"/);assert.match(html,/type==="kpi"/);assert.match(html,/type==="scatter"/);
  assert.match(html,/value="four"/);assert.match(html,/charts\[data-layout=four\]/);
 });
+
+
+test("System Default continuously follows OS theme while dashboard selector shows resolved Dark or Light",async()=>{
+ const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
+ assert.match(html,/prefers-color-scheme: dark/);
+ assert.match(html,/media\.addEventListener\("change",applySystemTheme\)/);
+ assert.match(html,/if\(dash\)dash\.value=resolved/);
+});
