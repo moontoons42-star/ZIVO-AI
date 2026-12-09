@@ -314,14 +314,14 @@ test("chat rejects JSON primitives and arrays as invalid request objects",async(
 });
 
 
-test("settings hub exposes the thirteen requested categories and maps existing modules",async()=>{
+test("settings hub exposes the fourteen agreed categories and maps existing modules",async()=>{
  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
  const source=html.match(/const ZIVO_SETTINGS_GROUPS=(\[[\s\S]*?\n\]);/)?.[1];
  assert.ok(source,"settings category registry must exist");
  const groups=runInNewContext("const groups="+source+";groups",{});
  assert.equal(JSON.stringify(groups.map(group=>group.id)),JSON.stringify([
   "account","appearance","personalization","chats","voice","privacy","files",
-  "notifications","workspace","dashboard","code","connected","accessibility"
+  "notifications","workspace","dashboard","code","connected","accessibility","about"
  ]));
  const start=html.indexOf('id="settingsView"'),end=html.indexOf("</section>",start);
  const staticTitles=[...html.slice(start,end).matchAll(/<div class="dash-card"><h3>([^<]+)<\/h3>/g)].map(match=>match[1]);
