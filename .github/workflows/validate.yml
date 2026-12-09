@@ -2,7 +2,8 @@ name: Validate ZIVO source
 
 on:
   push:
-    branches: [main, "feature/**"]
+    branches: [main, "feature/**", "settings/**", "zivo/**"]
+  workflow_dispatch:
   pull_request:
     branches: [main]
 
