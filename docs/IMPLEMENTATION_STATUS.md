@@ -53,6 +53,7 @@
 - Appearance controls now expose only Dark and Light; legacy saved `system` values resolve to Dark.
 - The standalone UI and Worker-embedded HTML are synchronized after the appearance update.
 - Added regression coverage for normal conversation persistence, active-chat restoration pointer, image-message display text, and Incognito exclusion from local history and IndexedDB backups.
+- Chat request bodies are now size-checked from the declared Content-Length and streamed byte count, with oversized streams cancelled before reaching Workers AI; a regression test covers early rejection.
 - Added a Node 22 GitHub Actions quality workflow running `npm run check` on pushes and pull requests.
 - The workflow run and full test suite have not yet been confirmed in this environment.
 
