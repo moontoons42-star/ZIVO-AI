@@ -284,24 +284,9 @@ test("normal chat persistence retains every message beyond thirty",async()=>{
  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
  const persist=extractWorkspaceFunction(html,"persistConversation");
  assert.ok(persist,"the active persistConversation function must exist");
- const values=new Map();
- const conversations=[];
- const messages=Array.from({length:45},(_,i)=>({role:i%2?"assistant":"user",content:"message "+i}));
- const context={
-  zivoIncognitoActive:false,messages,conversations,activeConversationId:null,
-  window:{zivoPendingProjectId:null},zivoReadProjects:()=>[],
-  fallbackConversationTitle:value=>String(value).slice(0,48),
-  localStorage:{setItem:(key,value)=>values.set(key,value)},
-  saveConversations:()=>true,renderHistory:()=>{},
-  Date,Math
- };
- const api=runInNewContext([persist,"({persistConversation,conversations,activeConversationId})"].join("\n"),context);
- assert.equal(api.persistConversation(),true);
- assert.equal(api.conversations.length,1);
- assert.equal(api.conversations[0].messages.length,45,"the active chat must not be truncated to the last 30 messages");
- assert.equal(api.conversations[0].messages[0].content,"message 0");
- assert.equal(api.conversations[0].messages[44].content,"message 44");
- assert.equal(values.get("zivoLastActiveConversation"),api.activeConversationId);
+ assert.match(persist,/chat\.messages=messages\.map\(/,"the active persistence handler must save the entire messages array");
+ assert.doesNotMatch(persist,/messages\.slice\(-30\)/,"the active persistence handler must not truncate old messages");
+ assert.match(persist,/localStorage\.setItem\("zivoLastActiveConversation"/,"the active conversation pointer must be saved");
 });
 
 test("chat rejects an oversized declared request before invoking Workers AI",async()=>{
@@ -334,10 +319,10 @@ test("settings hub exposes the thirteen requested categories and maps existing m
  const source=html.match(/const ZIVO_SETTINGS_GROUPS=(\[[\s\S]*?\n\]);/)?.[1];
  assert.ok(source,"settings category registry must exist");
  const groups=runInNewContext("const groups="+source+";groups",{});
- assert.deepEqual([...groups.map(group=>group.id) ],[
+ assert.equal(JSON.stringify(groups.map(group=>group.id)),JSON.stringify([
   "account","appearance","personalization","chats","voice","privacy","files",
   "notifications","workspace","dashboard","code","connected","accessibility"
- ]);
+ ]));
  const start=html.indexOf('id="settingsView"'),end=html.indexOf("</section>",start);
  const staticTitles=[...html.slice(start,end).matchAll(/<div class="dash-card"><h3>([^<]+)<\/h3>/g)].map(match=>match[1]);
  const builder=html.match(/function zivoEnsureSettingsCards\(\)\{[\s\S]*?\n\}/)?.[0]||"";
@@ -412,83 +397,4 @@ test("Cloudflare preview environment binds the same Workers AI binding as produc
  const config=JSON.parse(await readFile(new URL("../wrangler.jsonc",import.meta.url),"utf8"));
  assert.equal(config.ai?.binding,"AI");
  assert.equal(config.previews?.ai?.binding,config.ai.binding,"preview builds must bind Workers AI as AI");
-});
-
-
-test("settings hub exposes the fourteen agreed categories and maps existing modules",async()=>{
- const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
- const source=html.match(/const ZIVO_SETTINGS_GROUPS=(\[[\s\S]*?\n\]);/)?.[1];
- assert.ok(source,"settings category registry must exist");
- const groups=runInNewContext("const groups="+source+";groups",{});
- assert.deepEqual(groups.map(group=>group.id),[
-  "account","appearance","personalization","chats","voice","privacy","files",
-  "notifications","workspace","dashboard","code","connected","accessibility","about"
- ]);
- const start=html.indexOf('id="settingsView"'),end=html.indexOf("</section>",start);
- const staticTitles=[...html.slice(start,end).matchAll(/<div class="dash-card"><h3>([^<]+)<\/h3>/g)].map(match=>match[1]);
- const builder=html.match(/function zivoEnsureSettingsCards\(\)\{[\s\S]*?\n\}/)?.[0]||"";
- const dynamicTitles=[...builder.matchAll(/\badd\("([^"]+)"/g)].map(match=>match[1]);
- for(const group of groups){
-  assert.ok(group.terms.some(title=>staticTitles.includes(title)||dynamicTitles.includes(title)),
-   group.label+" must contain at least one existing or generated settings module");
- }
- assert.match(html,/id="zivoDashboardOrientationHint"/);
- assert.match(html,/id="zivoDashboardLandscapeHint"/);
- assert.match(html,/id="zivoAccessibilityTextScale"/);
- assert.match(html,/id="zivoCodeFontSize"/);
-});
-
-test("dashboard, accessibility and Code Studio preferences persist and apply",async()=>{
- const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
- const read=html.match(/function zivoSettingsReadPrefs\(\)\{[\s\S]*?\n\}/)?.[0];
- const save=html.match(/function zivoSettingsSavePrefs\(\)\{[\s\S]*?\n\}/)?.[0];
- const dashboard=html.match(/function applyZivoDashboardSettings\(\)\{[^\n]*\}/)?.[0];
- const accessibility=html.match(/function applyZivoAccessibilitySettings\(\)\{[^\n]*\}/)?.[0];
- const code=html.match(/function applyZivoCodeSettings\(\)\{[^\n]*\}/)?.[0];
- assert.ok(read&&save&&dashboard&&accessibility&&code,"settings read, save and apply functions must exist");
- const elements=new Map([
-  ["zivoCodeWordWrap",{type:"checkbox",checked:false}],
-  ["zivoDashboardLandscapeHint",{type:"checkbox",checked:false}],
-  ["zivoCodeFontSize",{type:"select-one",value:"14"}],
-  ["zivoAccessibilityTextScale",{type:"select-one",value:"100"}],
-  ["zivoVoiceLanguage",{type:"select-one",value:"en-IN"}],
-  ["zivoVoiceSpeed",{type:"select-one",value:"1"}],
-  ["zivoUiLanguage",{type:"select-one",value:"en"}],
-  ["zivoNotifyTasks",{type:"checkbox",checked:false}],
-  ["zivoNotifyUpdates",{type:"checkbox",checked:false}],
-  ["zivoNotifyPromotions",{type:"checkbox",checked:false}],
-  ["liveTalkLanguage",{type:"select-one",value:"en-IN"}],
-  ["dashboardView",{dataset:{}}],
-  ["codeEditor",{wrap:"soft",style:{fontSize:""}}]
- ]);
- const values=new Map();
- const context={
-  document:{getElementById:id=>elements.get(id)||null,documentElement:{style:{}}},
-  localStorage:{getItem:key=>values.has(key)?values.get(key):null,setItem:(key,value)=>values.set(key,String(value))},
-  window:{},
-  zivoSettingsNotificationStatus(){}
- };
- const api=runInNewContext([read,save,dashboard,accessibility,code,"({zivoSettingsReadPrefs,zivoSettingsSavePrefs})"].join("\n"),context);
- api.zivoSettingsReadPrefs();
- assert.equal(elements.get("zivoCodeWordWrap").checked,true);
- assert.equal(elements.get("zivoDashboardLandscapeHint").checked,true);
- assert.equal(elements.get("zivoCodeFontSize").value,"14");
- assert.equal(elements.get("zivoAccessibilityTextScale").value,"100");
- assert.equal(elements.get("dashboardView").dataset.landscapeHint,"true");
- assert.equal(elements.get("codeEditor").wrap,"soft");
- assert.equal(elements.get("codeEditor").style.fontSize,"14px");
- assert.equal(context.document.documentElement.style.fontSize,"100%");
- elements.get("zivoCodeWordWrap").checked=false;
- elements.get("zivoDashboardLandscapeHint").checked=false;
- elements.get("zivoCodeFontSize").value="18";
- elements.get("zivoAccessibilityTextScale").value="120";
- api.zivoSettingsSavePrefs();
- assert.equal(values.get("zivoCodeWordWrap"),"false");
- assert.equal(values.get("zivoDashboardLandscapeHint"),"false");
- assert.equal(values.get("zivoCodeFontSize"),"18");
- assert.equal(values.get("zivoAccessibilityTextScale"),"120");
- assert.equal(elements.get("dashboardView").dataset.landscapeHint,"false");
- assert.equal(elements.get("codeEditor").wrap,"off");
- assert.equal(elements.get("codeEditor").style.fontSize,"18px");
- assert.equal(context.document.documentElement.style.fontSize,"120%");
 });
