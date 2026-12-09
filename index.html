@@ -938,6 +938,7 @@ textarea,select,.studio-controls select,.prompt-row input){border-radius:var(--z
 <script>
 
 let messages=[],rows=[],headers=[],filtered=[],charts={},pendingAttachments=[],backendUrl=localStorage.getItem("zivoApiUrl")||location.origin;
+let zivoSupabase=null,zivoAuthUser=null,zivoMemoryCache=[];
 let zivoHistoryQuery=""; // Must exist before the initial renderHistory() call.
 window.addEventListener("DOMContentLoaded",()=>{if(window.pdfjsLib)pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"});
 let conversations=loadConversations(),activeConversationId=null;
@@ -1135,7 +1136,7 @@ async function sendMessage(){
  try{
   const apiMessages=messages.slice(-12).map(m=>({role:m.role,content:m.content}));
   if(!zivoIncognitoActive){const activeChat=conversations.find(c=>c.id===activeConversationId);if(activeChat?.projectId)await zivoAttachProjectFiles(apiMessages,activeChat.projectId);}
-  if(!zivoIncognitoActive){await saveZivoMemoryFromMessage(text);await addZivoMemoryContext(apiMessages);}
+  if(!zivoIncognitoActive){try{await saveZivoMemoryFromMessage(text);await addZivoMemoryContext(apiMessages);}catch(memoryError){console.warn("ZIVO saved-memory context is unavailable; continuing without it:",memoryError);}}
   // Send the most recently generated image with the user's follow-up so the vision model can actually inspect it.
    const lastGeneratedImage=zivoIncognitoActive?"":(sessionStorage.getItem("zivoLastImage:"+(activeConversationId||"new"))||"");
    const lastApiMessage=apiMessages.at(-1);
@@ -1584,7 +1585,7 @@ $("messageInput").addEventListener("keydown",handleCommandKeys);
 /* Supabase account and private cross-chat memory */
 const ZIVO_SUPABASE_URL="https://blrquyyiumnmrpeyisma.supabase.co";
 const ZIVO_SUPABASE_KEY="sb_publishable_K8Z-4_Xrc8OiubM_GSCjXg_QRnrdSVv";
-let zivoSupabase=null,zivoAuthUser=null,zivoMemoryCache=[];
+
 function zivoAuthStatus(message){const el=$("authStatus");if(el)el.textContent=message||""}
 function zivoSafeText(value){return String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]))}
 function initZivoAuth(){
