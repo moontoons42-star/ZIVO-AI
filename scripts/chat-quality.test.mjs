@@ -451,3 +451,16 @@ test("dashboard request rejects non-object payloads without calling the model",a
  const response=await worker.fetch(request,{AI:{run:async()=>{calls++;return {};}}});
  assert.equal(response.status,400);assert.equal(calls,0);
 });
+
+
+test("ZIVO appearance and dashboard charts use Dark/Light with no purple palette",async()=>{
+ const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
+ const dashTheme=html.match(/<select id="dashTheme"[\\s\\S]*?<\\/select>/)?.[0]||"";
+ assert.ok(dashTheme,"dashboard theme selector must exist");
+ assert.match(dashTheme,/value="black"/);
+ assert.match(dashTheme,/value="white"/);
+ assert.doesNotMatch(dashTheme,/system/i);
+ assert.match(html,/#4f83cc/i,"steel-blue chart accent must be present");
+ assert.doesNotMatch(html,/#(?:8b5cf6|a78bfa|7c3aed|9b7cff|7656dc|d8c9ff)/i,"purple accent colors must not remain");
+ assert.doesNotMatch(html,/155,\\s*124,\\s*255|139,\\s*92,\\s*246/,"purple RGB accents must not remain");
+});
