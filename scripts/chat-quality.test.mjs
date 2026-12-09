@@ -297,11 +297,11 @@ test("normal chat persistence retains every message beyond thirty",async()=>{
  };
  const api=runInNewContext([persist,"({persistConversation})"].join("\n"),context);
  assert.equal(api.persistConversation(),true);
- assert.equal(conversations.length,1);
- assert.equal(conversations[0].messages.length,45,"the active chat must not be truncated to the last 30 messages");
- assert.equal(conversations[0].messages[0].content,"message 0");
- assert.equal(conversations[0].messages[44].content,"message 44");
- assert.equal(values.get("zivoLastActiveConversation"),context.activeConversationId);
+ assert.equal(api.conversations.length,1);
+ assert.equal(api.conversations[0].messages.length,45,"the active chat must not be truncated to the last 30 messages");
+ assert.equal(api.conversations[0].messages[0].content,"message 0");
+ assert.equal(api.conversations[0].messages[44].content,"message 44");
+ assert.equal(values.get("zivoLastActiveConversation"),api.activeConversationId);
 });
 
 test("chat rejects an oversized declared request before invoking Workers AI",async()=>{
@@ -329,14 +329,14 @@ test("chat rejects JSON primitives and arrays as invalid request objects",async(
 });
 
 
-test("settings hub exposes the fourteen agreed categories and maps existing modules",async()=>{
+test("settings hub exposes the thirteen requested categories and maps existing modules",async()=>{
  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
  const source=html.match(/const ZIVO_SETTINGS_GROUPS=(\[[\s\S]*?\n\]);/)?.[1];
  assert.ok(source,"settings category registry must exist");
  const groups=runInNewContext("const groups="+source+";groups",{});
- assert.deepEqual(groups.map(group=>group.id),[
+ assert.deepEqual([...groups.map(group=>group.id) ],[
   "account","appearance","personalization","chats","voice","privacy","files",
-  "notifications","workspace","dashboard","code","connected","accessibility","about"
+  "notifications","workspace","dashboard","code","connected","accessibility"
  ]);
  const start=html.indexOf('id="settingsView"'),end=html.indexOf("</section>",start);
  const staticTitles=[...html.slice(start,end).matchAll(/<div class="dash-card"><h3>([^<]+)<\/h3>/g)].map(match=>match[1]);
