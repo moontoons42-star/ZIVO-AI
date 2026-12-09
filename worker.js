@@ -107,6 +107,21 @@ async function chat(request,env){
   return json({error:"ZIVO could not process this chat request. Please try again."},500);
  }
 }
+async function createRealtimeSession(request,env){
+ if(!env.OPENAI_API_KEY)return json({error:"Provider-backed Live Talk is disabled in the free-first setup. It requires an OPENAI_API_KEY Worker secret and usage-billed Realtime API access. Browser voice mode remains available."},503);
+ try{
+  const response=await fetch("https://api.openai.com/v1/realtime/client_secrets",{method:"POST",headers:{"Authorization":"Bearer "+env.OPENAI_API_KEY,"Content-Type":"application/json"},body:JSON.stringify({session:{type:"realtime",model:"gpt-realtime-2.1-mini",audio:{output:{voice:"marin"}}}})});
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok)return json({error:data?.error?.message||"The Realtime provider could not create a temporary session."},502);
+  const secret=data.value||data.client_secret?.value||data.client_secret;
+  if(typeof secret!=="string"||!secret)return json({error:"The Realtime provider returned no temporary client secret."},502);
+  return json({client_secret:secret,expires_at:data.expires_at||null,model:"gpt-realtime-2.1-mini"});
+ }catch(error){
+  console.error("ZIVO Realtime session creation failed",String(error?.message||error));
+  return json({error:"Provider-backed Live Talk could not start. Browser voice mode remains available."},502);
+ }
+}
+
 async function generateImage(request,env){
  try{
   if(!env.AI||typeof env.AI.run!=="function")return json({error:"Image generation is unavailable because Workers AI is not configured."},503);
@@ -344,7 +359,7 @@ export default {
       return new Response(HOME_HTML, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
     }
     if (url.pathname === "/health" && request.method === "GET") {
-      return json({ status: "ok", service: APP_NAME, ai_configured: Boolean(env.AI || env.OPENAI_API_KEY) });
+      return json({ status: "ok", service: APP_NAME, ai_configured: Boolean(env.AI || env.OPENAI_API_KEY), realtime_configured: Boolean(env.OPENAI_API_KEY) });
     }
     if (url.pathname === "/api/chat" && request.method === "POST") return chat(request, env);
     if (url.pathname === "/api/realtime/session" && request.method === "POST") return typeof createRealtimeSession === "function" ? createRealtimeSession(request, env) : json({ error: "Live voice sessions are not configured yet." }, 501);
