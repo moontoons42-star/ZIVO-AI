@@ -101,8 +101,11 @@ async function chat(request,env){
 }
 async function generateTitle(request,env){
  try{
-  const body=await request.json();
-  const text=String(body?.text||"").trim().slice(0,1200);
+  const bounded=await readBoundedRequestText(request,16*1024);
+  if(bounded.tooLarge)return json({error:"The title request is too large."},413);
+  let body;try{body=JSON.parse(bounded.text)}catch{return json({error:"Invalid title request."},400)}
+  if(!body||typeof body!=="object"||Array.isArray(body))return json({error:"Invalid title request."},400);
+  const text=String(body.text||"").trim().slice(0,1200);
   if(!text)return json({title:"New conversation"});
   if(env.AI?.run){
    const result=await env.AI.run("@cf/meta/llama-3.3-70b-instruct-fp8-fast",{messages:[{role:"system",content:"Create a concise chat title of 2 to 6 words. Return only the title, with no quotes or punctuation at the end."},{role:"user",content:text}],max_tokens:40,temperature:0.2});
