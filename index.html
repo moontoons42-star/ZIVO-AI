@@ -773,6 +773,8 @@ textarea,select,.studio-controls select,.prompt-row input){border-radius:var(--z
  #zivoSettingsHub[data-mobile-view="content"] .zivo-settings-back{display:inline-flex}
  #zivoSettingsHub .zivo-settings-nav button{min-height:48px}
 }
+.zivo-dashboard-orientation-hint{display:none;margin:0 0 14px;padding:11px 14px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--text);font-size:13px}
+@media(max-width:760px) and (orientation:portrait){#dashboardView[data-landscape-hint="true"] .zivo-dashboard-orientation-hint{display:block}}
 </style>
 </head>
 <body>
@@ -888,6 +890,7 @@ textarea,select,.studio-controls select,.prompt-row input){border-radius:var(--z
  </div></div>
  </div>
  <section class="dashboard-view" id="dashboardView">
+  <div class="zivo-dashboard-orientation-hint" role="status">For the full dashboard canvas, rotate your device to landscape.</div>
   <div class="dash-head"><div><h2>Dashboard workspace</h2><p>Explore your data, build reports and turn numbers into decisions.</p></div><div class="dash-actions"><button class="secondary" onclick="showChat()">← Back to chat</button><button class="primary" onclick="saveDashboard()">Save report</button></div></div>
   <div class="dash-card"><h3>Data source</h3><div class="data-toolbar"><label class="data-drop" for="file"><span class="drop-icon">↥</span><span><b>Upload your dataset</b><small>CSV, Excel or JSON · Select a file to start</small></span><input id="file" type="file" accept=".csv,.xlsx,.xls,.json" style="max-width:145px;font-size:11px"></label><div id="status">Waiting for a data file...</div></div></div>
   <div class="dash-card"><h3>Start from a template</h3><div class="template-grid">
@@ -998,7 +1001,7 @@ function showPlugins(){zivoHideUtility();$("plansView").style.display="none";set
  });
 }
 function showChat(){const utility=document.getElementById("zivoUtilityView");if(utility)utility.style.display="none";$("plansView").style.display="none";setActiveWorkspace("chat");$("chatView").classList.remove("hidden");$("chatView").style.display="flex";$("dashboardView").style.display="none";$("dashboardView").classList.add("hidden");$("settingsView").classList.add("hidden");$("codeView").style.display="none";$("pluginsView").style.display="none";toggleSidebarIfMobile()}
-function showDashboard(){zivoHideUtility();$("plansView").style.display="none";setActiveWorkspace("dashboard");$("chatView").style.display="none";$("dashboardView").classList.remove("hidden");$("dashboardView").style.display="block";$("settingsView").classList.add("hidden");$("codeView").style.display="none";$("pluginsView").style.display="none";toggleSidebarIfMobile()}
+function showDashboard(){zivoHideUtility();$("plansView").style.display="none";setActiveWorkspace("dashboard");$("chatView").style.display="none";$("dashboardView").classList.remove("hidden");$("dashboardView").style.display="block";$("settingsView").classList.add("hidden");$("codeView").style.display="none";$("pluginsView").style.display="none";applyZivoDashboardSettings();toggleSidebarIfMobile()}
 function showSettings(){zivoHideUtility();ensureZivoSettingsExtra();zivoBuildSettingsHub();refreshZivoStorage();$("plansView").style.display="none";setActiveWorkspace("settings");$("chatView").style.display="none";$("dashboardView").classList.add("hidden");$("dashboardView").style.display="none";$("settingsView").classList.remove("hidden");$("settingsView").style.display="block";$("codeView").style.display="none";$("pluginsView").style.display="none";loadSettings();renderZivoSettingsModules();checkZivoSecurity();toggleSidebarIfMobile()}
 function toggleSidebarIfMobile(){if(innerWidth<=760){$("sidebar").classList.remove("open");$("overlay").classList.remove("show")}}
 function newChat(){if(zivoIncognitoActive){endZivoIncognito(false);return;}persistConversation();localStorage.removeItem("zivoLastActiveConversation");messages=[];activeConversationId=null;$("chatArea").innerHTML="";$("chatArea").style.display="none";$("welcome").style.display="flex";$("messageInput").value="";resizeInput($("messageInput"));updateComposerMode();showChat();renderHistory()}
@@ -1424,7 +1427,7 @@ function loadPersonalitySettings(){let settings={};try{settings=JSON.parse(local
 function loadSettings(){const theme=localStorage.getItem("zivoTheme")||localStorage.getItem("zivoDashTheme")||"system";changeAppTheme(theme);$("enterToSendSetting").checked=localStorage.getItem("zivoEnterToSend")!=="false";$("autoSaveSetting").checked=localStorage.getItem("zivoAutoSave")!=="false";$("reduceMotionSetting").checked=localStorage.getItem("zivoReduceMotion")==="true";$("responseStyleSetting").value=localStorage.getItem("zivoResponseStyle")||"balanced";loadPersonalitySettings();$("compactModeSetting").checked=localStorage.getItem("zivoCompactMode")==="true";document.documentElement.classList.toggle("reduce-motion",$("reduceMotionSetting").checked);document.documentElement.classList.toggle("compact-mode",$("compactModeSetting").checked)}
 function exportChatHistory(){try{const data=JSON.stringify({product:"ZIVO AI",exportedAt:new Date().toISOString(),conversations},null,2);const url=URL.createObjectURL(new Blob([data],{type:"application/json"}));const a=document.createElement("a");a.href=url;a.download="zivo-chat-backup.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}catch(e){alert("Could not export chat backup: "+e.message)}}
 function clearChatHistory(){if(!conversations.length){alert("There are no saved chats to delete.");return}if(!confirm("Delete all saved chats from this device? This cannot be undone."))return;conversations=[];messages=[];activeConversationId=null;localStorage.removeItem("zivoConversations");$("chatArea").innerHTML="";$("chatArea").style.display="none";$("welcome").style.display="flex";renderHistory();alert("All saved chats have been deleted.")}
-async function testApi(){try{const r=await fetch(backendUrl+"/health");const d=await r.json();$("apiStatus").textContent=r.ok?"Connected: "+d.service:"Connection failed";}catch(e){$("apiStatus").textContent="Connection failed: "+e.message}}
+async function testApi(){const setStatus=value=>["apiStatus","zivoConnectedAppsStatus"].forEach(id=>{const el=$(id);if(el)el.textContent=value});try{const r=await fetch(backendUrl+"/health");const d=await r.json();setStatus(r.ok?"Connected: "+d.service:"Connection failed");}catch(e){setStatus("Connection failed: "+e.message)}}
 
 
 
@@ -1463,7 +1466,7 @@ function handleZivoShortcuts(e){if(localStorage.getItem("zivoShortcutsEnabled")=
 function renderZivoSettingsModules(){zivoOptions("zivoPersonalitySelect",zivoReadJson("zivoPersonalityProfiles",[]),localStorage.getItem("zivoActivePersonality"),"Professional Assistant (default)");zivoOptions("zivoWorkflowSelect",zivoReadJson("zivoWorkflowDrafts",[]),"","Select workflow");zivoOptions("zivoProfileSelect",zivoReadJson("zivoSettingsProfiles",[]),"","Select profile");const u=zivoReadJson("zivoUsageLocal",{count:0});if($("zivoUsageCount"))$("zivoUsageCount").textContent=String(Number(u.count)||0);if($("zivoUsageUpdated"))$("zivoUsageUpdated").textContent=u.updatedAt?"Last counted: "+new Date(u.updatedAt).toLocaleString()+". Provider charges and quotas are separate.":"No successful requests counted yet.";if($("zivoWorkspaceName"))$("zivoWorkspaceName").value=localStorage.getItem("zivoWorkspaceName")||"ZIVO Workspace";if($("zivoWorkspaceDescription"))$("zivoWorkspaceDescription").value=localStorage.getItem("zivoWorkspaceDescription")||"A professional AI workspace";if($("zivoShortcutsEnabled"))$("zivoShortcutsEnabled").checked=localStorage.getItem("zivoShortcutsEnabled")!=="false";if($("zivoSecurityAuditList"))loadZivoSecurityAudit();const l=$("zivoShortcutList");if(l){l.innerHTML="";ZIVO_SHORTCUTS.forEach(x=>{const d=document.createElement("div");d.className="shortcut-row";const a=document.createElement("span"),k=document.createElement("kbd");a.textContent=x.label;k.textContent=x.key;d.append(a,k);l.append(d)})}if($("zivoAccountStatus"))$("zivoAccountStatus").textContent="Local profile · this device only"}
 document.addEventListener("keydown",handleZivoShortcuts);
 
-function showCodeStudio(){zivoHideUtility();$("plansView").style.display="none";setActiveWorkspace("code"); $("chatView").style.display="none";$("dashboardView").classList.add("hidden");$("dashboardView").style.display="none";$("settingsView").classList.add("hidden");$("settingsView").style.display="none";$("pluginsView").style.display="none";$("codeView").style.display="block";toggleSidebarIfMobile(); }
+function showCodeStudio(){zivoHideUtility();$("plansView").style.display="none";setActiveWorkspace("code"); $("chatView").style.display="none";$("dashboardView").classList.add("hidden");$("dashboardView").style.display="none";$("settingsView").classList.add("hidden");$("settingsView").style.display="none";$("pluginsView").style.display="none";$("codeView").style.display="block";applyZivoCodeSettings();toggleSidebarIfMobile(); }
 function clearCode(){ $("codeEditor").value="";$("codeOutput").value="";$("codePrompt").value="";$("codeResult").textContent="Editors cleared."; }
 function syncCodeFilename(){const name=$("codeFilename").value.trim()||"main.txt";$("codeFileLabel").textContent=name;const out=$("pcsOutputFilename");if(out&&out.textContent==="main.py")out.textContent=name;}
 $("codeFilename").addEventListener("input",syncCodeFilename);
@@ -1707,19 +1710,20 @@ function clearZivoImageSession(){if(!confirm("Clear generated images cached for 
 
 
 const ZIVO_SETTINGS_GROUPS=[
- {id:"account",label:"Account",icon:"♙",terms:["Account","Multi-account management","Account settings synchronisation"]},
- {id:"customize",label:"Customize ZIVO",icon:"✧",terms:["Appearance","Personality","AI Personality Builder","Settings profiles & presets","Workspace customisation"]},
- {id:"general",label:"General",icon:"⚙",terms:["Chat preferences","Workspace layout","General preferences"]},
- {id:"usage",label:"Usage and limits",icon:"▥",terms:["AI usage & cost management","Usage and limits"]},
- {id:"notifications",label:"Notifications",icon:"♧",terms:["Notifications"]},
+ {id:"account",label:"Account",icon:"♙",terms:["Local profile","AI usage & cost management"]},
+ {id:"appearance",label:"Appearance",icon:"◐",terms:["Appearance","Workspace layout"]},
+ {id:"personalization",label:"Personalization",icon:"✧",terms:["Personality","AI Personality Builder","Settings profiles & presets"]},
+ {id:"chats",label:"Chats",icon:"▤",terms:["Chat preferences","Chat history & data","History and data"]},
  {id:"voice",label:"Voice",icon:"♫",terms:["Voice","Voice preferences"]},
- {id:"safety",label:"Safety",icon:"⬡",terms:["Safety and responsible use"]},
- {id:"security",label:"Security and login",icon:"▣",terms:["Security & permissions","Security activity log"]},
- {id:"code",label:"Code Studio",icon:"⌘",terms:["Developer control panel","Code Studio preferences"]},
- {id:"storage",label:"Storage",icon:"▤",terms:["Storage","Storage and local data"]},
- {id:"privacy",label:"Privacy center",icon:"◈",terms:["Privacy center"]},
- {id:"history",label:"History and data",icon:"▣",terms:["History and data","Chat history & data","Backup & recovery centre"]},
- {id:"announcements",label:"Announcements and promotions",icon:"♢",terms:["Ads controls","Announcements and promotions"]}
+ {id:"privacy",label:"Privacy & Security",icon:"⬡",terms:["Safety and responsible use","Device security","Device activity","Privacy center"]},
+ {id:"files",label:"Files & Storage",icon:"▧",terms:["Storage","Storage and local data","Backup & recovery centre"]},
+ {id:"notifications",label:"Notifications",icon:"♧",terms:["Notifications","Announcements and promotions","Ads controls"]},
+ {id:"workspace",label:"Workspace",icon:"▦",terms:["Workspace customisation","Automation & workflows","Local settings"]},
+ {id:"dashboard",label:"Dashboard Studio",icon:"▥",terms:["Dashboard Studio"]},
+ {id:"code",label:"Code Studio",icon:"⌘",terms:["Code Studio preferences"]},
+ {id:"connected",label:"Connected Apps",icon:"⌁",terms:["AI connection","Connected Apps"]},
+ {id:"accessibility",label:"Accessibility",icon:"◎",terms:["Accessibility","Advanced keyboard shortcuts","General preferences"]},
+ {id:"about",label:"About & Support",icon:"ⓘ",terms:["About ZIVO AI","Developer control panel"]}
 ];
 function zivoSettingsCard(title,html){const d=document.createElement("div");d.className="dash-card zivo-settings-extra-card";d.dataset.settingsTitle=title;d.innerHTML="<h3>"+title+"</h3>"+html;return d}
 function zivoEnsureSettingsCards(){
@@ -1732,10 +1736,28 @@ function zivoEnsureSettingsCards(){
  add("Storage and local data",'<p id="zivoStorageSummary" class="setting-note">Calculating browser storage…</p><div class="prompt-row"><button class="secondary" onclick="refreshZivoStorage()">Refresh usage</button><button class="secondary" onclick="clearZivoImageSession()">Clear temporary image cache</button></div><p class="setting-note">Storage estimate covers this browser only; it does not measure provider-side storage.</p>');
  add("Announcements and promotions",'<p class="setting-note">Control optional ZIVO product announcement preferences on this device.</p><label class="setting-toggle"><input id="zivoNotifyPromotions" type="checkbox"> Allow product announcement notifications</label><p class="setting-note">ZIVO does not currently display third-party advertising.</p>');
  add("General preferences",'<p class="setting-note">Set language and interface behaviour for this browser.</p><label class="setting-label" for="zivoUiLanguage">INTERFACE LANGUAGE</label><select id="zivoUiLanguage" class="setting-input"><option value="en">English</option><option value="ta">தமிழ் (Tamil)</option><option value="hi">हिन्दी (Hindi)</option></select><p class="setting-note">The interface language selector stores your preference; complete translation coverage is not yet available.</p>');
- add("Code Studio preferences",'<p class="setting-note">Code Studio currently uses the editor defaults. The controls below are local preferences for future editor sessions.</p><label class="setting-toggle"><input id="zivoCodeWordWrap" type="checkbox"> Prefer word wrap</label><label class="setting-toggle"><input id="zivoCodeLineNumbers" type="checkbox" checked> Show line numbers preference</label>');
+ add("Dashboard Studio",'<p class="setting-note">Choose how the dashboard workspace behaves on a phone.</p><label class="setting-toggle"><input id="zivoDashboardLandscapeHint" type="checkbox" checked> Show a rotate-to-landscape hint in portrait mode</label><button class="secondary" type="button" onclick="showDashboard()">Open Dashboard Studio</button>');
+ add("Connected Apps",'<p class="setting-note">Manage available integrations and check the ZIVO AI service connection.</p><div class="prompt-row"><button class="secondary" type="button" onclick="showPlugins()">Manage integrations</button><button class="secondary" type="button" onclick="testApi()">Test AI connection</button></div><p id="zivoConnectedAppsStatus" class="setting-note">Integration availability depends on the connected services in this workspace.</p>');
+ add("Accessibility",'<p class="setting-note">Adjust the interface text scale. Reduced motion and keyboard shortcuts are available in the related settings below.</p><label class="setting-label" for="zivoAccessibilityTextScale">TEXT SIZE</label><select id="zivoAccessibilityTextScale" class="setting-input"><option value="90">Smaller · 90%</option><option value="100">Default · 100%</option><option value="110">Larger · 110%</option><option value="120">Largest · 120%</option></select>');
+ add("Code Studio preferences",'<p class="setting-note">Set the editor defaults used when Code Studio opens.</p><label class="setting-toggle"><input id="zivoCodeWordWrap" type="checkbox" checked> Wrap long lines</label><label class="setting-label" for="zivoCodeFontSize">EDITOR TEXT SIZE</label><select id="zivoCodeFontSize" class="setting-input"><option value="12">12 px</option><option value="14">14 px</option><option value="16">16 px</option><option value="18">18 px</option></select>');
 }
-function zivoSettingsReadPrefs(){const ids=["zivoNotifyTasks","zivoNotifyUpdates","zivoNotifyPromotions","zivoCodeWordWrap","zivoCodeLineNumbers"];ids.forEach(id=>{const e=document.getElementById(id);if(e)e.checked=localStorage.getItem(id)!=="false"&&localStorage.getItem(id)==="true" || (id==="zivoCodeLineNumbers"&&localStorage.getItem(id)!=="false")});["zivoVoiceLanguage","zivoVoiceSpeed","zivoUiLanguage"].forEach(id=>{const e=document.getElementById(id);if(e)e.value=localStorage.getItem(id)||({zivoVoiceLanguage:"en-IN",zivoVoiceSpeed:"1",zivoUiLanguage:"en"}[id])});}
-function zivoSettingsSavePrefs(){["zivoNotifyTasks","zivoNotifyUpdates","zivoNotifyPromotions","zivoCodeWordWrap","zivoCodeLineNumbers","zivoVoiceLanguage","zivoVoiceSpeed","zivoUiLanguage"].forEach(id=>{const e=document.getElementById(id);if(e)localStorage.setItem(id,e.type==="checkbox"?(e.checked?"true":"false"):e.value)});const enabled=["zivoNotifyTasks","zivoNotifyUpdates","zivoNotifyPromotions"].some(id=>document.getElementById(id)?.checked);if(enabled&&"Notification"in window&&Notification.permission==="default")Notification.requestPermission().then(zivoSettingsNotificationStatus);else zivoSettingsNotificationStatus();const lang=document.getElementById("liveTalkLanguage");if(lang&&document.getElementById("zivoVoiceLanguage"))lang.value=document.getElementById("zivoVoiceLanguage").value;}
+function zivoSettingsReadPrefs(){
+ const checks=["zivoNotifyTasks","zivoNotifyUpdates","zivoNotifyPromotions","zivoCodeWordWrap","zivoDashboardLandscapeHint"];
+ checks.forEach(id=>{const e=document.getElementById(id);if(e)e.checked=localStorage.getItem(id)==="true"||((id==="zivoCodeWordWrap"||id==="zivoDashboardLandscapeHint")&&localStorage.getItem(id)!=="false")});
+ const values={zivoVoiceLanguage:"en-IN",zivoVoiceSpeed:"1",zivoUiLanguage:"en",zivoCodeFontSize:"14",zivoAccessibilityTextScale:"100"};
+ Object.entries(values).forEach(([id,fallback])=>{const e=document.getElementById(id);if(e)e.value=localStorage.getItem(id)||fallback});
+ applyZivoDashboardSettings();applyZivoAccessibilitySettings();applyZivoCodeSettings();
+}
+function zivoSettingsSavePrefs(){
+ ["zivoNotifyTasks","zivoNotifyUpdates","zivoNotifyPromotions","zivoCodeWordWrap","zivoDashboardLandscapeHint","zivoVoiceLanguage","zivoVoiceSpeed","zivoUiLanguage","zivoCodeFontSize","zivoAccessibilityTextScale"].forEach(id=>{const e=document.getElementById(id);if(e)localStorage.setItem(id,e.type==="checkbox"?(e.checked?"true":"false"):e.value)});
+ const enabled=["zivoNotifyTasks","zivoNotifyUpdates","zivoNotifyPromotions"].some(id=>document.getElementById(id)?.checked);
+ if(enabled&&"Notification"in window&&Notification.permission==="default")Notification.requestPermission().then(zivoSettingsNotificationStatus);else zivoSettingsNotificationStatus();
+ const lang=document.getElementById("liveTalkLanguage");if(lang&&document.getElementById("zivoVoiceLanguage"))lang.value=document.getElementById("zivoVoiceLanguage").value;
+ applyZivoDashboardSettings();applyZivoAccessibilitySettings();applyZivoCodeSettings();
+}
+function applyZivoDashboardSettings(){const view=document.getElementById("dashboardView");if(view)view.dataset.landscapeHint=localStorage.getItem("zivoDashboardLandscapeHint")==="false"?"false":"true"}
+function applyZivoAccessibilitySettings(){const scale=Number(localStorage.getItem("zivoAccessibilityTextScale")||100);document.documentElement.style.fontSize=([90,100,110,120].includes(scale)?scale:100)+"%"}
+function applyZivoCodeSettings(){const editor=document.getElementById("codeEditor");if(!editor)return;editor.wrap=localStorage.getItem("zivoCodeWordWrap")==="false"?"off":"soft";const size=Number(localStorage.getItem("zivoCodeFontSize")||14);editor.style.fontSize=([12,14,16,18].includes(size)?size:14)+"px"}
 function zivoSettingsNotificationStatus(){const e=document.getElementById("zivoNotifyStatus");if(!e)return;const enabled=["zivoNotifyTasks","zivoNotifyUpdates","zivoNotifyPromotions"].some(id=>document.getElementById(id)?.checked);e.textContent=!enabled?"Notifications are off.":!("Notification"in window)?"Browser notifications are unsupported.":Notification.permission==="granted"?"Browser permission granted. Only notification types implemented by ZIVO can be delivered.":Notification.permission==="denied"?"Permission blocked in browser settings.":"Waiting for browser permission."}
 function zivoSelectSettingsGroup(group){const hub=document.getElementById("zivoSettingsHub"),search=document.getElementById("zivoSettingsSearch");if(search)search.value="";if(hub){hub.dataset.mobileView="content";hub.dataset.activeGroup=group||""}zivoSettingsFilter(group||"","");}
 function zivoSettingsBackToCategories(){const hub=document.getElementById("zivoSettingsHub"),search=document.getElementById("zivoSettingsSearch");if(search)search.value="";if(hub){hub.dataset.mobileView="categories";delete hub.dataset.activeGroup}zivoSettingsFilter("","");}
@@ -1749,7 +1771,7 @@ function zivoBuildSettingsHub(){
  ZIVO_SETTINGS_GROUPS.forEach(g=>{const b=document.createElement("button");b.type="button";b.dataset.zivoSettingGroup=g.id;b.textContent=g.icon+"  "+g.label;b.onclick=()=>zivoSelectSettingsGroup(g.id);nav.appendChild(b)});
  const main=hub.querySelector(".zivo-settings-main");[...root.querySelectorAll(".dash-card")].forEach(c=>main.appendChild(c));
  const search=document.getElementById("zivoSettingsSearch");search.addEventListener("input",()=>{const hub=document.getElementById("zivoSettingsHub");if(hub)hub.dataset.mobileView=search.value.trim()?"content":"categories";zivoSettingsFilter("",search.value)});
- root.querySelectorAll("input,select,textarea").forEach(e=>{if(e.id.startsWith("zivoNotify")||e.id.startsWith("zivoVoice")||e.id.startsWith("zivoCode")||e.id==="zivoUiLanguage")e.addEventListener("change",zivoSettingsSavePrefs)});
+ root.querySelectorAll("input,select,textarea").forEach(e=>{if(e.id.startsWith("zivoNotify")||e.id.startsWith("zivoVoice")||e.id.startsWith("zivoCode")||e.id.startsWith("zivoDashboard")||e.id.startsWith("zivoAccessibility")||e.id==="zivoUiLanguage")e.addEventListener("change",zivoSettingsSavePrefs)});
  zivoSettingsReadPrefs();zivoSettingsFilter("","");
 }
 function refreshZivoStorage(){const e=document.getElementById("zivoStorageSummary");if(!e)return;let n=0;for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i)||"";n+=(k.length+(localStorage.getItem(k)||"").length)*2}let count=0;for(let i=0;i<sessionStorage.length;i++)if((sessionStorage.key(i)||"").startsWith("zivoLastImage:"))count++;e.textContent="Approx. "+(n/1024).toFixed(1)+" KB in browser local storage · "+(conversations?.length||0)+" saved chats · "+count+" temporary image cache item(s).";}
