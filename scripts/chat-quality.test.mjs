@@ -529,3 +529,11 @@ test("base ZIVO system prompt forbids invented live web citations when no provid
  assert.match(source,/No live web search provider is connected in this ZIVO deployment/);
  assert.match(source,/do not invent citations or claim to browse/);
 });
+
+
+test("image generation command converts its prompt into the working image request flow",async()=>{
+ const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
+ assert.match(html,/let notice="",forceImage=false/);
+ assert.match(html,/if\(cmd==="@imagegen"\)\{forceImage=true/);
+ assert.match(html,/text:forceImage\?"Create an image of "\+cleaned:cleaned/);
+});
