@@ -130,14 +130,19 @@ test("explicit memory requests are stored locally and Incognito never writes the
 
 test("appearance settings expose only Dark and Light themes",async()=>{
  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
- const selectors=[...html.matchAll(new RegExp('<select id="(?:themeSetting|dashTheme)"[\\s\\S]*?<\\/select>','g'))].map(match=>match[0]);
- assert.equal(selectors.length,2,"both appearance selectors must remain available");
- for(const selector of selectors){
+ for(const id of ["themeSetting","dashTheme"]){
+  const start=html.indexOf('<select id="'+id+'"');
+  assert.ok(start>=0,id+" selector must exist");
+  const end=html.indexOf("</select>",start);
+  assert.ok(end>start,id+" selector must close");
+  const selector=html.slice(start,end);
   assert.ok(selector.includes('<option value="black">Dark</option><option value="white">Light</option>'));
   assert.ok(!selector.includes("System default")&&!selector.includes('value="system"'));
  }
- const themeFn=html.match(/function changeAppTheme\\(theme\\)\\{[^}]*\\}/)?.[0];
- assert.ok(themeFn,"the shared theme function must exist");
+ const themeStart=html.indexOf("function changeAppTheme(theme){");
+ const themeEnd=html.indexOf("function saveChatPreferences",themeStart);
+ assert.ok(themeStart>=0&&themeEnd>themeStart,"the shared theme function must exist");
+ const themeFn=html.slice(themeStart,themeEnd);
  assert.ok(themeFn.includes('theme==="white"?"white":"black"'));
  assert.ok(!html.includes('changeAppTheme("system")'));
 });
