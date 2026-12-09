@@ -165,6 +165,7 @@ function extractWorkspaceFunction(source,name){
 }
 
 test("Incognito conversation persistence is blocked from local history and IndexedDB",async()=>{
+ const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
  const persist=extractWorkspaceFunction(html,"persistConversation");
  const backup=extractWorkspaceFunction(html,"saveConversationsWithWorkspaceBackup");
  assert.ok(persist&&backup,"the active persistence functions must exist");
@@ -177,7 +178,7 @@ test("Incognito conversation persistence is blocked from local history and Index
   zivoDbPut:()=>{indexedDbWrites++;return Promise.resolve(true)},
   Date,console
  };
- const api=runInNewContext([persist,backup,"({persistConversation,saveConversationsWithWorkspaceBackup})"].join("\\n"),context);
+ const api=runInNewContext([persist,backup,"({persistConversation,saveConversationsWithWorkspaceBackup})"].join("\n"),context);
  assert.equal(api.persistConversation(),false,"Incognito must not persist the active conversation");
  assert.equal(api.saveConversationsWithWorkspaceBackup(),false,"Incognito must not create a durable backup");
  assert.equal(localSaveCalls,0,"Incognito must not write normal local history");
@@ -185,6 +186,7 @@ test("Incognito conversation persistence is blocked from local history and Index
 });
 
 test("normal chat persistence retains the complete message sequence and active chat pointer",async()=>{
+ const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
  const persist=extractWorkspaceFunction(html,"persistConversation");
  const backup=extractWorkspaceFunction(html,"saveConversationsWithWorkspaceBackup");
  assert.ok(persist&&backup,"the active persistence functions must exist");
