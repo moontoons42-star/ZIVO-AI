@@ -273,3 +273,12 @@ test("title endpoint rejects oversized requests before reading JSON or invoking 
  assert.match(data.error,/title request is too large/);
  assert.equal(modelCalls,0);
 });
+
+
+test("Dashboard Studio recommends landscape viewing on narrow portrait screens",async()=>{
+ const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
+ assert.match(html,/class="zivo-dashboard-rotate-hint" role="note"/);
+ assert.match(html,/Rotate your phone for the full dashboard/);
+ assert.match(html,/@media\(max-width:760px\) and \(orientation:portrait\)/);
+ assert.match(html,/@media\(max-height:520px\) and \(orientation:landscape\)/);
+});
