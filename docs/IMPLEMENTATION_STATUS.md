@@ -55,6 +55,8 @@
 - Added regression coverage for normal conversation persistence, active-chat restoration pointer, image-message display text, and Incognito exclusion from local history and IndexedDB backups.
 - Chat request bodies are now size-checked from the declared Content-Length and streamed byte count, with oversized streams cancelled before reaching Workers AI; a regression test covers early rejection.
 - Chat API JSON payloads are also checked for an object shape, returning a controlled 400 for primitives and arrays rather than an internal 500; regression coverage added.
+- The title-generation endpoint now applies a smaller 16 KiB streamed request limit and rejects malformed JSON shapes with controlled 400/413 responses; regression tests cover both cases.
+- Focused Worker runtime checks using mocked request/AI bindings exercised valid chat, invalid chat payload, oversized chat, invalid title payload, and oversized title paths; expected 200/400/413 statuses were observed. These are targeted harness checks, not a substitute for the full Node test suite or browser testing.
 - Added a Node 22 GitHub Actions quality workflow running `npm run check` on pushes and pull requests.
 - The workflow run and full test suite have not yet been confirmed in this environment.
 
