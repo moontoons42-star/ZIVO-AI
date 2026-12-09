@@ -237,3 +237,13 @@ test("chat rejects an oversized declared request before invoking Workers AI",asy
  assert.match(data.error,/request is too large/);
  assert.equal(modelCalls,0,"oversized requests must not reach the model provider");
 });
+
+test("chat rejects JSON primitives and arrays as invalid request objects",async()=>{
+ for(const payload of [null,[], "hello"]){
+  let modelCalls=0;
+  const {response,data}=await postChat(payload,async()=>{modelCalls++;return {choices:[{message:{content:"unexpected"}}]};});
+  assert.equal(response.status,400);
+  assert.match(data.error,/Invalid chat request/);
+  assert.equal(modelCalls,0,"invalid payloads must not reach Workers AI");
+ }
+});
