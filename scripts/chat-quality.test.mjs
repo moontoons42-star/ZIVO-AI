@@ -217,3 +217,27 @@ test("explicit memory requests are stored locally and Incognito never writes the
  saved=JSON.parse(values.get("zivoLocalMemories"));
  assert.equal(saved.length,1,"Incognito must not write to normal local memories");
 });
+
+test("settings navigation switches between mobile category list and selected category",async()=>{
+ const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
+ const select=html.match(/function zivoSelectSettingsGroup\\(group\\)\\{[^\\n]*\\}/)?.[0];
+ const back=html.match(/function zivoSettingsBackToCategories\\(\\)\\{[^\\n]*\\}/)?.[0];
+ assert.ok(select&&back,"mobile settings navigation handlers must exist");
+ assert.match(html,/#zivoSettingsHub\\[data-mobile-view="content"\\] \\.zivo-settings-nav\\{display:none!important\\}/);
+ assert.match(html,/#zivoSettingsHub\\[data-mobile-view="content"\\] \\.zivo-settings-main\\{display:block\\}/);
+ const hub={dataset:{}},search={value:""},calls=[];
+ const api=runInNewContext([select,back,"({zivoSelectSettingsGroup,zivoSettingsBackToCategories})"].join("\\n"),{
+  document:{getElementById:id=>id==="zivoSettingsHub"?hub:id==="zivoSettingsSearch"?search:null},
+  zivoSettingsFilter:(...args)=>calls.push(args)
+ });
+ api.zivoSelectSettingsGroup("voice");
+ assert.equal(hub.dataset.mobileView,"content");
+ assert.equal(hub.dataset.activeGroup,"voice");
+ assert.deepEqual(calls.at(-1),["voice",""]);
+ search.value="voice";
+ api.zivoSettingsBackToCategories();
+ assert.equal(hub.dataset.mobileView,"categories");
+ assert.equal("activeGroup" in hub.dataset,false);
+ assert.equal(search.value,"");
+ assert.deepEqual(calls.at(-1),["",""]);
+});
