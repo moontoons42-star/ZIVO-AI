@@ -247,3 +247,29 @@ test("chat rejects JSON primitives and arrays as invalid request objects",async(
   assert.equal(modelCalls,0,"invalid payloads must not reach Workers AI");
  }
 });
+
+test("title endpoint rejects invalid JSON shapes without invoking Workers AI",async()=>{
+ for(const payload of [null,[], "title"]){
+  let modelCalls=0;
+  const request=new Request("https://zivo.test/api/title",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(payload)});
+  const response=await worker.fetch(request,{AI:{run:async()=>{modelCalls++;return {response:"unexpected"};}}});
+  const data=await response.json();
+  assert.equal(response.status,400);
+  assert.match(data.error,/Invalid title request/);
+  assert.equal(modelCalls,0);
+ }
+});
+
+test("title endpoint rejects oversized requests before reading JSON or invoking Workers AI",async()=>{
+ let modelCalls=0;
+ const request=new Request("https://zivo.test/api/title",{
+  method:"POST",
+  headers:{"content-type":"application/json","content-length":String(16*1024+1)},
+  body:JSON.stringify({text:"short title"})
+ });
+ const response=await worker.fetch(request,{AI:{run:async()=>{modelCalls++;return {response:"unexpected"};}}});
+ const data=await response.json();
+ assert.equal(response.status,413);
+ assert.match(data.error,/title request is too large/);
+ assert.equal(modelCalls,0);
+});
