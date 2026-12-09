@@ -223,3 +223,17 @@ test("normal chat persistence retains the complete message sequence and active c
  await Promise.resolve();
  assert.equal(dbSnapshot.data[0].messages.length,4,"IndexedDB backup must preserve the complete conversation");
 });
+
+test("chat rejects an oversized declared request before invoking Workers AI",async()=>{
+ let modelCalls=0;
+ const request=new Request("https://zivo.test/api/chat",{
+  method:"POST",
+  headers:{"content-type":"application/json","content-length":String(24*1024*1024+1)},
+  body:JSON.stringify({messages:[{role:"user",content:"hello"}]})
+ });
+ const response=await worker.fetch(request,{AI:{run:async()=>{modelCalls++;return {choices:[{message:{content:"unexpected"}}]};}}});
+ const data=await response.json();
+ assert.equal(response.status,413);
+ assert.match(data.error,/request is too large/);
+ assert.equal(modelCalls,0,"oversized requests must not reach the model provider");
+});
