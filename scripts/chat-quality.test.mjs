@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import worker from "../worker.js";
 
 async function postChat(body, run){
@@ -57,8 +58,9 @@ test("Live Talk keeps its concise spoken-response contract",async()=>{
  });
  assert.equal(response.status,200);
  assert.match(call.input.messages[0].content,/natural spoken conversation/);
+ assert.match(call.input.messages[0].content,/1–2 short sentences/);
  assert.match(call.input.messages[0].content,/Current user time zone: Europe\/Berlin/);
- assert.equal(call.input.max_tokens,480);
+ assert.equal(call.input.max_tokens,220);
 });
 
 test("chat retries the fallback text model when the primary model fails",async()=>{
@@ -79,4 +81,13 @@ test("chat returns a controlled error when every model attempt fails",async()=>{
  const {response,data}=await postChat({messages:[{role:"user",content:"Test"}]},async()=>{throw new Error("provider unavailable");});
  assert.equal(response.status,502);
  assert.match(data.error,/could not complete this request/);
+});
+
+
+test("frontend initializes optional account state before chat handlers and never lets memory block chat",async()=>{
+ const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
+ const state=html.indexOf("let zivoSupabase=null,zivoAuthUser=null,zivoMemoryCache=[];");
+ const send=html.indexOf("async function sendMessage()");
+ assert.ok(state>=0&&state<send,"account integration state must initialize before sendMessage");
+ assert.match(html,/if\(!zivoIncognitoActive\)\{try\{await saveZivoMemoryFromMessage\(text\);await addZivoMemoryContext\(apiMessages\);\}catch\(memoryError\)/);
 });
