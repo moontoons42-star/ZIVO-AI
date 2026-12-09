@@ -762,6 +762,27 @@ textarea,select,.studio-controls select,.prompt-row input){border-radius:var(--z
  #toolsMenu>.voice-menu-row>.voice-language{width:126px!important;max-width:126px!important}
 }
 </style>
+<style id="zivo-adaptive-dashboard-studio">
+#dashboardView>.dash-head,#dashboardView>.dash-card,#dashboardView>.template-grid,#dashboardView>.studio-controls,#dashboardView>.prompt-row,#dashboardView>.zv-filter-panel,#dashboardView>#metrics,#dashboardView>.charts,#dashboardView>#savedDashboards,#dashboardView>#preview,#dashboardView>h3,#dashboardView>div[style]{display:none!important}
+#dashboardView{min-height:calc(100dvh - 64px);display:flex;flex-direction:column;align-items:stretch;justify-content:center;padding:28px!important;background:var(--bg)}
+.zivo-dashboard-studio{width:min(760px,100%);margin:auto;text-align:center;padding:32px 0}
+.zds-mark{width:46px;height:46px;margin:0 auto 22px;border-radius:15px;display:grid;place-items:center;background:linear-gradient(145deg,#e1e7ed,#8496a9);color:#10151b;font-size:23px;font-weight:850;box-shadow:0 8px 28px #0002}
+.zivo-dashboard-studio h2{font-size:clamp(25px,4vw,34px);letter-spacing:-.045em;margin:0 0 11px;font-weight:650}
+.zivo-dashboard-studio>p{max-width:560px;margin:0 auto 28px;color:var(--muted);font-size:14px;line-height:1.65}
+.zds-composer{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:15px;box-shadow:0 12px 38px #00000012;text-align:left}
+.zds-composer textarea{width:100%;min-height:100px;resize:vertical;background:transparent;border:0;outline:0;color:var(--text);font:inherit;font-size:15px;line-height:1.6;padding:4px 5px}
+.zds-composer textarea::placeholder{color:var(--muted)}
+.zds-composer-foot{display:flex;align-items:center;gap:10px;padding-top:12px;border-top:1px solid var(--line)}
+.zds-attach,.zds-generate{border:0;border-radius:999px;padding:10px 15px;font-size:13px;font-weight:650}
+.zds-attach{background:var(--panel2);color:var(--text)}
+.zds-composer-foot span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted);font-size:12px}
+.zds-generate{background:#dce3ea;color:#111820}
+.zds-examples{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin-top:18px}
+.zds-examples button{border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--muted);padding:8px 12px;font-size:11px}
+.zds-examples button:hover{border-color:var(--accent);color:var(--text)}
+#zds-status{min-height:22px;margin-top:14px;color:var(--muted);font-size:12px}
+@media(max-width:600px){#dashboardView{min-height:calc(100dvh - 58px);padding:18px!important}.zivo-dashboard-studio{padding:12px 0}.zds-composer{padding:12px}.zds-composer-foot{flex-wrap:wrap}.zds-composer-foot span{order:3;flex-basis:100%;padding-left:5px}.zds-generate{margin-left:auto}}
+</style>
 </head>
 <body>
 <div id="zivoSplash" role="status" aria-label="Loading ZIVO AI">
@@ -876,8 +897,28 @@ textarea,select,.studio-controls select,.prompt-row input){border-radius:var(--z
  </div></div>
  </div>
  <section class="dashboard-view" id="dashboardView">
+  <div class="zivo-dashboard-studio">
+  <div class="zds-mark">Z</div>
+  <h2>What dashboard would you like to create?</h2>
+  <p>Describe the outcome you need. ZIVO will design the layout, visualizations and analysis around your request.</p>
+  <div class="zds-composer">
+    <textarea id="zivoDashPrompt" rows="3" placeholder="Create a detailed operations dashboard for a logistics company…"></textarea>
+    <div class="zds-composer-foot">
+      <button type="button" class="zds-attach" onclick="document.getElementById('zivoDashFile').click()">＋ Add data</button>
+      <span id="zds-file-name">No file attached</span>
+      <button type="button" class="zds-generate" onclick="generate()">Create dashboard <span>↗</span></button>
+    </div>
+  </div>
+  <div class="zds-examples">
+    <button type="button" onclick="zivoDashboardPrompt('Create a board-level financial performance dashboard with cash flow, margin analysis, variance and forecast.')">Financial performance</button>
+    <button type="button" onclick="zivoDashboardPrompt('Create a hospital operations dashboard covering patient flow, capacity, wait times and clinical operations.')">Hospital operations</button>
+    <button type="button" onclick="zivoDashboardPrompt('Create a supply chain dashboard with inventory health, fulfilment, supplier performance and delivery risk.')">Supply chain</button>
+  </div>
+  <div id="zds-status" role="status" aria-live="polite"></div>
+  <input id="zivoDashFile" type="file" accept=".csv,.xlsx,.xls,.json" hidden>
+</div>
   <div class="dash-head"><div><h2>Dashboard workspace</h2><p>Explore your data, build reports and turn numbers into decisions.</p></div><div class="dash-actions"><button class="secondary" onclick="showChat()">← Back to chat</button><button class="primary" onclick="saveDashboard()">Save report</button></div></div>
-  <div class="dash-card"><h3>Data source</h3><div class="data-toolbar"><label class="data-drop" for="file"><span class="drop-icon">↥</span><span><b>Upload your dataset</b><small>CSV, Excel or JSON · Select a file to start</small></span><input id="file" type="file" accept=".csv,.xlsx,.xls,.json" style="max-width:145px;font-size:11px"></label><div id="status">Waiting for a data file...</div></div></div>
+  <div class="dash-card"><h3>Data source</h3><div class="data-toolbar"><label class="data-drop" for="file"><span class="drop-icon">↥</span><span><b>Upload your dataset</b><small>CSV, Excel or JSON · Select a file to start</small></span><input id="legacyFile" type="file" accept=".csv,.xlsx,.xls,.json" style="max-width:145px;font-size:11px"></label><div id="status">Waiting for a data file...</div></div></div>
   <div class="dash-card"><h3>Start from a template</h3><div class="template-grid">
    <button class="template-btn" onclick="useDashboardTemplate('sales')"><b>↗ Sales performance</b>Revenue, products and regions</button><button class="template-btn" onclick="useDashboardTemplate('finance')"><b>▤ Finance overview</b>Income, costs and profit</button><button class="template-btn" onclick="useDashboardTemplate('marketing')"><b>◎ Marketing analytics</b>Campaigns, leads and ROI</button><button class="template-btn" onclick="useDashboardTemplate('hr')"><b>♧ Workforce insights</b>People, teams and hiring</button><button class="template-btn" onclick="useDashboardTemplate('ecommerce')"><b>◇ E-commerce</b>Orders and customers</button><button class="template-btn" onclick="useDashboardTemplate('education')"><b>▣ Education</b>Scores and attendance</button><button class="template-btn" onclick="useDashboardTemplate('inventory')"><b>▦ Inventory control</b>Stock and supply</button><button class="template-btn" onclick="useDashboardTemplate('executive')"><b>⌑ Executive report</b>Business KPI overview</button>
   </div></div>
@@ -986,7 +1027,7 @@ function showPlugins(){zivoHideUtility();$("plansView").style.display="none";set
  });
 }
 function showChat(){const utility=document.getElementById("zivoUtilityView");if(utility)utility.style.display="none";$("plansView").style.display="none";setActiveWorkspace("chat");$("chatView").classList.remove("hidden");$("chatView").style.display="flex";$("dashboardView").style.display="none";$("dashboardView").classList.add("hidden");$("settingsView").classList.add("hidden");$("codeView").style.display="none";$("pluginsView").style.display="none";toggleSidebarIfMobile()}
-function showDashboard(){zivoHideUtility();$("plansView").style.display="none";setActiveWorkspace("dashboard");$("chatView").style.display="none";$("dashboardView").classList.remove("hidden");$("dashboardView").style.display="block";$("settingsView").classList.add("hidden");$("codeView").style.display="none";$("pluginsView").style.display="none";toggleSidebarIfMobile()}
+function showDashboard(){zivoHideUtility();$("plansView").style.display="none";setActiveWorkspace("dashboard");$("chatView").style.display="none";$("dashboardView").classList.remove("hidden");$("dashboardView").style.display="flex";$("settingsView").classList.add("hidden");$("codeView").style.display="none";$("pluginsView").style.display="none";toggleSidebarIfMobile()}
 function showSettings(){zivoHideUtility();ensureZivoSettingsExtra();zivoBuildSettingsHub();refreshZivoStorage();$("plansView").style.display="none";setActiveWorkspace("settings");$("chatView").style.display="none";$("dashboardView").classList.add("hidden");$("dashboardView").style.display="none";$("settingsView").classList.remove("hidden");$("settingsView").style.display="block";$("codeView").style.display="none";$("pluginsView").style.display="none";loadSettings();renderZivoSettingsModules();checkZivoSecurity();toggleSidebarIfMobile()}
 function toggleSidebarIfMobile(){if(innerWidth<=760){$("sidebar").classList.remove("open");$("overlay").classList.remove("show")}}
 function newChat(){if(zivoIncognitoActive){endZivoIncognito(false);return;}persistConversation();localStorage.removeItem("zivoLastActiveConversation");messages=[];activeConversationId=null;$("chatArea").innerHTML="";$("chatArea").style.display="none";$("welcome").style.display="flex";$("messageInput").value="";resizeInput($("messageInput"));updateComposerMode();showChat();renderHistory()}
@@ -1369,9 +1410,9 @@ async function toggleRealtimeTalk(){
  finally{button.disabled=false;}
 }
 
-function showFiles(){showDashboard();setTimeout(()=>$("file")?.click(),100)}
+function showFiles(){showDashboard();setTimeout(()=>$("zivoDashFile")?.click(),100)}
 function escapeHTML(v){return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-$("file").addEventListener("change",async e=>{const file=e.target.files[0];if(!file)return;try{const buffer=await file.arrayBuffer();let data;if(file.name.toLowerCase().endsWith(".json")){const parsed=JSON.parse(new TextDecoder().decode(buffer));data=Array.isArray(parsed)?parsed:parsed.data||parsed.records}else{const wb=XLSX.read(buffer,{type:"array"});data=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:null})}if(!Array.isArray(data)||!data.length)throw Error("No tabular records found.");rows=data;headers=Object.keys(rows[0]);filtered=rows;$("status").textContent="Loaded "+file.name+": "+rows.length+" rows and "+headers.length+" columns. Ready to analyze.";await generate()}catch(err){$("status").textContent="Upload error: "+err.message}});
+$("zivoDashFile").addEventListener("change",async e=>{const file=e.target.files[0];if(!file)return;try{const label=$("zds-file-name");if(label)label.textContent=file.name;const buffer=await file.arrayBuffer();let data;if(file.name.toLowerCase().endsWith(".json")){const parsed=JSON.parse(new TextDecoder().decode(buffer));data=Array.isArray(parsed)?parsed:parsed.data||parsed.records}else{const wb=XLSX.read(buffer,{type:"array"});data=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:null})}if(!Array.isArray(data)||!data.length)throw Error("No tabular records found.");rows=data;headers=Object.keys(rows[0]);filtered=rows;$("status").textContent="Loaded "+file.name+": "+rows.length+" rows and "+headers.length+" columns. Ready to analyze.";await generate()}catch(err){$("status").textContent="Upload error: "+err.message}});
 function numericColumns(data){return headers.filter(h=>data.some(r=>r[h]!==null&&r[h]!==""&&Number.isFinite(Number(r[h]))))}
 function categoryColumn(data){return headers.find(h=>!numericColumns(data).includes(h))}
 function aggregate(data,col){const result={};data.forEach(r=>{const k=String(r[col]??"Unknown");result[k]=(result[k]||0)+1});return Object.entries(result).sort((a,b)=>b[1]-a[1]).slice(0,12)}
@@ -1382,7 +1423,24 @@ function resetDashboardFilters(){if($("zv-category-value"))$("zv-category-value"
 function dashboardFilteredRows(){const field=$("zv-category-field")?.value||categoryColumn(rows)||headers[0],value=$("zv-category-value")?.value||"",query=String($("zv-row-search")?.value||"").trim().toLowerCase();return rows.filter(r=>(!value||String(r[field]??"Unknown")===value)&&(!query||headers.some(h=>String(r[h]??"").toLowerCase().includes(query))))}
 function makeChart(id,type,labels,values,categoryLabels){if(charts[id])charts[id].destroy();const styles=getComputedStyle(document.documentElement),tc=styles.getPropertyValue("--text").trim()||"#ddd",gc=styles.getPropertyValue("--line").trim()||"#444",colors=["#9b7cff","#36cdbb","#ffb86c","#ef78a8","#568cff","#a4df81","#f5c451","#55a6e8"];charts[id]=new Chart($(id),{type,data:{labels,datasets:[{label:"Value",data:values,backgroundColor:type==="line"?"rgba(155,124,255,.18)":colors,borderColor:type==="line"?"#9b7cff":colors,borderWidth:type==="line"?2:1,borderRadius:type==="bar"?6:0,tension:.35,fill:type==="line"}]},options:{responsive:true,maintainAspectRatio:true,plugins:{legend:{display:type==="doughnut",labels:{color:tc}},tooltip:{enabled:true}},scales:type==="doughnut"?{}:{x:{ticks:{color:tc,maxRotation:35},grid:{display:false}},y:{beginAtZero:true,ticks:{color:tc},grid:{color:gc}}},onClick:(e,els)=>{if(!els.length||!categoryLabels)return;const v=categoryLabels[els[0].index];if(v!==undefined){$("zv-category-value").value=String(v);renderInteractiveDashboard()}}}})}
 function renderInteractiveDashboard(){if(!rows.length)return;const data=dashboardFilteredRows(),field=$("zv-category-field")?.value||categoryColumn(rows)||headers[0],measure=$("zv-measure-field")?.value||numericColumns(rows)[0]||"",groups={};data.forEach(r=>{const k=String(r[field]??"Unknown");(groups[k]||(groups[k]=[])).push(r)});const entries=Object.entries(groups).sort((x,y)=>y[1].length-x[1].length).slice(0,12),labels=entries.map(x=>x[0]),counts=entries.map(x=>x[1].length),sums=entries.map(x=>measure?x[1].reduce((n,r)=>n+(Number.isFinite(dashboardNumber(r[measure]))?dashboardNumber(r[measure]):0),0):x[1].length),numbers=data.map(r=>measure?dashboardNumber(r[measure]):NaN).filter(Number.isFinite),total=numbers.reduce((x,y)=>x+y,0),avg=numbers.length?total/numbers.length:0,missing=data.reduce((n,r)=>n+headers.filter(h=>r[h]===null||r[h]==="").length,0);$("metrics").innerHTML=[["Filtered records",data.length.toLocaleString()],["Total "+(measure||"records"),measure?total.toLocaleString(undefined,{maximumFractionDigits:2}):data.length.toLocaleString()],["Average "+(measure||"per record"),measure?avg.toLocaleString(undefined,{maximumFractionDigits:2}):"—"],["Missing values",missing.toLocaleString()]].map(([x,y])=>'<div class="metric"><label>'+escapeHTML(x)+'</label><strong>'+escapeHTML(y)+'</strong></div>').join("");const selected=$("zv-category-value").value,query=$("zv-row-search").value;$("zv-active-filters").textContent=[selected?field+" = "+selected:"",query?'Search: "'+query+'"':""].filter(Boolean).join(" · ")||"No filters applied";$("chartTitle1").textContent="Records by "+field;$("chartTitle2").textContent=measure?measure+" by "+field:"Records by category";$("chartTitle3").textContent="Category distribution";$("chartTitle4").textContent=measure?"Value comparison by "+field:"Category comparison";makeChart("chart1","bar",labels,counts,labels);makeChart("chart2","bar",labels,sums,labels);makeChart("chart3","doughnut",labels,counts,labels);makeChart("chart4","line",labels,sums,labels);$("preview").innerHTML="<thead><tr>"+headers.map(h=>"<th>"+escapeHTML(h)+"</th>").join("")+"</tr></thead><tbody>"+data.slice(0,100).map(r=>"<tr>"+headers.map(h=>"<td>"+escapeHTML(r[h]??"")+"</td>").join("")+"</tr>").join("")+"</tbody>";$("status").textContent="Live dashboard · "+data.length.toLocaleString()+" matching records"}
-async function generate(){if(!rows.length){$("status").textContent="Upload a data file first.";return}updateDashboardFilterOptions();renderInteractiveDashboard();$("status").textContent="Interactive dashboard ready. Checking AI analysis…";try{const res=await fetch(backendUrl+"/api/dashboard",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({rows:rows.slice(0,5000),prompt:$("prompt").value||"Create a useful overview dashboard"})});const result=await res.json();if(!res.ok)throw Error(result.error||"HTTP "+res.status);$("status").textContent=result.ai_generated?"Live dashboard · AI analysis completed.":"Live dashboard · Local analytics active. "+(result.ai_error||"AI chart planning unavailable.");}catch(err){$("status").textContent="Live dashboard · Local analytics active. AI analysis unavailable: "+err.message}}
+function zivoDashboardPrompt(value){const field=$("zivoDashPrompt");if(field){field.value=value;field.focus()}}
+async function generate(){
+ const prompt=$("zivoDashPrompt")?.value.trim();
+ if(!prompt){$("zds-status").textContent="Describe the dashboard you want to create.";return}
+ const popup=window.open("about:blank","_blank");
+ if(!popup){$("zds-status").textContent="Allow pop-ups to open your generated dashboard in a new page.";return}
+ $("zds-status").textContent="Designing your dashboard…";
+ try{
+  const result=await window.ZivoDashboard.create({prompt,rows:rows.slice(0,5000),headers});
+  const id=crypto.randomUUID();
+  localStorage.setItem("zivoDashboardSession:"+id,JSON.stringify({prompt,rows:result.rows||rows.slice(0,5000),headers:result.headers||headers,spec:result.spec,createdAt:Date.now()}));
+  popup.location.href="/dashboard.html?id="+encodeURIComponent(id);
+  $("zds-status").textContent="Dashboard created.";
+ }catch(error){
+  popup.close();
+  $("zds-status").textContent=error.message||"Dashboard generation failed. Please try again.";
+ }
+}
 const dashboardTemplates={
 sales:"Create an executive sales dashboard with total revenue, average order value, monthly revenue trend, top 5 products, regional performance and sales by category.",
 finance:"Create a finance dashboard with total income, total expenses, net profit, monthly cash flow, expense categories and profit trend.",
@@ -1902,4 +1960,5 @@ async function zivoAttachProjectFiles(apiMessages,projectId){
  }catch(error){console.warn("Project reference files could not be added to context:",error)}
 }
 renderHistory();loadSettings();
-</script><script>(()=>{let installPrompt=null;const button=document.getElementById("zivoInstallButton");const standalone=()=>window.matchMedia("(display-mode: standalone)").matches||window.navigator.standalone===true;const setInstalled=()=>{if(button){button.textContent="App installed";button.disabled=true;button.setAttribute("aria-label","ZIVO AI is installed");}};if(standalone()){setInstalled();return;}window.addEventListener("beforeinstallprompt",event=>{event.preventDefault();installPrompt=event;if(button){button.hidden=false;button.disabled=false;button.textContent="Install app";}});window.addEventListener("appinstalled",()=>{installPrompt=null;setInstalled();});window.zivoInstallApp=async()=>{if(standalone()){setInstalled();return;}if(installPrompt){const promptEvent=installPrompt;installPrompt=null;try{await promptEvent.prompt();const choice=await promptEvent.userChoice;if(choice?.outcome==="accepted")setInstalled();}catch(error){console.warn("ZIVO install prompt could not open:",error);}return;}alert("To install ZIVO AI, open your browser menu (⋮) and choose “Install app” or “Add to Home screen”.");};if("serviceWorker" in navigator&&location.protocol==="https:"){window.addEventListener("load",()=>navigator.serviceWorker.register("/sw.js",{scope:"/"}).catch(error=>console.warn("ZIVO offline support could not be enabled:",error)));}})();</script></body></html>
+</script><script>(()=>{let installPrompt=null;const button=document.getElementById("zivoInstallButton");const standalone=()=>window.matchMedia("(display-mode: standalone)").matches||window.navigator.standalone===true;const setInstalled=()=>{if(button){button.textContent="App installed";button.disabled=true;button.setAttribute("aria-label","ZIVO AI is installed");}};if(standalone()){setInstalled();return;}window.addEventListener("beforeinstallprompt",event=>{event.preventDefault();installPrompt=event;if(button){button.hidden=false;button.disabled=false;button.textContent="Install app";}});window.addEventListener("appinstalled",()=>{installPrompt=null;setInstalled();});window.zivoInstallApp=async()=>{if(standalone()){setInstalled();return;}if(installPrompt){const promptEvent=installPrompt;installPrompt=null;try{await promptEvent.prompt();const choice=await promptEvent.userChoice;if(choice?.outcome==="accepted")setInstalled();}catch(error){console.warn("ZIVO install prompt could not open:",error);}return;}alert("To install ZIVO AI, open your browser menu (⋮) and choose “Install app” or “Add to Home screen”.");};if("serviceWorker" in navigator&&location.protocol==="https:"){window.addEventListener("load",()=>navigator.serviceWorker.register("/sw.js",{scope:"/"}).catch(error=>console.warn("ZIVO offline support could not be enabled:",error)));}})();</script><script defer src="/dashboard.js"></script>
+</body></html>
