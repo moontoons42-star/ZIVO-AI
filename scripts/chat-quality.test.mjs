@@ -340,7 +340,7 @@ test("settings hub exposes the fourteen agreed categories and maps existing modu
 test("dashboard, accessibility and Code Studio preferences persist and apply",async()=>{
  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
  const read=html.match(/function zivoSettingsReadPrefs\(\)\{[\s\S]*?\n\}/)?.[0];
- const save=html.match(/function zivoSettingsSavePrefs\(\)\{[\s\S]*?\n\}/)?.[0];
+ const save=html.match(/function zivoSettingsSavePrefs\([^)]*\)\{[\s\S]*?\n\}/)?.[0];
  const dashboard=html.match(/function applyZivoDashboardSettings\(\)\{[^\n]*\}/)?.[0];
  const accessibility=html.match(/function applyZivoAccessibilitySettings\(\)\{[^\n]*\}/)?.[0];
  const code=html.match(/function applyZivoCodeSettings\(\)\{[^\n]*\}/)?.[0];
