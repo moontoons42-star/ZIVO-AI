@@ -108,7 +108,7 @@ async function chat(request,env){
  }
 }
 async function createRealtimeSession(request,env){
- if(!env.OPENAI_API_KEY)return json({error:"Provider-backed Live Talk is disabled in the free-first setup. It requires an OPENAI_API_KEY Worker secret and usage-billed Realtime API access. Browser voice mode remains available."},503);
+ if(!env.OPENAI_API_KEY||env.ENABLE_PAID_REALTIME!=="true")return json({error:"Provider-backed Live Talk is disabled to protect the free-first setup. It requires an OPENAI_API_KEY secret and explicit ENABLE_PAID_REALTIME=true approval for usage-billed Realtime API access. Browser voice mode remains available."},503);
  try{
   const response=await fetch("https://api.openai.com/v1/realtime/client_secrets",{method:"POST",headers:{"Authorization":"Bearer "+env.OPENAI_API_KEY,"Content-Type":"application/json"},body:JSON.stringify({session:{type:"realtime",model:"gpt-realtime-2.1-mini",audio:{output:{voice:"marin"}}}})});
   const data=await response.json().catch(()=>({}));
@@ -359,7 +359,7 @@ export default {
       return new Response(HOME_HTML, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
     }
     if (url.pathname === "/health" && request.method === "GET") {
-      return json({ status: "ok", service: APP_NAME, ai_configured: Boolean(env.AI || env.OPENAI_API_KEY), realtime_configured: Boolean(env.OPENAI_API_KEY) });
+      return json({ status: "ok", service: APP_NAME, ai_configured: Boolean(env.AI || env.OPENAI_API_KEY), realtime_configured: Boolean(env.OPENAI_API_KEY && env.ENABLE_PAID_REALTIME === "true") });
     }
     if (url.pathname === "/api/chat" && request.method === "POST") return chat(request, env);
     if (url.pathname === "/api/realtime/session" && request.method === "POST") return typeof createRealtimeSession === "function" ? createRealtimeSession(request, env) : json({ error: "Live voice sessions are not configured yet." }, 501);
