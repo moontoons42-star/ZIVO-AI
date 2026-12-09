@@ -515,3 +515,17 @@ test("unconnected research marketplace actions are disabled and commands disclos
  assert.match(html,/Web search \(provider required\)/);
  assert.match(html,/No live web search provider is connected/);
 });
+
+
+test("research marketing and slash commands disclose the lack of live web search",async()=>{
+ const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
+ assert.doesNotMatch(html,/AI chat, web research, file and image analysis/);
+ assert.match(html,/Analyse supplied sources \(no live web search\)/);
+ assert.match(html,/Citations from user-provided sources only/);
+});
+
+test("base ZIVO system prompt forbids invented live web citations when no provider is configured",async()=>{
+ const source=await readFile(new URL("../worker.js",import.meta.url),"utf8");
+ assert.match(source,/No live web search provider is connected in this ZIVO deployment/);
+ assert.match(source,/do not invent citations or claim to browse/);
+});
