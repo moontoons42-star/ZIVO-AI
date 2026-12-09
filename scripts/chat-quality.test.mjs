@@ -147,9 +147,17 @@ test("appearance settings expose only Dark and Light themes",async()=>{
  assert.ok(!html.includes('changeAppTheme("system")'));
 });
 
+
+function extractWorkspaceFunction(source,name){
+ const start=source.indexOf("function "+name+"(");
+ if(start<0)return "";
+ const end=source.indexOf("\\n}",start);
+ return end<0?"":source.slice(start,end+2);
+}
+
 test("Incognito conversation persistence is blocked from local history and IndexedDB",async()=>{
- const persist=html.match(/function persistConversation\\(\\)\\{[\\s\\S]*?\\n\\}/)?.[0];
- const backup=html.match(/function saveConversationsWithWorkspaceBackup\\(\\)\\{[\\s\\S]*?\\n\\}/)?.[0];
+ const persist=extractWorkspaceFunction(html,"persistConversation");
+ const backup=extractWorkspaceFunction(html,"saveConversationsWithWorkspaceBackup");
  assert.ok(persist&&backup,"the active persistence functions must exist");
  let localSaveCalls=0,indexedDbWrites=0;
  const context={
@@ -168,8 +176,8 @@ test("Incognito conversation persistence is blocked from local history and Index
 });
 
 test("normal chat persistence retains the complete message sequence and active chat pointer",async()=>{
- const persist=html.match(/function persistConversation\\(\\)\\{[\\s\\S]*?\\n\\}/)?.[0];
- const backup=html.match(/function saveConversationsWithWorkspaceBackup\\(\\)\\{[\\s\\S]*?\\n\\}/)?.[0];
+ const persist=extractWorkspaceFunction(html,"persistConversation");
+ const backup=extractWorkspaceFunction(html,"saveConversationsWithWorkspaceBackup");
  assert.ok(persist&&backup,"the active persistence functions must exist");
  const values=new Map();let dbSnapshot=null;
  const context={
