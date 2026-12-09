@@ -207,13 +207,13 @@ test("normal chat persistence retains the complete message sequence and active c
   saveConversations:()=>true,renderHistory:()=>{},
   Date,Math,console
  };
- const api=runInNewContext([persist,"({persistConversation})"].join("\\n"),context);
+ const api=runInNewContext([persist,"({persistConversation})"].join("\n"),context);
  assert.equal(api.persistConversation(),true);
  assert.equal(context.conversations.length,1);
  assert.equal(context.conversations[0].messages.length,4,"all messages must remain in saved history");
  assert.equal(context.conversations[0].messages[2].content,"Please inspect this image","image messages must persist their readable display text");
  assert.equal(values.get("zivoLastActiveConversation"),context.activeConversationId);
- const backupApi=runInNewContext([backup,"({saveConversationsWithWorkspaceBackup})"].join("\\n"),{
+ const backupApi=runInNewContext([backup,"({saveConversationsWithWorkspaceBackup})"].join("\n"),{
   zivoIncognitoActive:false,zivoBaseSaveConversations:()=>true,
   conversations:context.conversations,
   zivoDbPut:(_store,value)=>{dbSnapshot=value;return Promise.resolve(true)},
