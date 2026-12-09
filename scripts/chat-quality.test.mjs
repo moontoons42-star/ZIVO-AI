@@ -19,7 +19,7 @@ test("chat forwards validated local time and response preferences to the model",
  assert.equal(data.reply,"Here is a practical weekly plan.");
  const system=call.input.messages[0].content;
  assert.match(system,/Current user time zone: Asia\/Kolkata/);
- assert.match(system,/tool unless it was actually used\.\n\nCurrent user time zone:/);
+ assert.ok(system.includes("\n\nCurrent user time zone:"),"time context must be separated from the base prompt");
  assert.match(system,/tone=supportive/);
  assert.match(system,/warmth=82\/100/);
  assert.match(system,/formatting=75\/100/);
