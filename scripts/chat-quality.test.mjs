@@ -498,3 +498,20 @@ test("System Default continuously follows OS theme while dashboard selector show
  assert.match(html,/media\.addEventListener\("change",applySystemTheme\)/);
  assert.match(html,/if\(dash\)dash\.value=resolved/);
 });
+
+
+test("web research requests fail closed without a connected search provider",async()=>{
+ let modelCalls=0;
+ const request=new Request("https://zivo.test/api/chat",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({messages:[{role:"user",content:"Find current sources"}],webSearch:true,researchMode:true})});
+ const response=await worker.fetch(request,{AI:{run:async()=>{modelCalls++;return {response:"fake result"};}}});
+ const data=await response.json();assert.equal(response.status,503);assert.equal(modelCalls,0);assert.match(data.error,/search provider/);
+});
+
+test("unconnected research marketplace actions are disabled and commands disclose the limitation",async()=>{
+ const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
+ assert.match(html,/function marketCard\([\s\S]*?disabled=false/);
+ assert.match(html,/Not connected/);
+ assert.match(html,/localStorage\.removeItem\("zivoWebSearch"\)/);
+ assert.match(html,/Web search \(provider required\)/);
+ assert.match(html,/No live web search provider is connected/);
+});
