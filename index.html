@@ -1581,12 +1581,12 @@ function renderZivoAuth(){const title=$("authButtonTitle"),subtitle=$("authButto
 function openAuthModal(){const modal=$("authModal");if(!modal)return;modal.classList.add("open");zivoAuthStatus("");loadZivoMemories(false)}
 function closeAuthModal(){$("authModal")?.classList.remove("open")}
 function memoryIntentContent(text){
- let value=String(text||"").trim();if(!/\\b(remember|save this|keep this in mind|don't forget|do not forget)\\b/i.test(value))return "";
- value=value.replace(/\\b(?:please\\s+)?remember\\s+(?:these details|this|that|it)\\s+(?:for|in)\\s+(?:this|our)\\s+conversation\\b[.!?]?/ig,"");
- value=value.replace(/\\b(?:please\\s+)?remember\\s+(?:these details|this|that)\\b[.!?]?/ig,"");
- value=value.replace(/^\\s*(?:please\\s+)?remember\\s+(?=(?:my|i\\s|we\\s|the\\s|that\\s|our\\s))/i,"");
- value=value.replace(/\\b(?:please\\s+)?(?:save this|keep this in mind|don't forget|do not forget)\\b[.!?]?/ig,"");
- return value.replace(/\\s+/g," ").trim().slice(0,1800);
+ let value=String(text||"").trim();if(!/\b(remember|save this|keep this in mind|don't forget|do not forget)\b/i.test(value))return "";
+ value=value.replace(/\b(?:please\s+)?remember\s+(?:these details|this|that|it)\s+(?:for|in)\s+(?:this|our)\s+conversation\b[.!?]?/ig,"");
+ value=value.replace(/\b(?:please\s+)?remember\s+(?:these details|this|that)\b[.!?]?/ig,"");
+ value=value.replace(/^\s*(?:please\s+)?remember\s+(?=(?:my|i\s|we\s|the\s|that\s|our\s))/i,"");
+ value=value.replace(/\b(?:please\s+)?(?:save this|keep this in mind|don't forget|do not forget)\b[.!?]?/ig,"");
+ return value.replace(/\s+/g," ").trim().slice(0,1800);
 }
 async function saveZivoMemoryFromMessage(text){
  if(zivoIncognitoActive)return;const content=memoryIntentContent(text);if(!content||content.length<3)return;
@@ -1612,9 +1612,9 @@ async function deleteZivoMemory(id){
 }
 async function addZivoMemoryContext(apiMessages){
  if(zivoIncognitoActive||!apiMessages.length)return;const memories=await loadZivoMemories(false);if(!memories.length)return;
- const context="SAVED USER MEMORIES (facts the user explicitly asked ZIVO to remember, stored on this device). Use only when relevant. Do not claim to remember anything not listed here:\\n"+memories.map(m=>"- "+m.content).join("\\n");
+ const context="SAVED USER MEMORIES (facts the user explicitly asked ZIVO to remember, stored on this device). Use only when relevant. Do not claim to remember anything not listed here:\n"+memories.map(m=>"- "+m.content).join("\n");
  const last=apiMessages[apiMessages.length-1];if(!last||last.role!=="user")return;
- if(typeof last.content==="string")last.content=context+"\\n\\nCURRENT MESSAGE:\\n"+last.content;else if(Array.isArray(last.content))last.content.unshift({type:"text",text:context});
+ if(typeof last.content==="string")last.content=context+"\n\nCURRENT MESSAGE:\n"+last.content;else if(Array.isArray(last.content))last.content.unshift({type:"text",text:context});
 }
 const ZIVO_PLANS=[
 {id:"free",name:"Free",tag:"ESSENTIAL",desc:"Essential AI for everyday tasks",features:["chat","history","basic_files"]},
