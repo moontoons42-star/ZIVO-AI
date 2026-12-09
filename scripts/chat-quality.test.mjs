@@ -94,6 +94,9 @@ test("frontend uses local-only profile and memories with no Supabase dependency"
  assert.match(html,/if\(!zivoIncognitoActive\)\{try\{await saveZivoMemoryFromMessage\(text\);await addZivoMemoryContext\(apiMessages\);\}catch\(memoryError\)/);
  assert.doesNotMatch(html,/supabase|zivoSupabase|zivoAuthUser|signInZivo|signUpZivo/i);
  assert.match(html,/localStorage\.setItem\("zivoLocalMemories"/);
+ assert.match(html,/function zivoSafeText\(/);
+ assert.match(html,/memories:zivoReadJson\("zivoLocalMemories",\[\]\)/);
+ assert.match(html,/if\(Array\.isArray\(b\.memories\)\)/);
  assert.match(html,/Local profile and explicitly saved memories/);
  assert.match(html,/Your last normal conversation is restored when you reopen ZIVO/);
  const init=html.indexOf("renderHistory();loadSettings();");
