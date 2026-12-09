@@ -43,4 +43,4 @@ Last updated: 2026-12-09
 - Frontend and Worker embedded HTML must remain byte-for-byte synchronized.
 - Worker JavaScript syntax, source validator, chat regression tests, streaming, image-generation, dashboard-planning, Settings and privacy tests run in the repository check command.
 - Cloudflare preview builds need previews.ai.binding = AI because the configured preview deploy command is wrangler preview.
-- Production main and the live Worker remain unchanged while this draft is under validation.
+- The Settings foundation was merged to main and its production build succeeded. This follow-up branch remains a draft and has not yet been merged or deployed.
