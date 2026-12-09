@@ -91,4 +91,11 @@ test("frontend initializes optional account state before chat handlers and never
  const send=html.indexOf("async function sendMessage()");
  assert.ok(state>=0&&state<send,"account integration state must initialize before sendMessage");
  assert.match(html,/if\(!zivoIncognitoActive\)\{try\{await saveZivoMemoryFromMessage\(text\);await addZivoMemoryContext\(apiMessages\);\}catch\(memoryError\)/);
+ const init=html.indexOf("renderHistory();loadSettings();");
+ const presets=html.indexOf("const ZIVO_TONE_PRESETS=");
+ const syncState=html.indexOf("let zivoSettingsSyncReady=");
+ const messagePos=html.indexOf("let messages=[]");
+ const mainStart=html.lastIndexOf("<script",messagePos);
+ const mainEnd=html.indexOf("</script>",messagePos);
+ assert.ok(init>presets&&init>syncState&&init<mainEnd&&init>mainStart,"initial render and settings load must run after their dependencies initialize");
 });
