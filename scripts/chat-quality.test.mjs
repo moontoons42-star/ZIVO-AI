@@ -149,7 +149,7 @@ test("appearance settings expose only Dark and Light themes",async()=>{
 
 
 function extractWorkspaceFunction(source,name){
- const start=source.indexOf("function "+name+"(");
+ const start=source.lastIndexOf("function "+name+"(");
  if(start<0)return "";
  const end=source.indexOf("\\n}",start);
  return end<0?"":source.slice(start,end+2);
