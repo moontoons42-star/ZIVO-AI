@@ -62,6 +62,7 @@ async function chat(request,env){
   const bounded=await readBoundedRequestText(request,MAX_CHAT_BODY_BYTES);
   if(bounded.tooLarge)return json({error:"The chat request is too large. Please reduce the attachment size."},413);
   let body;try{body=JSON.parse(bounded.text)}catch{return json({error:"Invalid chat request."},400)}
+  if(!body||typeof body!=="object"||Array.isArray(body))return json({error:"Invalid chat request."},400);
   if(!Array.isArray(body.messages)||!body.messages.length)return json({error:"Please send a message first."},400);
   const messages=body.messages.slice(-16).map(m=>{
    const role=["system","user","assistant"].includes(m?.role)?m.role:"user";
