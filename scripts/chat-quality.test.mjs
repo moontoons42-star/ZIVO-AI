@@ -217,3 +217,257 @@ test("explicit memory requests are stored locally and Incognito never writes the
  saved=JSON.parse(values.get("zivoLocalMemories"));
  assert.equal(saved.length,1,"Incognito must not write to normal local memories");
 });
+
+test("settings navigation switches between mobile category list and selected category",async()=>{
+ const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
+ const select=html.match(/function zivoSelectSettingsGroup\(group\)\{[^\n]*\}/)?.[0];
+ const back=html.match(/function zivoSettingsBackToCategories\(\)\{[^\n]*\}/)?.[0];
+ assert.ok(select&&back,"mobile settings navigation handlers must exist");
+ assert.match(html,/#zivoSettingsHub\[data-mobile-view="content"\] \.zivo-settings-nav\{display:none!important\}/);
+ assert.match(html,/#zivoSettingsHub\[data-mobile-view="content"\] \.zivo-settings-main\{display:block\}/);
+ const hub={dataset:{}},search={value:""},calls=[];
+ const api=runInNewContext([select,back,"({zivoSelectSettingsGroup,zivoSettingsBackToCategories})"].join("\n"),{
+  document:{getElementById:id=>id==="zivoSettingsHub"?hub:id==="zivoSettingsSearch"?search:null},
+  zivoSettingsFilter:(...args)=>calls.push(args)
+ });
+ api.zivoSelectSettingsGroup("voice");
+ assert.equal(hub.dataset.mobileView,"content");
+ assert.equal(hub.dataset.activeGroup,"voice");
+ assert.deepEqual(calls.at(-1),["voice",""]);
+ search.value="voice";
+ api.zivoSettingsBackToCategories();
+ assert.equal(hub.dataset.mobileView,"categories");
+ assert.equal("activeGroup" in hub.dataset,false);
+ assert.equal(search.value,"");
+ assert.deepEqual(calls.at(-1),["",""]);
+});
+
+
+function extractWorkspaceFunction(source,name){
+ const start=source.lastIndexOf("function "+name+"(");
+ if(start<0)return "";
+ if(name==="persistConversation"){
+  const end=source.indexOf("\nfunction startZivoIncognito",start);
+  return end<0?"":source.slice(start,end);
+ }
+ if(name==="saveConversationsWithWorkspaceBackup"){
+  const end=source.indexOf("\nsaveConversations=saveConversationsWithWorkspaceBackup;",start);
+  if(end<0)return "";
+  const close=source.lastIndexOf("\n}",end);
+  return close<0?"":source.slice(start,close+2);
+ }
+ return "";
+}
+
+test("Incognito conversation persistence is blocked from local history and IndexedDB",async()=>{
+ const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
+ const persist=extractWorkspaceFunction(html,"persistConversation");
+ const backup=extractWorkspaceFunction(html,"saveConversationsWithWorkspaceBackup");
+ assert.ok(persist&&backup,"the active persistence functions must exist");
+ let localSaveCalls=0,indexedDbWrites=0;
+ const context={
+  zivoIncognitoActive:true,
+  messages:[{role:"user",content:"private text"}],
+  zivoBaseSaveConversations:()=>{localSaveCalls++;return true},
+  conversations:[{id:"private-chat",messages:[{role:"user",content:"private text"}]}],
+  zivoDbPut:()=>{indexedDbWrites++;return Promise.resolve(true)},
+  Date,console
+ };
+ const api=runInNewContext([persist,backup,"({persistConversation,saveConversationsWithWorkspaceBackup})"].join("\n"),context);
+ assert.equal(api.persistConversation(),false,"Incognito must not persist the active conversation");
+ assert.equal(api.saveConversationsWithWorkspaceBackup(),false,"Incognito must not create a durable backup");
+ assert.equal(localSaveCalls,0,"Incognito must not write normal local history");
+ assert.equal(indexedDbWrites,0,"Incognito must not write IndexedDB history");
+});
+
+test("normal chat persistence retains every message beyond thirty",async()=>{
+ const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
+ const persist=extractWorkspaceFunction(html,"persistConversation");
+ assert.ok(persist,"the active persistConversation function must exist");
+ assert.match(persist,/chat\.messages=messages\.map\(/,"the active persistence handler must save the entire messages array");
+ assert.doesNotMatch(persist,/messages\.slice\(-30\)/,"the active persistence handler must not truncate old messages");
+ assert.match(persist,/localStorage\.setItem\("zivoLastActiveConversation"/,"the active conversation pointer must be saved");
+});
+
+test("chat rejects an oversized declared request before invoking Workers AI",async()=>{
+ let modelCalls=0;
+ const request=new Request("https://zivo.test/api/chat",{
+  method:"POST",
+  headers:{"content-type":"application/json","content-length":String(24*1024*1024+1)},
+  body:JSON.stringify({messages:[{role:"user",content:"hello"}]})
+ });
+ const response=await worker.fetch(request,{AI:{run:async()=>{modelCalls++;return {choices:[{message:{content:"unexpected"}}]};}}});
+ const data=await response.json();
+ assert.equal(response.status,413);
+ assert.match(data.error,/request is too large/);
+ assert.equal(modelCalls,0,"oversized requests must not reach Workers AI");
+});
+
+test("chat rejects JSON primitives and arrays as invalid request objects",async()=>{
+ for(const payload of [null,[], "hello"]){
+  let modelCalls=0;
+  const {response,data}=await postChat(payload,async()=>{modelCalls++;return {choices:[{message:{content:"unexpected"}}]};});
+  assert.equal(response.status,400);
+  assert.match(data.error,/Invalid chat request/);
+  assert.equal(modelCalls,0,"invalid payloads must not reach Workers AI");
+ }
+});
+
+
+test("settings hub exposes the fourteen agreed categories and maps existing modules",async()=>{
+ const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
+ const source=html.match(/const ZIVO_SETTINGS_GROUPS=(\[[\s\S]*?\n\]);/)?.[1];
+ assert.ok(source,"settings category registry must exist");
+ const groups=runInNewContext("const groups="+source+";groups",{});
+ assert.equal(JSON.stringify(groups.map(group=>group.id)),JSON.stringify([
+  "account","appearance","personalization","chats","voice","privacy","files",
+  "notifications","workspace","dashboard","code","connected","accessibility","about"
+ ]));
+ const start=html.indexOf('id="settingsView"'),end=html.indexOf("</section>",start);
+ const staticTitles=[...html.slice(start,end).matchAll(/<div class="dash-card"><h3>([^<]+)<\/h3>/g)].map(match=>match[1]);
+ const builder=html.match(/function zivoEnsureSettingsCards\(\)\{[\s\S]*?\n\}/)?.[0]||"";
+ const dynamicTitles=[...builder.matchAll(/\badd\("([^"]+)"/g)].map(match=>match[1]);
+ for(const group of groups){
+  assert.ok(group.terms.some(title=>staticTitles.includes(title)||dynamicTitles.includes(title)),
+   group.label+" must contain at least one existing or generated settings module");
+ }
+ assert.match(html,/id="zivoDashboardOrientationHint"/);
+ assert.match(html,/id="zivoDashboardLandscapeHint"/);
+ assert.match(html,/id="zivoAccessibilityTextScale"/);
+ assert.match(html,/id="zivoCodeFontSize"/);
+});
+
+test("dashboard, accessibility and Code Studio preferences persist and apply",async()=>{
+ const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
+ const read=html.match(/function zivoSettingsReadPrefs\(\)\{[\s\S]*?\n\}/)?.[0];
+ const save=html.match(/function zivoSettingsSavePrefs\([^)]*\)\{[\s\S]*?\n\}/)?.[0];
+ const dashboard=html.match(/function applyZivoDashboardSettings\(\)\{[^\n]*\}/)?.[0];
+ const accessibility=html.match(/function applyZivoAccessibilitySettings\(\)\{[^\n]*\}/)?.[0];
+ const code=html.match(/function applyZivoCodeSettings\(\)\{[^\n]*\}/)?.[0];
+ assert.ok(read&&save&&dashboard&&accessibility&&code,"settings read, save and apply functions must exist");
+ const elements=new Map([
+  ["zivoCodeWordWrap",{type:"checkbox",checked:false}],
+  ["zivoDashboardLandscapeHint",{type:"checkbox",checked:false}],
+  ["zivoCodeFontSize",{type:"select-one",value:"14"}],
+  ["zivoAccessibilityTextScale",{type:"select-one",value:"100"}],
+  ["zivoVoiceLanguage",{type:"select-one",value:"en-IN"}],
+  ["zivoVoiceSpeed",{type:"select-one",value:"1"}],
+  ["zivoUiLanguage",{type:"select-one",value:"en"}],
+  ["zivoNotifyTasks",{type:"checkbox",checked:false}],
+  ["zivoNotifyUpdates",{type:"checkbox",checked:false}],
+  ["zivoNotifyPromotions",{type:"checkbox",checked:false}],
+  ["liveTalkLanguage",{type:"select-one",value:"en-IN"}],
+  ["dashboardView",{dataset:{}}],
+  ["codeEditor",{wrap:"soft",style:{fontSize:""}}]
+ ]);
+ const values=new Map();
+ const context={
+  document:{getElementById:id=>elements.get(id)||null,documentElement:{style:{}}},
+  localStorage:{getItem:key=>values.has(key)?values.get(key):null,setItem:(key,value)=>values.set(key,String(value))},
+  window:{},
+  zivoSettingsNotificationStatus(){}
+ };
+ const api=runInNewContext([read,save,dashboard,accessibility,code,"({zivoSettingsReadPrefs,zivoSettingsSavePrefs})"].join("\n"),context);
+ api.zivoSettingsReadPrefs();
+ assert.equal(elements.get("zivoCodeWordWrap").checked,true);
+ assert.equal(elements.get("zivoDashboardLandscapeHint").checked,true);
+ assert.equal(elements.get("zivoCodeFontSize").value,"14");
+ assert.equal(elements.get("zivoAccessibilityTextScale").value,"100");
+ assert.equal(elements.get("dashboardView").dataset.landscapeHint,"true");
+ assert.equal(elements.get("codeEditor").wrap,"soft");
+ assert.equal(elements.get("codeEditor").style.fontSize,"14px");
+ assert.equal(context.document.documentElement.style.fontSize,"100%");
+ elements.get("zivoCodeWordWrap").checked=false;
+ elements.get("zivoDashboardLandscapeHint").checked=false;
+ elements.get("zivoCodeFontSize").value="18";
+ elements.get("zivoAccessibilityTextScale").value="120";
+ api.zivoSettingsSavePrefs();
+ assert.equal(values.get("zivoCodeWordWrap"),"false");
+ assert.equal(values.get("zivoDashboardLandscapeHint"),"false");
+ assert.equal(values.get("zivoCodeFontSize"),"18");
+ assert.equal(values.get("zivoAccessibilityTextScale"),"120");
+ assert.equal(elements.get("dashboardView").dataset.landscapeHint,"false");
+ assert.equal(elements.get("codeEditor").wrap,"off");
+ assert.equal(elements.get("codeEditor").style.fontSize,"18px");
+ assert.equal(context.document.documentElement.style.fontSize,"120%");
+});
+
+
+test("Cloudflare preview environment binds the same Workers AI binding as production",async()=>{
+ const config=JSON.parse(await readFile(new URL("../wrangler.jsonc",import.meta.url),"utf8"));
+ assert.equal(config.ai?.binding,"AI");
+ assert.equal(config.previews?.ai?.binding,config.ai.binding,"preview builds must bind Workers AI as AI");
+});
+
+
+test("Incognito and reduced-motion controls are exposed in their intended settings categories",async()=>{
+ const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
+ const groups=runInNewContext("const groups="+html.match(/const ZIVO_SETTINGS_GROUPS=(\[[\s\S]*?\n\]);/)?.[1]+";groups",{});
+ const privacy=groups.find(group=>group.id==="privacy");
+ const accessibility=groups.find(group=>group.id==="accessibility");
+ assert.ok(privacy.terms.includes("Incognito Chat"));
+ assert.ok(accessibility.terms.includes("Advanced keyboard shortcuts"));
+ assert.match(html,/onclick="startZivoIncognito\(\)">Start Incognito Chat/);
+ assert.match(html,/id="reduceMotionSetting" type="checkbox" onchange="saveChatPreferences\(\)"/);
+ assert.doesNotMatch(html.match(/<div class="dash-card"><h3>Chat preferences<\/h3>[\s\S]*?<\/div>/)?.[0]||"",/reduceMotionSetting/);
+});
+
+
+test("chat streams Workers AI output when the frontend requests streaming",async()=>{
+ let optionsSeen;
+ const upstream=new ReadableStream({start(controller){const encoder=new TextEncoder();controller.enqueue(encoder.encode('data: {"response":"Hello"}\n\n'));controller.enqueue(encoder.encode("data: [DONE]\n\n"));controller.close();}});
+ const request=new Request("https://zivo.test/api/chat",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({messages:[{role:"user",content:"hello"}],stream:true})});
+ const response=await worker.fetch(request,{AI:{run:async(_model,options)=>{optionsSeen=options;return upstream;}}});
+ assert.equal(optionsSeen.stream,true);
+ assert.match(response.headers.get("content-type")||"",/text\/event-stream/);
+ const body=await response.text();assert.match(body,/Hello/);assert.match(body,/\[DONE\]/);
+});
+
+test("image generation returns a Workers AI image data URI",async()=>{
+ let selectedModel="";
+ const request=new Request("https://zivo.test/api/image",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({prompt:"A clean professional mountain landscape"})});
+ const response=await worker.fetch(request,{AI:{run:async(model,input)=>{selectedModel=model;assert.equal(input.prompt,"A clean professional mountain landscape");return {image:"aGVsbG8="};}}});
+ const data=await response.json();assert.equal(response.status,200);assert.equal(selectedModel,"@cf/black-forest-labs/flux-1-schnell");assert.match(data.image,/^data:image\/jpeg/);assert.equal(data.model,selectedModel);
+});
+
+test("image editing routes reference images through FLUX.2 multipart input",async()=>{
+ let selectedModel="",multipartContentType="";
+ const request=new Request("https://zivo.test/api/image",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({prompt:"Place the subject in a studio",inputImages:["data:image/jpeg;base64,aGVsbG8="]})});
+ const response=await worker.fetch(request,{AI:{run:async(model,input)=>{selectedModel=model;multipartContentType=input.multipart?.contentType||"";return {image:"aGVsbG8="};}}});
+ const data=await response.json();assert.equal(response.status,200);assert.equal(selectedModel,"@cf/black-forest-labs/flux-2-klein-4b");assert.match(multipartContentType,/multipart\/form-data/);assert.match(data.image,/^data:image\/png/);
+});
+
+test("dashboard generation returns a validated AI chart plan using dataset fields",async()=>{
+ const plan={title:"Revenue overview",subtitle:"Monthly sales performance",layout:"three",categoryField:"month",measureField:"revenue",charts:[{title:"Revenue by month",type:"line",metric:"sum"},{title:"Orders by month",type:"bar",metric:"count"}],insights:["Compare revenue across months."]};
+ let selectedModel="";
+ const request=new Request("https://zivo.test/api/dashboard",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({prompt:"Show monthly revenue",rows:[{month:"Jan",revenue:100},{month:"Feb",revenue:140}]})});
+ const response=await worker.fetch(request,{AI:{run:async(model,options)=>{selectedModel=model;assert.equal(options.response_format.type,"json_object");return {choices:[{message:{content:JSON.stringify(plan)}}]};}}});
+ const data=await response.json();assert.equal(response.status,200);assert.equal(data.ai_generated,true);assert.equal(selectedModel,"@cf/meta/llama-3.3-70b-instruct-fp8-fast");assert.equal(data.plan.categoryField,"month");assert.equal(data.plan.measureField,"revenue");assert.equal(data.plan.charts[0].type,"line");assert.equal(data.plan.layout,"three");
+});
+
+test("dashboard request rejects non-object payloads without calling the model",async()=>{
+ let calls=0;
+ const request=new Request("https://zivo.test/api/dashboard",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify([])});
+ const response=await worker.fetch(request,{AI:{run:async()=>{calls++;return {};}}});
+ assert.equal(response.status,400);assert.equal(calls,0);
+});
+
+
+test("ZIVO appearance and dashboard charts use Dark/Light with no purple palette",async()=>{
+ const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
+ const dashTheme=html.match(/<select id="dashTheme"[\s\S]*?<\/select>/)?.[0]||"";
+ assert.ok(dashTheme,"dashboard theme selector must exist");
+ assert.match(dashTheme,/value="black"/);
+ assert.match(dashTheme,/value="white"/);
+ assert.doesNotMatch(dashTheme,/system/i);
+ assert.match(html,/#4f83cc/i,"steel-blue chart accent must be present");
+ assert.doesNotMatch(html,/#(?:8b5cf6|a78bfa|7c3aed|9b7cff|7656dc|d8c9ff)/i,"purple accent colors must not remain");
+ assert.doesNotMatch(html,/155,\s*124,\s*255|139,\s*92,\s*246/,"purple RGB accents must not remain");
+});
+
+
+test("provider-backed Realtime voice is honestly disabled without a paid API secret",async()=>{
+ const request=new Request("https://zivo.test/api/realtime/session",{method:"POST",headers:{"content-type":"application/json"},body:"{}"});
+ const response=await worker.fetch(request,{AI:{run:async()=>({})}});
+ const data=await response.json();assert.equal(response.status,503);assert.match(data.error,/OPENAI_API_KEY/);assert.match(data.error,/usage-billed/);
+});
