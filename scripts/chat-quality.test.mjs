@@ -127,3 +127,17 @@ test("explicit memory requests are stored locally and Incognito never writes the
  saved=JSON.parse(values.get("zivoLocalMemories"));
  assert.equal(saved.length,1,"Incognito must not write to normal local memories");
 });
+
+test("appearance settings expose only Dark and Light themes",async()=>{
+ const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
+ const selectors=[...html.matchAll(new RegExp('<select id="(?:themeSetting|dashTheme)"[\\s\\S]*?<\\/select>','g'))].map(match=>match[0]);
+ assert.equal(selectors.length,2,"both appearance selectors must remain available");
+ for(const selector of selectors){
+  assert.ok(selector.includes('<option value="black">Dark</option><option value="white">Light</option>'));
+  assert.ok(!selector.includes("System default")&&!selector.includes('value="system"'));
+ }
+ const themeFn=html.match(/function changeAppTheme\\(theme\\)\\{[^}]*\\}/)?.[0];
+ assert.ok(themeFn,"the shared theme function must exist");
+ assert.ok(themeFn.includes('theme==="white"?"white":"black"'));
+ assert.ok(!html.includes('changeAppTheme("system")'));
+});
