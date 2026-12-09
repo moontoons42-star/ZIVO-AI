@@ -314,14 +314,14 @@ test("chat rejects JSON primitives and arrays as invalid request objects",async(
 });
 
 
-test("settings hub exposes the fourteen agreed categories and maps existing modules",async()=>{
+test("settings hub exposes the thirteen requested categories and maps existing modules",async()=>{
  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
  const source=html.match(/const ZIVO_SETTINGS_GROUPS=(\[[\s\S]*?\n\]);/)?.[1];
  assert.ok(source,"settings category registry must exist");
  const groups=runInNewContext("const groups="+source+";groups",{});
  assert.equal(JSON.stringify(groups.map(group=>group.id)),JSON.stringify([
   "account","appearance","personalization","chats","voice","privacy","files",
-  "notifications","workspace","dashboard","code","connected","accessibility","about"
+  "notifications","workspace","dashboard","code","connected","accessibility"
  ]));
  const start=html.indexOf('id="settingsView"'),end=html.indexOf("</section>",start);
  const staticTitles=[...html.slice(start,end).matchAll(/<div class="dash-card"><h3>([^<]+)<\/h3>/g)].map(match=>match[1]);
@@ -470,4 +470,14 @@ test("provider-backed Realtime voice is honestly disabled without a paid API sec
  const request=new Request("https://zivo.test/api/realtime/session",{method:"POST",headers:{"content-type":"application/json"},body:"{}"});
  const response=await worker.fetch(request,{AI:{run:async()=>({})}});
  const data=await response.json();assert.equal(response.status,503);assert.match(data.error,/OPENAI_API_KEY/);assert.match(data.error,/usage-billed/);
+});
+
+
+test("chat file picker supports PowerPoint and RTF while excluding audio/video",async()=>{
+ const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
+ const accept=html.match(/id="chatFile"[^>]*accept="([^"]+)"/)?.[1]||"";
+ assert.match(accept,/\.pptx/);assert.match(accept,/\.rtf/);assert.match(accept,/\.odt/);assert.match(accept,/\.ods/);assert.match(accept,/\.odp/);
+ assert.doesNotMatch(accept,/\.mp3|\.mp4|\.wav|\.webm/);
+ assert.match(html,/fflate\.unzipSync/);
+ assert.match(html,/name\.endsWith\("\.rtf"\)/);assert.match(html,/getElementsByTagName\("draw:page"\)/);
 });
