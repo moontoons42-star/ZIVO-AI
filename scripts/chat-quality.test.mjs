@@ -107,6 +107,36 @@ test("frontend uses local-only profile and memories with no Supabase dependency"
  assert.ok(init>presets&&init<mainEnd&&init>mainStart,"initial render and settings load must run after settings presets initialize");
 });
 
+test("deleting a project removes its reference files but preserves its chats and other projects",async()=>{
+ const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
+ const fn=html.match(/async function deleteZivoProject\(id\)\{[^\n]*\}/)?.[0];
+ assert.ok(fn,"project deletion must be asynchronous to clean IndexedDB files");
+ const state={
+  projects:[{id:"p1",name:"Project One"},{id:"p2",name:"Project Two"}],
+  files:[{id:"f1",projectId:"p1"},{id:"f2",projectId:"p2"}],
+  chats:[{id:"c1",projectId:"p1",project:"Project One"}],
+  saved:false,rendered:false
+ };
+ const api=runInNewContext([fn,"({deleteZivoProject})"].join("\n"),{
+  zivoReadProjects:()=>state.projects,
+  zivoDbAll:async store=>store==="projectFiles"?state.files:[],
+  zivoDbDelete:async(store,id)=>{state.files=state.files.filter(f=>f.id!==id)},
+  confirm:()=>true,
+  showActionToast(){},
+  console,
+  zivoWriteProjects:projects=>state.projects=projects,
+  conversations:state.chats,
+  saveConversations:()=>state.saved=true,
+  showZivoProjects:()=>state.rendered=true
+ });
+ await api.deleteZivoProject("p1");
+ assert.deepEqual(state.files.map(f=>f.id),["f2"]);
+ assert.deepEqual(state.projects.map(p=>p.id),["p2"]);
+ assert.equal(state.chats[0].projectId,null,"project chats must remain but be unassigned");
+ assert.equal(state.saved,true);
+ assert.equal(state.rendered,true);
+});
+
 test("showChat removes the initial hidden class when returning from workspace panels",async()=>{
  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
  const fn=html.match(/function showChat\(\)\{[^\n]*\}/)?.[0];
