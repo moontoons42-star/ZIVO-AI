@@ -411,3 +411,43 @@ test("Incognito and reduced-motion controls are exposed in their intended settin
  assert.match(html,/id="reduceMotionSetting" type="checkbox" onchange="saveChatPreferences\(\)"/);
  assert.doesNotMatch(html.match(/<div class="dash-card"><h3>Chat preferences<\/h3>[\s\S]*?<\/div>/)?.[0]||"",/reduceMotionSetting/);
 });
+
+
+test("chat streams Workers AI output when the frontend requests streaming",async()=>{
+ let optionsSeen;
+ const upstream=new ReadableStream({start(controller){const encoder=new TextEncoder();controller.enqueue(encoder.encode('data: {"response":"Hello"}\n\n'));controller.enqueue(encoder.encode("data: [DONE]\n\n"));controller.close();}});
+ const request=new Request("https://zivo.test/api/chat",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({messages:[{role:"user",content:"hello"}],stream:true})});
+ const response=await worker.fetch(request,{AI:{run:async(_model,options)=>{optionsSeen=options;return upstream;}}});
+ assert.equal(optionsSeen.stream,true);
+ assert.match(response.headers.get("content-type")||"",/text\/event-stream/);
+ const body=await response.text();assert.match(body,/Hello/);assert.match(body,/\[DONE\]/);
+});
+
+test("image generation returns a Workers AI image data URI",async()=>{
+ let selectedModel="";
+ const request=new Request("https://zivo.test/api/image",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({prompt:"A clean professional mountain landscape"})});
+ const response=await worker.fetch(request,{AI:{run:async(model,input)=>{selectedModel=model;assert.equal(input.prompt,"A clean professional mountain landscape");return {image:"aGVsbG8="};}}});
+ const data=await response.json();assert.equal(response.status,200);assert.equal(selectedModel,"@cf/black-forest-labs/flux-1-schnell");assert.match(data.image,/^data:image\/jpeg/);assert.equal(data.model,selectedModel);
+});
+
+test("image editing routes reference images through FLUX.2 multipart input",async()=>{
+ let selectedModel="",multipartContentType="";
+ const request=new Request("https://zivo.test/api/image",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({prompt:"Place the subject in a studio",inputImages:["data:image/jpeg;base64,aGVsbG8="]})});
+ const response=await worker.fetch(request,{AI:{run:async(model,input)=>{selectedModel=model;multipartContentType=input.multipart?.contentType||"";return {image:"aGVsbG8="};}}});
+ const data=await response.json();assert.equal(response.status,200);assert.equal(selectedModel,"@cf/black-forest-labs/flux-2-klein-4b");assert.match(multipartContentType,/multipart\/form-data/);assert.match(data.image,/^data:image\/png/);
+});
+
+test("dashboard generation returns a validated AI chart plan using dataset fields",async()=>{
+ const plan={title:"Revenue overview",subtitle:"Monthly sales performance",layout:"three",categoryField:"month",measureField:"revenue",charts:[{title:"Revenue by month",type:"line",metric:"sum"},{title:"Orders by month",type:"bar",metric:"count"}],insights:["Compare revenue across months."]};
+ let selectedModel="";
+ const request=new Request("https://zivo.test/api/dashboard",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({prompt:"Show monthly revenue",rows:[{month:"Jan",revenue:100},{month:"Feb",revenue:140}]})});
+ const response=await worker.fetch(request,{AI:{run:async(model,options)=>{selectedModel=model;assert.equal(options.response_format.type,"json_object");return {choices:[{message:{content:JSON.stringify(plan)}}]};}}});
+ const data=await response.json();assert.equal(response.status,200);assert.equal(data.ai_generated,true);assert.equal(selectedModel,"@cf/meta/llama-3.3-70b-instruct-fp8-fast");assert.equal(data.plan.categoryField,"month");assert.equal(data.plan.measureField,"revenue");assert.equal(data.plan.charts[0].type,"line");assert.equal(data.plan.layout,"three");
+});
+
+test("dashboard request rejects non-object payloads without calling the model",async()=>{
+ let calls=0;
+ const request=new Request("https://zivo.test/api/dashboard",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify([])});
+ const response=await worker.fetch(request,{AI:{run:async()=>{calls++;return {};}}});
+ assert.equal(response.status,400);assert.equal(calls,0);
+});
