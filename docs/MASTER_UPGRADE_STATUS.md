@@ -28,7 +28,7 @@ Last updated: 2026-12-09
 - PWA manifest and service-worker shell routes. This is an installable web app, not a native Android/desktop package.
 
 ## Release gaps that must remain visible
-- Browser Live Talk currently uses browser speech recognition and speech synthesis. This is not the requested provider-backed, full-duplex streaming Live Talk. The Realtime API frontend path exists, but Worker session creation is not implemented and no external Realtime credential is configured.
+- Browser Live Talk currently uses browser speech recognition and speech synthesis. This is not the requested provider-backed, full-duplex streaming Live Talk. The Worker now has an optional Realtime client-secret endpoint, but it returns a clear disabled response unless an OPENAI_API_KEY secret is configured. The OpenAI Realtime API is usage-billed, so it is deliberately not enabled in the free-first setup.
 - Standalone web research is not complete: the Worker chat handler still returns no external search sources. Do not claim source-backed browsing/citations until a real search provider is integrated.
 - Current dashboard renderer supports four charts (bar, line, doughnut, pie), three column layouts, KPIs and a dataset table. Arbitrary user-defined chart types/layouts beyond these supported controls are not yet implemented.
 - Current chat file parsing supports PDF, DOCX, XLS/XLSX/CSV, JSON, common text/code formats, and PNG/JPEG/WEBP/GIF images. It does not yet cover every file type (for example legacy DOC and PowerPoint/PPTX).
