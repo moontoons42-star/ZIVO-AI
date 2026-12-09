@@ -241,3 +241,89 @@ test("settings navigation switches between mobile category list and selected cat
  assert.equal(search.value,"");
  assert.deepEqual(calls.at(-1),["",""]);
 });
+
+
+function extractWorkspaceFunction(source,name){
+ const start=source.lastIndexOf("function "+name+"(");
+ if(start<0)return "";
+ if(name==="persistConversation"){
+  const end=source.indexOf("\nfunction startZivoIncognito",start);
+  return end<0?"":source.slice(start,end);
+ }
+ if(name==="saveConversationsWithWorkspaceBackup"){
+  const end=source.indexOf("\nsaveConversations=saveConversationsWithWorkspaceBackup;",start);
+  if(end<0)return "";
+  const close=source.lastIndexOf("\n}",end);
+  return close<0?"":source.slice(start,close+2);
+ }
+ return "";
+}
+
+test("Incognito conversation persistence is blocked from local history and IndexedDB",async()=>{
+ const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
+ const persist=extractWorkspaceFunction(html,"persistConversation");
+ const backup=extractWorkspaceFunction(html,"saveConversationsWithWorkspaceBackup");
+ assert.ok(persist&&backup,"the active persistence functions must exist");
+ let localSaveCalls=0,indexedDbWrites=0;
+ const context={
+  zivoIncognitoActive:true,
+  messages:[{role:"user",content:"private text"}],
+  zivoBaseSaveConversations:()=>{localSaveCalls++;return true},
+  conversations:[{id:"private-chat",messages:[{role:"user",content:"private text"}]}],
+  zivoDbPut:()=>{indexedDbWrites++;return Promise.resolve(true)},
+  Date,console
+ };
+ const api=runInNewContext([persist,backup,"({persistConversation,saveConversationsWithWorkspaceBackup})"].join("\n"),context);
+ assert.equal(api.persistConversation(),false,"Incognito must not persist the active conversation");
+ assert.equal(api.saveConversationsWithWorkspaceBackup(),false,"Incognito must not create a durable backup");
+ assert.equal(localSaveCalls,0,"Incognito must not write normal local history");
+ assert.equal(indexedDbWrites,0,"Incognito must not write IndexedDB history");
+});
+
+test("normal chat persistence retains every message beyond thirty",async()=>{
+ const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
+ const persist=extractWorkspaceFunction(html,"persistConversation");
+ assert.ok(persist,"the active persistConversation function must exist");
+ const values=new Map();
+ const conversations=[];
+ const messages=Array.from({length:45},(_,i)=>({role:i%2?"assistant":"user",content:"message "+i}));
+ const context={
+  zivoIncognitoActive:false,messages,conversations,activeConversationId:null,
+  window:{zivoPendingProjectId:null},zivoReadProjects:()=>[],
+  fallbackConversationTitle:value=>String(value).slice(0,48),
+  localStorage:{setItem:(key,value)=>values.set(key,value)},
+  saveConversations:()=>true,renderHistory:()=>{},
+  Date,Math
+ };
+ const api=runInNewContext([persist,"({persistConversation})"].join("\n"),context);
+ assert.equal(api.persistConversation(),true);
+ assert.equal(conversations.length,1);
+ assert.equal(conversations[0].messages.length,45,"the active chat must not be truncated to the last 30 messages");
+ assert.equal(conversations[0].messages[0].content,"message 0");
+ assert.equal(conversations[0].messages[44].content,"message 44");
+ assert.equal(values.get("zivoLastActiveConversation"),context.activeConversationId);
+});
+
+test("chat rejects an oversized declared request before invoking Workers AI",async()=>{
+ let modelCalls=0;
+ const request=new Request("https://zivo.test/api/chat",{
+  method:"POST",
+  headers:{"content-type":"application/json","content-length":String(24*1024*1024+1)},
+  body:JSON.stringify({messages:[{role:"user",content:"hello"}]})
+ });
+ const response=await worker.fetch(request,{AI:{run:async()=>{modelCalls++;return {choices:[{message:{content:"unexpected"}}]};}}});
+ const data=await response.json();
+ assert.equal(response.status,413);
+ assert.match(data.error,/request is too large/);
+ assert.equal(modelCalls,0,"oversized requests must not reach Workers AI");
+});
+
+test("chat rejects JSON primitives and arrays as invalid request objects",async()=>{
+ for(const payload of [null,[], "hello"]){
+  let modelCalls=0;
+  const {response,data}=await postChat(payload,async()=>{modelCalls++;return {choices:[{message:{content:"unexpected"}}]};});
+  assert.equal(response.status,400);
+  assert.match(data.error,/Invalid chat request/);
+  assert.equal(modelCalls,0,"invalid payloads must not reach Workers AI");
+ }
+});
