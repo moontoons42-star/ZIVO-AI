@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
+import { runInNewContext } from "node:vm";
 import worker from "../worker.js";
 
 async function postChat(body, run){
@@ -85,17 +86,44 @@ test("chat returns a controlled error when every model attempt fails",async()=>{
 });
 
 
-test("frontend initializes optional account state before chat handlers and never lets memory block chat",async()=>{
+test("frontend uses local-only profile and memories with no Supabase dependency",async()=>{
  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
- const state=html.indexOf("let zivoSupabase=null,zivoAuthUser=null,zivoMemoryCache=[];");
+ const state=html.indexOf("let zivoMemoryCache=[];");
  const send=html.indexOf("async function sendMessage()");
- assert.ok(state>=0&&state<send,"account integration state must initialize before sendMessage");
+ assert.ok(state>=0&&state<send,"local memory state must initialize before chat handlers");
  assert.match(html,/if\(!zivoIncognitoActive\)\{try\{await saveZivoMemoryFromMessage\(text\);await addZivoMemoryContext\(apiMessages\);\}catch\(memoryError\)/);
+ assert.doesNotMatch(html,/supabase|zivoSupabase|zivoAuthUser|signInZivo|signUpZivo/i);
+ assert.match(html,/localStorage\.setItem\("zivoLocalMemories"/);
+ assert.match(html,/function zivoSafeText\(/);
+ assert.match(html,/memories:zivoReadJson\("zivoLocalMemories",\[\]\)/);
+ assert.match(html,/if\(Array\.isArray\(b\.memories\)\)/);
+ assert.match(html,/Local profile and explicitly saved memories/);
+ assert.match(html,/Your last normal conversation is restored when you reopen ZIVO/);
  const init=html.indexOf("renderHistory();loadSettings();");
  const presets=html.indexOf("const ZIVO_TONE_PRESETS=");
- const syncState=html.indexOf("let zivoSettingsSyncReady=");
  const messagePos=html.indexOf("let messages=[]");
  const mainStart=html.lastIndexOf("<script",messagePos);
  const mainEnd=html.indexOf("</script>",messagePos);
- assert.ok(init>presets&&init>syncState&&init<mainEnd&&init>mainStart,"initial render and settings load must run after their dependencies initialize");
+ assert.ok(init>presets&&init<mainEnd&&init>mainStart,"initial render and settings load must run after settings presets initialize");
+});
+
+test("explicit memory requests are stored locally and Incognito never writes them",async()=>{
+ const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
+ const memoryFn=html.match(/function memoryIntentContent\(text\)\{[\s\S]*?\n\}/)?.[0];
+ const loadFn=html.match(/async function loadZivoMemories\(showStatus\)\{[\s\S]*?\n\}/)?.[0];
+ const saveFn=html.match(/async function saveZivoMemoryFromMessage\(text\)\{[\s\S]*?\n\}/)?.[0];
+ assert.ok(memoryFn&&loadFn&&saveFn,"local memory functions must exist");
+ const values=new Map();
+ const context={localStorage:{getItem:key=>values.get(key)||null,setItem:(key,value)=>values.set(key,value)},crypto:{randomUUID:()=>"test-memory-id"},zivoIncognitoActive:false,zivoMemoryCache:[],renderZivoMemoryList(){},zivoAuthStatus(){},console,Date,Math};
+ const api=runInNewContext([memoryFn,loadFn,saveFn,"({memoryIntentContent,saveZivoMemoryFromMessage})"].join("\n"),context);
+ assert.equal(api.memoryIntentContent("Remember that I prefer concise answers"),"I prefer concise answers");
+ assert.equal(api.memoryIntentContent("Hello, can you help me?"),"");
+ await api.saveZivoMemoryFromMessage("Remember that I prefer concise answers");
+ let saved=JSON.parse(values.get("zivoLocalMemories"));
+ assert.equal(saved.length,1);
+ assert.equal(saved[0].content,"I prefer concise answers");
+ context.zivoIncognitoActive=true;
+ await api.saveZivoMemoryFromMessage("Remember that I like Tamil explanations");
+ saved=JSON.parse(values.get("zivoLocalMemories"));
+ assert.equal(saved.length,1,"Incognito must not write to normal local memories");
 });
