@@ -29,7 +29,7 @@
 }
 </script>
 <title>ZIVO AI | AI Chat, Dashboards &amp; Code</title>
-<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <script defer src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
@@ -795,7 +795,7 @@ textarea,select,.studio-controls select,.prompt-row input){border-radius:var(--z
   <div class="side-label recent-label">Past chats</div><div class="history" id="history"><div class="history-item">Your conversations will appear here</div></div>
  </div>
  <div class="side-bottom"><button class="side-action" onclick="showPlans()"><span class="ico">♛</span> Plans & Membership <span id="sidebarPlanBadge" style="margin-left:auto;font-size:10px;color:#d8c9ff">FREE</span></button><button class="side-action" onclick="showSettings()"><span class="ico">⚙</span> Settings</button>
-  <button class="auth-open" id="authOpenBtn" type="button" onclick="openAuthModal()"><span class="auth-avatar" id="authAvatar">Z</span><span style="min-width:0"><b id="authButtonTitle">Sign in / Create account</b><small id="authButtonSubtitle">Sync memories across chats</small></span></button></div>
+  <button class="auth-open" id="authOpenBtn" type="button" onclick="openAuthModal()"><span class="auth-avatar" id="authAvatar">Z</span><span style="min-width:0"><b id="authButtonTitle">Profile & memories</b><small id="authButtonSubtitle">Saved on this device</small></span></button></div>
 </aside>
 <div class="mobile-overlay" id="overlay" onclick="toggleSidebar()"></div>
 <main class="main">
@@ -926,19 +926,15 @@ textarea,select,.studio-controls select,.prompt-row input){border-radius:var(--z
 
 <div class="auth-modal" id="authModal" onclick="if(event.target===this)closeAuthModal()" role="dialog" aria-modal="true" aria-labelledby="authTitle">
  <section class="auth-panel"><button class="auth-close" type="button" onclick="closeAuthModal()" aria-label="Close">×</button>
-  <h2 id="authTitle">Your ZIVO account</h2><p>Sign in to keep saved AI memories available in new chats and on your other devices.</p>
+  <h2 id="authTitle">Your ZIVO profile</h2><p>Your conversations, preferences and saved memories stay in this browser. They are not synced to a cloud account.</p>
   <button class="plan-profile-btn" type="button" onclick="closeAuthModal();showPlans()">♛ My Plan · <span id="profilePlanName">Free</span> — Manage membership</button>
-  <div id="authForm"><label for="authEmail">Email address</label><input id="authEmail" type="email" autocomplete="email" placeholder="you@example.com">
-   <label for="authPassword">Password</label><input id="authPassword" type="password" autocomplete="current-password" minlength="8" placeholder="At least 8 characters">
-   <div class="auth-row"><button class="auth-primary" type="button" onclick="signInZivo()">Sign in</button><button type="button" onclick="signUpZivo()">Create account</button></div></div>
-  <div id="authSignedIn" hidden><p id="authSignedInEmail"></p><div class="auth-row"><button class="auth-primary" type="button" onclick="signOutZivo()">Sign out</button></div>
-   <div class="auth-divider"></div><b style="font-size:14px">Saved memories</b><p style="margin:6px 0 0">Memories you explicitly ask ZIVO to remember.</p>
-   <div id="authMemoryList" class="auth-memory-list"></div><button class="auth-manage-btn" type="button" onclick="loadZivoMemories(true)">Refresh memories</button></div>
+  <div class="auth-divider"></div><b style="font-size:14px">Saved memories</b><p style="margin:6px 0 0">Only details you explicitly ask ZIVO to remember are saved here.</p>
+  <div id="authMemoryList" class="auth-memory-list"></div><button class="auth-manage-btn" type="button" onclick="loadZivoMemories(true)">Refresh memories</button>
   <div class="auth-status" id="authStatus" role="status" aria-live="polite"></div></section></div>
 <script>
 
 let messages=[],rows=[],headers=[],filtered=[],charts={},pendingAttachments=[],backendUrl=localStorage.getItem("zivoApiUrl")||location.origin;
-let zivoSupabase=null,zivoAuthUser=null,zivoMemoryCache=[];
+let zivoMemoryCache=[];
 let zivoHistoryQuery=""; // Must exist before the initial renderHistory() call.
 window.addEventListener("DOMContentLoaded",()=>{if(window.pdfjsLib)pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"});
 let conversations=loadConversations(),activeConversationId=null;
