@@ -295,7 +295,7 @@ test("normal chat persistence retains every message beyond thirty",async()=>{
   saveConversations:()=>true,renderHistory:()=>{},
   Date,Math
  };
- const api=runInNewContext([persist,"({persistConversation})"].join("\n"),context);
+ const api=runInNewContext([persist,"({persistConversation,conversations,activeConversationId})"].join("\n"),context);
  assert.equal(api.persistConversation(),true);
  assert.equal(api.conversations.length,1);
  assert.equal(api.conversations[0].messages.length,45,"the active chat must not be truncated to the last 30 messages");
