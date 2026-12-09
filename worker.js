@@ -27,7 +27,7 @@ async function dashboard(request,env){
   const rawText=String(result?.choices?.[0]?.message?.content||result?.response||"").trim();
   const candidate=rawText.replace(/^\x60\x60\x60(?:json)?\s*/i,"").replace(/\s*\x60\x60\x60$/,"");
   let spec;try{spec=JSON.parse(candidate)}catch{return json({error:"The dashboard designer returned an invalid layout. Please try a more specific prompt."},502)}
-  const allowedCharts=new Set(["bar","line","pie","doughnut","radar","polarArea"]);
+  const allowedCharts=new Set(["bar","line","pie","doughnut","radar","polarArea","scatter"]);
   const validFields=new Set(headers);
   if(!rows.length){
    const sampleRows=Array.isArray(spec.sampleRows)?spec.sampleRows.slice(0,40):[];
@@ -41,7 +41,7 @@ async function dashboard(request,env){
    const field=validFields.has(widget?.field)?widget.field:headers.includes(widget?.field)?widget.field:headers.find(h=>rows.some(r=>Number.isFinite(Number(r[h]))));
    const groupBy=headers.includes(widget?.groupBy)?widget.groupBy:headers.find(h=>h!==field&&rows.some(r=>String(r[h]??"").trim()!==""));
    const columns=Array.isArray(widget?.columns)?widget.columns.filter(c=>headers.includes(c)).slice(0,12):headers.slice(0,8);
-   return {type,title:String(widget?.title||"Analysis").slice(0,100),field,groupBy,aggregation:["sum","avg","count","min","max"].includes(widget?.aggregation)?widget.aggregation:"sum",chartType:allowedCharts.has(widget?.chartType)?widget.chartType:"bar",columns,limit:Math.max(5,Math.min(100,Number(widget?.limit)||20)),width:widget?.width==="full"?"full":"half",caption:String(widget?.caption||"").slice(0,140),content:String(widget?.content||"").slice(0,900)};
+   return {type,title:String(widget?.title||"Analysis").slice(0,100),field,groupBy,aggregation:["sum","avg","count","min","max"].includes(widget?.aggregation)?widget.aggregation:"sum",chartType:allowedCharts.has(widget?.chartType)?widget.chartType:"bar",columns,limit:Math.max(5,Math.min(100,Number(widget?.limit)||20)),width:widget?.width==="full"?"full":widget?.width==="third"?"third":"half",caption:String(widget?.caption||"").slice(0,140),content:String(widget?.content||"").slice(0,900)};
   }).filter(w=>w.type==="text"||w.type==="table"||(w.type==="metric"&&w.field)||(w.type==="chart"&&w.field&&w.groupBy));
   if(!widgets.length)return json({error:"The requested dashboard could not be matched to the available data. Try describing the measures and categories you need."},422);
   const filters=(Array.isArray(spec.filters)?spec.filters:[]).filter(f=>headers.includes(f?.field)).slice(0,3).map(f=>({field:f.field,label:String(f.label||f.field).slice(0,80)}));
