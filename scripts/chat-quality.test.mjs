@@ -152,13 +152,13 @@ function extractWorkspaceFunction(source,name){
  const start=source.lastIndexOf("function "+name+"(");
  if(start<0)return "";
  if(name==="persistConversation"){
-  const end=source.indexOf("\\nfunction startZivoIncognito",start);
+  const end=source.indexOf("\nfunction startZivoIncognito",start);
   return end<0?"":source.slice(start,end);
  }
  if(name==="saveConversationsWithWorkspaceBackup"){
-  const end=source.indexOf("\\nsaveConversations=saveConversationsWithWorkspaceBackup;",start);
+  const end=source.indexOf("\nsaveConversations=saveConversationsWithWorkspaceBackup;",start);
   if(end<0)return "";
-  const close=source.lastIndexOf("\\n}",end);
+  const close=source.lastIndexOf("\n}",end);
   return close<0?"":source.slice(start,close+2);
  }
  return "";
