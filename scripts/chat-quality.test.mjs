@@ -327,3 +327,82 @@ test("chat rejects JSON primitives and arrays as invalid request objects",async(
   assert.equal(modelCalls,0,"invalid payloads must not reach Workers AI");
  }
 });
+
+
+test("settings hub exposes the fourteen agreed categories and maps existing modules",async()=>{
+ const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
+ const source=html.match(/const ZIVO_SETTINGS_GROUPS=(\[[\s\S]*?\n\]);/)?.[1];
+ assert.ok(source,"settings category registry must exist");
+ const groups=runInNewContext("const groups="+source+";groups",{});
+ assert.deepEqual(groups.map(group=>group.id),[
+  "account","appearance","personalization","chats","voice","privacy","files",
+  "notifications","workspace","dashboard","code","connected","accessibility","about"
+ ]);
+ const start=html.indexOf('id="settingsView"'),end=html.indexOf("</section>",start);
+ const staticTitles=[...html.slice(start,end).matchAll(/<div class="dash-card"><h3>([^<]+)<\/h3>/g)].map(match=>match[1]);
+ const builder=html.match(/function zivoEnsureSettingsCards\(\)\{[\s\S]*?\n\}/)?.[0]||"";
+ const dynamicTitles=[...builder.matchAll(/\badd\("([^"]+)"/g)].map(match=>match[1]);
+ for(const group of groups){
+  assert.ok(group.terms.some(title=>staticTitles.includes(title)||dynamicTitles.includes(title)),
+   group.label+" must contain at least one existing or generated settings module");
+ }
+ assert.match(html,/id="zivoDashboardOrientationHint"/);
+ assert.match(html,/id="zivoDashboardLandscapeHint"/);
+ assert.match(html,/id="zivoAccessibilityTextScale"/);
+ assert.match(html,/id="zivoCodeFontSize"/);
+});
+
+test("dashboard, accessibility and Code Studio preferences persist and apply",async()=>{
+ const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
+ const read=html.match(/function zivoSettingsReadPrefs\(\)\{[\s\S]*?\n\}/)?.[0];
+ const save=html.match(/function zivoSettingsSavePrefs\(\)\{[\s\S]*?\n\}/)?.[0];
+ const dashboard=html.match(/function applyZivoDashboardSettings\(\)\{[^\n]*\}/)?.[0];
+ const accessibility=html.match(/function applyZivoAccessibilitySettings\(\)\{[^\n]*\}/)?.[0];
+ const code=html.match(/function applyZivoCodeSettings\(\)\{[^\n]*\}/)?.[0];
+ assert.ok(read&&save&&dashboard&&accessibility&&code,"settings read, save and apply functions must exist");
+ const elements=new Map([
+  ["zivoCodeWordWrap",{type:"checkbox",checked:false}],
+  ["zivoDashboardLandscapeHint",{type:"checkbox",checked:false}],
+  ["zivoCodeFontSize",{type:"select-one",value:"14"}],
+  ["zivoAccessibilityTextScale",{type:"select-one",value:"100"}],
+  ["zivoVoiceLanguage",{type:"select-one",value:"en-IN"}],
+  ["zivoVoiceSpeed",{type:"select-one",value:"1"}],
+  ["zivoUiLanguage",{type:"select-one",value:"en"}],
+  ["zivoNotifyTasks",{type:"checkbox",checked:false}],
+  ["zivoNotifyUpdates",{type:"checkbox",checked:false}],
+  ["zivoNotifyPromotions",{type:"checkbox",checked:false}],
+  ["liveTalkLanguage",{type:"select-one",value:"en-IN"}],
+  ["dashboardView",{dataset:{}}],
+  ["codeEditor",{wrap:"soft",style:{fontSize:""}}]
+ ]);
+ const values=new Map();
+ const context={
+  document:{getElementById:id=>elements.get(id)||null,documentElement:{style:{}}},
+  localStorage:{getItem:key=>values.has(key)?values.get(key):null,setItem:(key,value)=>values.set(key,String(value))},
+  window:{},
+  zivoSettingsNotificationStatus(){}
+ };
+ const api=runInNewContext([read,save,dashboard,accessibility,code,"({zivoSettingsReadPrefs,zivoSettingsSavePrefs})"].join("\n"),context);
+ api.zivoSettingsReadPrefs();
+ assert.equal(elements.get("zivoCodeWordWrap").checked,true);
+ assert.equal(elements.get("zivoDashboardLandscapeHint").checked,true);
+ assert.equal(elements.get("zivoCodeFontSize").value,"14");
+ assert.equal(elements.get("zivoAccessibilityTextScale").value,"100");
+ assert.equal(elements.get("dashboardView").dataset.landscapeHint,"true");
+ assert.equal(elements.get("codeEditor").wrap,"soft");
+ assert.equal(elements.get("codeEditor").style.fontSize,"14px");
+ assert.equal(context.document.documentElement.style.fontSize,"100%");
+ elements.get("zivoCodeWordWrap").checked=false;
+ elements.get("zivoDashboardLandscapeHint").checked=false;
+ elements.get("zivoCodeFontSize").value="18";
+ elements.get("zivoAccessibilityTextScale").value="120";
+ api.zivoSettingsSavePrefs();
+ assert.equal(values.get("zivoCodeWordWrap"),"false");
+ assert.equal(values.get("zivoDashboardLandscapeHint"),"false");
+ assert.equal(values.get("zivoCodeFontSize"),"18");
+ assert.equal(values.get("zivoAccessibilityTextScale"),"120");
+ assert.equal(elements.get("dashboardView").dataset.landscapeHint,"false");
+ assert.equal(elements.get("codeEditor").wrap,"off");
+ assert.equal(elements.get("codeEditor").style.fontSize,"18px");
+ assert.equal(context.document.documentElement.style.fontSize,"120%");
+});
