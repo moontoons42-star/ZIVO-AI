@@ -107,6 +107,24 @@ test("frontend uses local-only profile and memories with no Supabase dependency"
  assert.ok(init>presets&&init<mainEnd&&init>mainStart,"initial render and settings load must run after settings presets initialize");
 });
 
+test("showChat removes the initial hidden class when returning from workspace panels",async()=>{
+ const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
+ const fn=html.match(/function showChat\(\)\{[^\n]*\}/)?.[0];
+ assert.ok(fn,"showChat must exist");
+ const elements=new Map(["zivoUtilityView","plansView","chatView","dashboardView","settingsView","codeView","pluginsView"].map(id=>[id,{style:{display:""},classList:{remove(){this.removed=true},add(){this.added=true}}}]));
+ const api=runInNewContext([fn,"({showChat})"].join("\n"),{
+  document:{getElementById:id=>elements.get(id)},
+  $:id=>elements.get(id),
+  setActiveWorkspace(){},
+  toggleSidebarIfMobile(){}
+ });
+ api.showChat();
+ assert.equal(elements.get("zivoUtilityView").style.display,"none");
+ assert.equal(elements.get("chatView").style.display,"flex");
+ assert.equal(elements.get("chatView").classList.removed,true,"Chat must no longer retain the hidden class");
+ assert.equal(elements.get("dashboardView").classList.added,true);
+});
+
 test("project reference files are bounded and treated as untrusted data",async()=>{
  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
  const helper=html.match(/async function zivoBuildProjectReferenceContext\(files\)\{[\s\S]*?\n\}/)?.[0];
