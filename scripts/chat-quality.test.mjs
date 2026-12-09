@@ -220,13 +220,13 @@ test("explicit memory requests are stored locally and Incognito never writes the
 
 test("settings navigation switches between mobile category list and selected category",async()=>{
  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
- const select=html.match(/function zivoSelectSettingsGroup\\(group\\)\\{[^\\n]*\\}/)?.[0];
- const back=html.match(/function zivoSettingsBackToCategories\\(\\)\\{[^\\n]*\\}/)?.[0];
+ const select=html.match(/function zivoSelectSettingsGroup\(group\)\{[^\n]*\}/)?.[0];
+ const back=html.match(/function zivoSettingsBackToCategories\(\)\{[^\n]*\}/)?.[0];
  assert.ok(select&&back,"mobile settings navigation handlers must exist");
- assert.match(html,/#zivoSettingsHub\\[data-mobile-view="content"\\] \\.zivo-settings-nav\\{display:none!important\\}/);
- assert.match(html,/#zivoSettingsHub\\[data-mobile-view="content"\\] \\.zivo-settings-main\\{display:block\\}/);
+ assert.match(html,/#zivoSettingsHub\[data-mobile-view="content"\] \.zivo-settings-nav\{display:none!important\}/);
+ assert.match(html,/#zivoSettingsHub\[data-mobile-view="content"\] \.zivo-settings-main\{display:block\}/);
  const hub={dataset:{}},search={value:""},calls=[];
- const api=runInNewContext([select,back,"({zivoSelectSettingsGroup,zivoSettingsBackToCategories})"].join("\\n"),{
+ const api=runInNewContext([select,back,"({zivoSelectSettingsGroup,zivoSettingsBackToCategories})"].join("\n"),{
   document:{getElementById:id=>id==="zivoSettingsHub"?hub:id==="zivoSettingsSearch"?search:null},
   zivoSettingsFilter:(...args)=>calls.push(args)
  });
