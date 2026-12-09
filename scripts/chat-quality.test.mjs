@@ -406,3 +406,10 @@ test("dashboard, accessibility and Code Studio preferences persist and apply",as
  assert.equal(elements.get("codeEditor").style.fontSize,"18px");
  assert.equal(context.document.documentElement.style.fontSize,"120%");
 });
+
+
+test("Cloudflare preview environment binds the same Workers AI binding as production",async()=>{
+ const config=JSON.parse(await readFile(new URL("../wrangler.jsonc",import.meta.url),"utf8"));
+ assert.equal(config.ai?.binding,"AI");
+ assert.equal(config.previews?.ai?.binding,config.ai.binding,"preview builds must bind Workers AI as AI");
+});
