@@ -59,6 +59,7 @@ test("Live Talk keeps its concise spoken-response contract",async()=>{
  assert.equal(response.status,200);
  assert.match(call.input.messages[0].content,/natural spoken conversation/);
  assert.match(call.input.messages[0].content,/1–2 short sentences/);
+ assert.match(call.input.messages[0].content,/idiomatic, grammatically natural spoken language/);
  assert.match(call.input.messages[0].content,/Current user time zone: Europe\/Berlin/);
  assert.equal(call.input.max_tokens,220);
 });
