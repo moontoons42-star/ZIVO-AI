@@ -31,7 +31,7 @@
 - Advanced dashboard drill-down, cross-filtering and drag/drop.
 - Sandboxed multi-language code execution.
 - Full app builder with preview and export.
-- Voice input/output.
+- Browser-based Live Talk uses Web Speech APIs but has not been browser-verified. The separate WebRTC Realtime path is not wired: the frontend function has no UI control, and the Worker has no client-secret handler. Enabling it would require a server-side OpenAI API key, short-lived client secrets, and abuse controls; keep it unavailable until those prerequisites are explicitly configured.
 - Research/search citations.
 - Document and presentation export suite.
 - External API marketplace and OAuth integrations.
