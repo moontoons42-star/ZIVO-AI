@@ -498,3 +498,42 @@ test("System Default continuously follows OS theme while dashboard selector show
  assert.match(html,/media\.addEventListener\("change",applySystemTheme\)/);
  assert.match(html,/if\(dash\)dash\.value=resolved/);
 });
+
+
+test("web research requests fail closed without a connected search provider",async()=>{
+ let modelCalls=0;
+ const request=new Request("https://zivo.test/api/chat",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({messages:[{role:"user",content:"Find current sources"}],webSearch:true,researchMode:true})});
+ const response=await worker.fetch(request,{AI:{run:async()=>{modelCalls++;return {response:"fake result"};}}});
+ const data=await response.json();assert.equal(response.status,503);assert.equal(modelCalls,0);assert.match(data.error,/search provider/);
+});
+
+test("unconnected research marketplace actions are disabled and commands disclose the limitation",async()=>{
+ const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
+ assert.match(html,/function marketCard\([\s\S]*?disabled=false/);
+ assert.match(html,/Not connected/);
+ assert.match(html,/localStorage\.removeItem\("zivoWebSearch"\)/);
+ assert.match(html,/Web search \(provider required\)/);
+ assert.match(html,/No live web search provider is connected/);
+});
+
+
+test("research marketing and slash commands disclose the lack of live web search",async()=>{
+ const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
+ assert.doesNotMatch(html,/AI chat, web research, file and image analysis/);
+ assert.match(html,/Analyse supplied sources \(no live web search\)/);
+ assert.match(html,/Citations from user-provided sources only/);
+});
+
+test("base ZIVO system prompt forbids invented live web citations when no provider is configured",async()=>{
+ const source=await readFile(new URL("../worker.js",import.meta.url),"utf8");
+ assert.match(source,/No live web search provider is connected in this ZIVO deployment/);
+ assert.match(source,/do not invent citations or claim to browse/);
+});
+
+
+test("image generation command converts its prompt into the working image request flow",async()=>{
+ const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
+ assert.match(html,/let notice="",forceImage=false/);
+ assert.match(html,/if\(cmd==="@imagegen"\)\{forceImage=true/);
+ assert.match(html,/text:forceImage\?"Create an image of "\+cleaned:cleaned/);
+});
