@@ -1435,11 +1435,11 @@ function makeChart(id,type,labels,values,categoryLabels){
  const colors=["#4f83cc","#2fbf9f","#f2b65d","#e4777a","#65a9d6","#8fbf88","#d4b45d","#6cb7c9"],chartType=type==="area"?"line":type,radial=["doughnut","pie","radar","polarArea"].includes(chartType),circular=["doughnut","pie","polarArea"].includes(chartType);
  charts[id]=new Chart($(id),{type:chartType,data:{labels,datasets:[{label:"Value",data:values,backgroundColor:chartType==="line"?(type==="area"?"rgba(79,131,204,.28)":"rgba(79,131,204,.18)"):colors,borderColor:chartType==="line"?"#4f83cc":colors,borderWidth:chartType==="line"?2:1,borderRadius:chartType==="bar"?6:0,tension:.35,fill:type==="area"}]},options:{responsive:true,maintainAspectRatio:true,plugins:{legend:{display:circular||chartType==="radar",labels:{color:tc}},tooltip:{enabled:true}},scales:radial?{}:{x:{ticks:{color:tc,maxRotation:35},grid:{display:false}},y:{beginAtZero:true,ticks:{color:tc},grid:{color:gc}}},onClick:(e,els)=>{if(!els.length||!categoryLabels)return;const v=categoryLabels[els[0].index];if(v!==undefined){$("zv-category-value").value=String(v);renderInteractiveDashboard()}}}});
 }
-function makeScatterChart(id,values){
+function makeScatterChart(id,data,xField,yField){
  if(charts[id])charts[id].destroy();
  const styles=getComputedStyle(document.documentElement),tc=styles.getPropertyValue("--text").trim()||"#ddd",gc=styles.getPropertyValue("--line").trim()||"#444";
- const points=values.map((value,index)=>({x:index+1,y:value}));
- charts[id]=new Chart($(id),{type:"scatter",data:{datasets:[{label:"Value by category index",data:points,backgroundColor:"#4f83cc"}]},options:{responsive:true,maintainAspectRatio:true,plugins:{legend:{display:false}},scales:{x:{type:"linear",title:{display:true,text:"Category index",color:tc},ticks:{color:tc},grid:{color:gc}},y:{beginAtZero:true,ticks:{color:tc},grid:{color:gc}}}}});
+ const points=data.map(row=>({x:dashboardNumber(row[xField]),y:dashboardNumber(row[yField])})).filter(point=>Number.isFinite(point.x)&&Number.isFinite(point.y));
+ charts[id]=new Chart($(id),{type:"scatter",data:{datasets:[{label:yField+" vs "+xField,data:points,backgroundColor:"#4f83cc"}]},options:{responsive:true,maintainAspectRatio:true,plugins:{legend:{display:false}},scales:{x:{type:"linear",title:{display:true,text:xField,color:tc},ticks:{color:tc},grid:{color:gc}},y:{type:"linear",title:{display:true,text:yField,color:tc},ticks:{color:tc},grid:{color:gc}}}}});
 }
 function applyZivoDashboardPlan(plan){
  zivoDashboardAIPlan=plan&&typeof plan==="object"?plan:null;
@@ -1477,7 +1477,7 @@ function renderInteractiveDashboard(){
    card.innerHTML="<h3>"+escapeHTML(title)+"</h3><div class=\"zivo-heatmap\">"+labels.map((label,i)=>{const intensity=Math.max(.12,Math.min(1,values[i]/max));return "<div class=\"zivo-heat-cell\" style=\"--heat:"+intensity+"\"><span>"+escapeHTML(label)+"</span><b>"+escapeHTML(Number(values[i]||0).toLocaleString(undefined,{maximumFractionDigits:2}))+"</b></div>"}).join("")+"</div>";
   }else{
    const canvas=document.createElement("canvas"),id="zivoDashboardChart"+index;canvas.id=id;card.appendChild(canvas);grid.appendChild(card);
-   if(type==="scatter")makeScatterChart(id,values);else makeChart(id,type,labels,values,labels);
+   if(type==="scatter"){const numeric=numericColumns(rows),xField=spec.xField||numeric[0],yField=spec.yField||numeric[1];if(!xField||!yField||xField===yField){card.innerHTML="<h3>"+escapeHTML(title)+"</h3><p>Scatter charts need two different numeric columns.</p>";}else makeScatterChart(id,data,xField,yField);}else makeChart(id,type,labels,values,labels);
    return;
   }
   grid.appendChild(card);
