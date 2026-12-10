@@ -553,3 +553,33 @@ test("chat prompt requires impartial AI comparisons and accurate explanations",a
  assert.match(system,/Answer questions about profanity directly and accurately/);
  assert.match(system,/Avoid repetitive filler/);
 });
+
+
+test("clearing chat history removes the IndexedDB snapshot and active chat pointer",async()=>{
+ const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
+ const start=html.indexOf("async function clearChatHistory(){");
+ const end=html.indexOf("\nasync function testApi()",start);
+ assert.ok(start>=0&&end>start,"clearChatHistory must be an async storage operation");
+ const fn=html.slice(start,end);
+ const deleted=[],removed=[],alerts=[];
+ const elements={chatArea:{innerHTML:"old",style:{display:"block"}},welcome:{style:{display:"none"}}};
+ const context={
+  conversations:[{id:"chat-1"}],messages:[{role:"user",content:"hello"}],activeConversationId:"chat-1",
+  confirm:()=>true,alert:value=>alerts.push(value),
+  zivoDbDelete:async(store,id)=>{deleted.push([store,id]);},
+  localStorage:{removeItem:key=>removed.push(key)},
+  $:id=>elements[id],renderHistory:()=>{context.rendered=(context.rendered||0)+1;}
+ };
+ const api=runInNewContext([fn,"({clearChatHistory})"].join("\n"),context);
+ await api.clearChatHistory();
+ assert.deepEqual(deleted,[["history","all"]],"the IndexedDB restore snapshot must be deleted");
+ assert.deepEqual(removed.sort(),["zivoConversations","zivoLastActiveConversation"].sort());
+ assert.equal(context.conversations.length,0);
+ assert.equal(context.messages.length,0);
+ assert.equal(context.activeConversationId,null);
+ assert.equal(elements.chatArea.innerHTML,"");
+ assert.equal(elements.chatArea.style.display,"none");
+ assert.equal(elements.welcome.style.display,"flex");
+ assert.equal(context.rendered,1);
+ assert.match(alerts.at(-1),/All saved chats have been deleted/);
+});
