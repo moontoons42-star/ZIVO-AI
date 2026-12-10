@@ -788,6 +788,27 @@ textarea,select,.studio-controls select,.prompt-row input){border-radius:var(--z
 @media(max-width:1100px){.charts[data-layout=four]{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.charts[data-layout=four],.charts[data-layout=three],.charts[data-layout=two]{grid-template-columns:1fr}}
 </style>
+<style id="zivo-adaptive-dashboard-studio">
+#dashboardView>.dash-head,#dashboardView>.dash-card,#dashboardView>.template-grid,#dashboardView>.studio-controls,#dashboardView>.prompt-row,#dashboardView>.zv-filter-panel,#dashboardView>#metrics,#dashboardView>.charts,#dashboardView>#savedDashboards,#dashboardView>#preview,#dashboardView>h3,#dashboardView>div[style]{display:none!important}
+#dashboardView{min-height:calc(100dvh - 64px);display:flex;flex-direction:column;align-items:stretch;justify-content:center;padding:28px!important;background:var(--bg)}
+.zivo-dashboard-studio{width:min(760px,100%);margin:auto;text-align:center;padding:32px 0}
+.zds-mark{width:46px;height:46px;margin:0 auto 22px;border-radius:15px;display:grid;place-items:center;background:linear-gradient(145deg,#e1e7ed,#8496a9);color:#10151b;font-size:23px;font-weight:850;box-shadow:0 8px 28px #0002}
+.zivo-dashboard-studio h2{font-size:clamp(25px,4vw,34px);letter-spacing:-.045em;margin:0 0 11px;font-weight:650}
+.zivo-dashboard-studio>p{max-width:560px;margin:0 auto 28px;color:var(--muted);font-size:14px;line-height:1.65}
+.zds-composer{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:15px;box-shadow:0 12px 38px #00000012;text-align:left}
+.zds-composer textarea{width:100%;min-height:100px;resize:vertical;background:transparent;border:0;outline:0;color:var(--text);font:inherit;font-size:15px;line-height:1.6;padding:4px 5px}
+.zds-composer textarea::placeholder{color:var(--muted)}
+.zds-composer-foot{display:flex;align-items:center;gap:10px;padding-top:12px;border-top:1px solid var(--line)}
+.zds-attach,.zds-generate{border:0;border-radius:999px;padding:10px 15px;font-size:13px;font-weight:650}
+.zds-attach{background:var(--panel2);color:var(--text)}
+.zds-composer-foot span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted);font-size:12px}
+.zds-generate{background:#dce3ea;color:#111820}
+.zds-examples{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin-top:18px}
+.zds-examples button{border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--muted);padding:8px 12px;font-size:11px}
+.zds-examples button:hover{border-color:var(--accent);color:var(--text)}
+#zds-status{min-height:22px;margin-top:14px;color:var(--muted);font-size:12px}
+@media(max-width:600px){#dashboardView{min-height:calc(100dvh - 58px);padding:18px!important}.zivo-dashboard-studio{padding:12px 0}.zds-composer{padding:12px}.zds-composer-foot{flex-wrap:wrap}.zds-composer-foot span{order:3;flex-basis:100%;padding-left:5px}.zds-generate{margin-left:auto}}
+</style>
 </head>
 <body>
 <div id="zivoSplash" role="status" aria-label="Loading ZIVO AI">
@@ -902,22 +923,40 @@ textarea,select,.studio-controls select,.prompt-row input){border-radius:var(--z
  </div></div>
  </div>
  <section class="dashboard-view" id="dashboardView">
-  <div id="zivoDashboardOrientationHint" class="zivo-dashboard-orientation-hint" role="status">For the full dashboard canvas, rotate your device to landscape.</div>
-  <div class="dash-head"><div><h2 id="zivoDashboardTitle">Dashboard workspace</h2><p id="zivoDashboardSubtitle">Explore your data, build reports and turn numbers into decisions.</p></div><div class="dash-actions"><button class="secondary" onclick="showChat()">← Back to chat</button><button class="primary" onclick="saveDashboard()">Save report</button></div></div>
-  <div class="dash-card"><h3>Data source</h3><div class="data-toolbar"><label class="data-drop" for="file"><span class="drop-icon">↥</span><span><b>Upload your dataset</b><small>CSV, Excel or JSON · Select a file to start</small></span><input id="file" type="file" accept=".csv,.xlsx,.xls,.json" style="max-width:145px;font-size:11px"></label><div id="status">Waiting for a data file...</div></div></div>
+  <div class="zivo-dashboard-studio">
+  <div class="zds-mark">Z</div>
+  <h2>What dashboard would you like to create?</h2>
+  <p>Describe the outcome you need. ZIVO will design the layout, visualizations and analysis around your request.</p>
+  <div class="zds-composer">
+    <textarea id="zivoDashPrompt" rows="3" placeholder="Create a detailed operations dashboard for a logistics company…"></textarea>
+    <div class="zds-composer-foot">
+      <button type="button" class="zds-attach" onclick="document.getElementById('zivoDashFile').click()">＋ Add data</button>
+      <span id="zds-file-name">No file attached</span>
+      <button type="button" class="zds-generate" onclick="generate()">Create dashboard <span>↗</span></button>
+    </div>
+  </div>
+  <div class="zds-examples">
+    <button type="button" onclick="zivoDashboardPrompt('Create a board-level financial performance dashboard with cash flow, margin analysis, variance and forecast.')">Financial performance</button>
+    <button type="button" onclick="zivoDashboardPrompt('Create a hospital operations dashboard covering patient flow, capacity, wait times and clinical operations.')">Hospital operations</button>
+    <button type="button" onclick="zivoDashboardPrompt('Create a supply chain dashboard with inventory health, fulfilment, supplier performance and delivery risk.')">Supply chain</button>
+  </div>
+  <div id="zds-status" role="status" aria-live="polite"></div>
+  <input id="zivoDashFile" type="file" accept=".csv,.xlsx,.xls,.json" hidden>
+</div>
+  <div class="dash-head"><div><h2>Dashboard workspace</h2><p>Explore your data, build reports and turn numbers into decisions.</p></div><div class="dash-actions"><button class="secondary" onclick="showChat()">← Back to chat</button><button class="primary" onclick="saveDashboard()">Save report</button></div></div>
+  <div class="dash-card"><h3>Data source</h3><div class="data-toolbar"><label class="data-drop" for="file"><span class="drop-icon">↥</span><span><b>Upload your dataset</b><small>CSV, Excel or JSON · Select a file to start</small></span><input id="legacyFile" type="file" accept=".csv,.xlsx,.xls,.json" style="max-width:145px;font-size:11px"></label><div id="status">Waiting for a data file...</div></div></div>
   <div class="dash-card"><h3>Start from a template</h3><div class="template-grid">
    <button class="template-btn" onclick="useDashboardTemplate('sales')"><b>↗ Sales performance</b>Revenue, products and regions</button><button class="template-btn" onclick="useDashboardTemplate('finance')"><b>▤ Finance overview</b>Income, costs and profit</button><button class="template-btn" onclick="useDashboardTemplate('marketing')"><b>◎ Marketing analytics</b>Campaigns, leads and ROI</button><button class="template-btn" onclick="useDashboardTemplate('hr')"><b>♧ Workforce insights</b>People, teams and hiring</button><button class="template-btn" onclick="useDashboardTemplate('ecommerce')"><b>◇ E-commerce</b>Orders and customers</button><button class="template-btn" onclick="useDashboardTemplate('education')"><b>▣ Education</b>Scores and attendance</button><button class="template-btn" onclick="useDashboardTemplate('inventory')"><b>▦ Inventory control</b>Stock and supply</button><button class="template-btn" onclick="useDashboardTemplate('executive')"><b>⌑ Executive report</b>Business KPI overview</button>
   </div></div>
   <div class="dash-card"><h3>Report configuration</h3><div class="studio-controls">
-   <div><label for="dashTheme">Workspace theme</label><select id="dashTheme" onchange="applyDashboardTheme(this.value)"><option value="black">Dark</option><option value="white">Light</option></select></div>
-   <div><label for="dashLayout">Canvas layout</label><select id="dashLayout" onchange="applyDashboardLayout(this.value)"><option value="two">Two columns</option><option value="one">Single column</option><option value="three">Three columns</option><option value="four">Four columns</option></select></div>
+   <div><label for="dashTheme">Workspace theme</label><select id="dashTheme" onchange="applyDashboardTheme(this.value)"><option value="system">System default</option><option value="black">Dark</option><option value="white">Light</option></select></div>
+   <div><label for="dashLayout">Canvas layout</label><select id="dashLayout" onchange="applyDashboardLayout(this.value)"><option value="two">Two columns</option><option value="one">Single column</option><option value="three">Three columns</option></select></div>
    <div><label for="collection">Save in collection</label><select id="collection"><option>Business</option><option>Finance</option><option>Marketing</option><option>Personal</option><option>Projects</option><option>Reports</option></select></div>
   </div><div style="margin-top:15px"><label for="prompt" style="display:block;font-size:11px;color:#a3a3a3;text-transform:uppercase;letter-spacing:.06em;margin-bottom:7px">Tell ZIVO what to analyze</label><div class="prompt-row"><input id="prompt" placeholder="Example: Show monthly revenue, top 5 products and regional growth"><button class="primary" onclick="generate()">Build dashboard ↗</button></div></div></div>
   <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:23px 0 11px"><div><h3 style="font-size:17px;margin:0 0 4px">Report canvas</h3><div style="font-size:11px;color:#999">Key indicators and interactive visual analysis</div></div><span style="font-size:11px;color:#999">ZIVO ANALYTICS</span></div>
   <div class="zv-filter-panel"><div class="zv-filter-head"><div><b>Connected dashboard filters</b><small>One selection updates all related charts, KPIs and the table.</small></div><button class="secondary" onclick="resetDashboardFilters()">Reset</button></div><div class="zv-filter-controls"><label>Category field<select id="zv-category-field" onchange="updateDashboardFilterOptions();renderInteractiveDashboard()"><option value="">Automatic</option></select></label><label>Category value<select id="zv-category-value" onchange="renderInteractiveDashboard()"><option value="">All categories</option></select></label><label>Measure<select id="zv-measure-field" onchange="renderInteractiveDashboard()"><option value="">Automatic</option></select></label><label>Search records<input id="zv-row-search" type="search" placeholder="Search all columns..." oninput="renderInteractiveDashboard()"></label></div><div id="zv-active-filters" class="zv-active-filters">No filters applied</div></div><div class="dash-grid" id="metrics"><div class="metric"><label>Records</label><strong>—</strong></div><div class="metric"><label>Columns</label><strong>—</strong></div><div class="metric"><label>Numeric fields</label><strong>—</strong></div><div class="metric"><label>Missing values</label><strong>—</strong></div></div>
-  <div class="dash-card zivo-dashboard-insights" id="zivoDashboardInsights" hidden></div>
   <div style="display:flex;align-items:center;justify-content:space-between;margin:24px 0 11px"><h3 style="font-size:16px;margin:0">Visual analysis</h3></div>
-  <div class="charts" id="chartGrid" data-layout="two"></div>
+  <div class="charts" id="chartGrid" data-layout="two"><div class="chartbox"><h3 id="chartTitle1">Category distribution</h3><canvas id="chart1"></canvas></div><div class="chartbox"><h3 id="chartTitle2">Numeric analysis</h3><canvas id="chart2"></canvas></div><div class="chartbox"><h3 id="chartTitle3">Trend analysis</h3><canvas id="chart3"></canvas></div><div class="chartbox"><h3 id="chartTitle4">Performance breakdown</h3><canvas id="chart4"></canvas></div></div>
   <div class="dash-card" style="margin-top:16px"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h3 style="margin:0">Saved reports</h3><button class="secondary" onclick="renderSavedDashboards()">Refresh</button></div><div id="savedDashboards" class="collection-list" style="margin-top:12px"></div></div>
   <h3 style="font-size:16px;margin:23px 0 11px">Dataset preview</h3><div class="dash-card table-wrap"><table id="preview"></table></div>
  </section>
@@ -1418,7 +1457,9 @@ async function toggleRealtimeTalk(){
  finally{button.disabled=false;}
 }
 
-function showFiles(){showDashboard();setTimeout(()=>$("file")?.click(),100)}
+function showFiles(){showDashboard();setTimeout(()=>$("zivoDashFile")?.click(),100)}
+function escapeHTML(v){return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+$("zivoDashFile").addEventListener("change",async e=>{const file=e.target.files[0];if(!file)return;try{const label=$("zds-file-name");if(label)label.textContent=file.name;const buffer=await file.arrayBuffer();let data;if(file.name.toLowerCase().endsWith(".json")){const parsed=JSON.parse(new TextDecoder().decode(buffer));data=Array.isArray(parsed)?parsed:parsed.data||parsed.records}else{const wb=XLSX.read(buffer,{type:"array"});data=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:null})}if(!Array.isArray(data)||!data.length)throw Error("No tabular records found.");rows=data;headers=Object.keys(rows[0]);filtered=rows;$("status").textContent="Loaded "+file.name+": "+rows.length+" rows and "+headers.length+" columns. Add a prompt, then create your dashboard."}catch(err){$("status").textContent="Upload error: "+err.message}});
 function escapeHTML(v){return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 $("file").addEventListener("change",async e=>{const file=e.target.files[0];if(!file)return;try{const buffer=await file.arrayBuffer();let data;if(file.name.toLowerCase().endsWith(".json")){const parsed=JSON.parse(new TextDecoder().decode(buffer));data=Array.isArray(parsed)?parsed:parsed.data||parsed.records}else{const wb=XLSX.read(buffer,{type:"array"});data=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:null})}if(!Array.isArray(data)||!data.length)throw Error("No tabular records found.");rows=data;headers=Object.keys(rows[0]);filtered=rows;$("status").textContent="Loaded "+file.name+": "+rows.length+" rows and "+headers.length+" columns. Ready to analyze.";await generate()}catch(err){$("status").textContent="Upload error: "+err.message}});
 function numericColumns(data){return headers.filter(h=>data.some(r=>r[h]!==null&&r[h]!==""&&Number.isFinite(Number(r[h]))))}
@@ -1488,15 +1529,23 @@ function renderInteractiveDashboard(){
  $("preview").innerHTML="<thead><tr>"+headers.map(h=>"<th>"+escapeHTML(h)+"</th>").join("")+"</tr></thead><tbody>"+data.slice(0,100).map(r=>"<tr>"+headers.map(h=>"<td>"+escapeHTML(r[h]??"")+"</td>").join("")+"</tr>").join("")+"</tbody>";
  $("status").textContent="Live dashboard · "+data.length.toLocaleString()+" matching records";
 }
+function zivoDashboardPrompt(value){const field=$("zivoDashPrompt");if(field){field.value=value;field.focus()}}
 async function generate(){
- if(!rows.length){$("status").textContent="Upload a data file first.";return}
- updateDashboardFilterOptions();zivoDashboardAIPlan=null;renderInteractiveDashboard();$("status").textContent="Planning your dashboard…";
+ const prompt=$("zivoDashPrompt")?.value.trim();
+ if(!prompt){$("zds-status").textContent="Describe the dashboard you want to create.";return}
+ const popup=window.open("about:blank","_blank");
+ if(!popup){$("zds-status").textContent="Allow pop-ups to open your generated dashboard in a new page.";return}
+ $("zds-status").textContent="Designing your dashboard…";
  try{
-  const res=await fetch(backendUrl+"/api/dashboard",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({rows:rows.slice(0,5000),prompt:$("prompt").value||"Create a useful overview dashboard"})});
-  const result=await res.json();if(!res.ok)throw Error(result.error||"HTTP "+res.status);
-  if(result.ai_generated&&result.plan){applyZivoDashboardPlan(result.plan);renderInteractiveDashboard();$("status").textContent="AI dashboard ready · "+(result.plan.title||"Custom dashboard");}
-  else $("status").textContent="Live dashboard · Local analytics active. "+(result.ai_error||"AI chart planning unavailable.");
- }catch(err){$("status").textContent="Live dashboard · Local analytics active. AI analysis unavailable: "+err.message}
+  const result=await window.ZivoDashboard.create({prompt,rows:rows.slice(0,5000),headers});
+  const id=crypto.randomUUID();
+  localStorage.setItem("zivoDashboardSession:"+id,JSON.stringify({prompt,rows:result.rows||rows.slice(0,5000),headers:result.headers||headers,spec:result.spec,createdAt:Date.now()}));
+  popup.location.href="/dashboard.html?id="+encodeURIComponent(id);
+  $("zds-status").textContent="Dashboard created.";
+ }catch(error){
+  popup.close();
+  $("zds-status").textContent=error.message||"Dashboard generation failed. Please try again.";
+ }
 }
 const dashboardTemplates={
 sales:"Create an executive sales dashboard with total revenue, average order value, monthly revenue trend, top 5 products, regional performance and sales by category.",
@@ -1527,7 +1576,18 @@ function savePersonalitySettings(){const settings=getAIPersonalitySettings();loc
 function loadPersonalitySettings(){let settings={};try{settings=JSON.parse(localStorage.getItem("zivoPersonalitySettings")||"{}")||{}}catch(e){}$("aiToneSetting").value=["default","professional","casual","formal","direct","supportive","playful","technical","custom"].includes(settings.tone)?settings.tone:"professional";["warmth","enthusiasm","formatting","emoji"].forEach(id=>{const input=$("personality"+id);if(input)input.value=Number.isFinite(Number(settings[id]))?Math.max(0,Math.min(100,Number(settings[id]))):(ZIVO_TONE_PRESETS[$("aiToneSetting").value]||ZIVO_TONE_PRESETS.professional)[id];updatePersonalitySlider(id,false)});$("personalityCustom").value=typeof settings.custom==="string"?settings.custom.slice(0,1200):""}
 function loadSettings(){const theme=localStorage.getItem("zivoTheme")||localStorage.getItem("zivoDashTheme")||"system";changeAppTheme(theme);$("enterToSendSetting").checked=localStorage.getItem("zivoEnterToSend")!=="false";$("autoSaveSetting").checked=localStorage.getItem("zivoAutoSave")!=="false";$("reduceMotionSetting").checked=localStorage.getItem("zivoReduceMotion")==="true";$("responseStyleSetting").value=localStorage.getItem("zivoResponseStyle")||"balanced";loadPersonalitySettings();$("compactModeSetting").checked=localStorage.getItem("zivoCompactMode")==="true";document.documentElement.classList.toggle("reduce-motion",$("reduceMotionSetting").checked);document.documentElement.classList.toggle("compact-mode",$("compactModeSetting").checked)}
 function exportChatHistory(){try{const data=JSON.stringify({product:"ZIVO AI",exportedAt:new Date().toISOString(),conversations},null,2);const url=URL.createObjectURL(new Blob([data],{type:"application/json"}));const a=document.createElement("a");a.href=url;a.download="zivo-chat-backup.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}catch(e){alert("Could not export chat backup: "+e.message)}}
-function clearChatHistory(){if(!conversations.length){alert("There are no saved chats to delete.");return}if(!confirm("Delete all saved chats from this device? This cannot be undone."))return;conversations=[];messages=[];activeConversationId=null;localStorage.removeItem("zivoConversations");$("chatArea").innerHTML="";$("chatArea").style.display="none";$("welcome").style.display="flex";renderHistory();alert("All saved chats have been deleted.")}
+async function clearChatHistory(){
+ if(!conversations.length){alert("There are no saved chats to delete.");return}
+ if(!confirm("Delete all saved chats from this device? This cannot be undone."))return;
+ try{await zivoDbDelete("history","all");}
+ catch(error){alert("Could not delete saved chats. Please try again. "+(error?.message||""));return;}
+ conversations=[];messages=[];activeConversationId=null;
+ localStorage.removeItem("zivoConversations");
+ localStorage.removeItem("zivoLastActiveConversation");
+ $("chatArea").innerHTML="";$("chatArea").style.display="none";
+ $("welcome").style.display="flex";renderHistory();
+ alert("All saved chats have been deleted.");
+}
 async function testApi(){const setStatus=value=>["apiStatus","zivoConnectedAppsStatus"].forEach(id=>{const el=$(id);if(el)el.textContent=value});try{const r=await fetch(backendUrl+"/health");const d=await r.json();setStatus(r.ok?"Connected: "+d.service:"Connection failed");}catch(e){setStatus("Connection failed: "+e.message)}}
 
 
@@ -1604,7 +1664,8 @@ function showCodeStudioTab(tab){const code=tab==="code";$("pcsCodeSurface").hidd
 function setPreviewNote(title,message){const note=$("pcsPreviewNote");note.hidden=false;note.innerHTML="<strong></strong><span></span>";note.querySelector("strong").textContent=title;note.querySelector("span").textContent=message;$("pcsLivePreview").hidden=true;$("pcsPreviewTerminal").hidden=true;}
 function renderCodePreview(){const lang=$("codeLanguage").value,code=$("codeEditor").value,frame=$("pcsLivePreview"),terminal=$("pcsPreviewTerminal"),note=$("pcsPreviewNote");note.hidden=true;terminal.hidden=true;frame.hidden=false;if(!code.trim()){setPreviewNote("Nothing to preview yet","Ask ZIVO to generate code, or write code in the Code tab.");return;}let srcdoc="";
 if(lang==="HTML"||/^\s*<!doctype html|^\s*<html[\s>]/i.test(code)){srcdoc=code;}
-else if(lang==="CSS"){srcdoc="<!doctype html><html><head><meta name='viewport' content='width=device-width,initial-scale=1'><style>body{font:16px system-ui;margin:0;padding:28px;background:#f6f5fb;color:#1c2632}.sample{max-width:700px;margin:30px auto;padding:28px;background:white;border-radius:18px;box-shadow:0 8px 30px #1b2d4a18}button{padding:10px 16px;border:0;border-radius:9px;background:#4f83cc;color:white}</style><style>"+code+"</style></head><body><main class='sample'><h1>CSS Preview</h1><p>Your stylesheet is applied to this sample page.</p><button>Example button</button><div class='preview-target'>Preview element</div></main></body></html>";}
+else if(lang==="CSS"){srcdoc="<!doctype html><html><head><meta name='viewport' content='width=device-width,initial-scale=1'><style>body{font:16px system-ui;margin:0;padding:28px;background:#f6f5fb;color:#1c2632}.sample{max-width:700px;margin:30px auto;padding:28px;background:white;border-radius:18px;box-shadow:0 8px 30px #1b2d4a18}button{padding:10px 16px;border:0;border-radius:9px;background:#4f83cc;color:white}</style><style>"+code+"</style></head><body><main class='sample'><h1>CSS Preview</h1><p>Your stylesheet is applied to this sample page.</p><button>Example button</button><div class='preview-target'>Preview element</div></main><script defer src="/dashboard.js"></script>
+</body></html>";}
 else if(lang==="JavaScript"){srcdoc="<!doctype html><html><head><meta name='viewport' content='width=device-width,initial-scale=1'><style>body{font:14px system-ui;margin:0;padding:24px;background:#f7f6fb;color:#242b35}#app{min-height:60vh}#console{white-space:pre-wrap;background:#111318;color:#d7f5df;padding:12px;border-radius:10px;margin-top:18px;font:12px monospace}</style></head><body><main id='app'></main><pre id='console'>JavaScript preview · console output appears here</pre><script>const zlog=(...a)=>{document.getElementById('console').textContent+='\\n'+a.map(x=>typeof x==='object'?JSON.stringify(x):String(x)).join(' ')};console.log=zlog;console.warn=zlog;console.error=zlog;try{"+code+"}catch(e){zlog(e.stack||e)}<\/script></body></html>";}
 else if(lang==="React"||lang==="TypeScript"){srcdoc=`<!doctype html><html><head><meta name='viewport' content='width=device-width,initial-scale=1'><style>body{font:14px system-ui;margin:0;padding:20px;color:#1c2632}#root{min-height:80vh}
 /* ZIVO clean conversation-first layout refresh */
