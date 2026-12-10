@@ -563,23 +563,23 @@ test("clearing chat history removes the IndexedDB snapshot and active chat point
  const fn=html.slice(start,end);
  const deleted=[],removed=[],alerts=[];
  const elements={chatArea:{innerHTML:"old",style:{display:"block"}},welcome:{style:{display:"none"}}};
- const state={conversations:[{id:"chat-1"}],messages:[{role:"user",content:"hello"}],activeConversationId:"chat-1",rendered:0};
- const api=runInNewContext([fn,"({clearChatHistory})"].join("\n"),{
-  conversations:state.conversations,messages:state.messages,activeConversationId:state.activeConversationId,
+ const context={
+  conversations:[{id:"chat-1"}],messages:[{role:"user",content:"hello"}],activeConversationId:"chat-1",
   confirm:()=>true,alert:value=>alerts.push(value),
   zivoDbDelete:async(store,id)=>{deleted.push([store,id]);},
   localStorage:{removeItem:key=>removed.push(key)},
-  $:id=>elements[id],renderHistory:()=>{state.rendered++;}
- });
+  $:id=>elements[id],renderHistory:()=>{context.rendered=(context.rendered||0)+1;}
+ };
+ const api=runInNewContext([fn,"({clearChatHistory})"].join("\n"),context);
  await api.clearChatHistory();
  assert.deepEqual(deleted,[["history","all"]],"the IndexedDB restore snapshot must be deleted");
  assert.deepEqual(removed.sort(),["zivoConversations","zivoLastActiveConversation"].sort());
- assert.equal(state.conversations.length,0);
- assert.equal(state.messages.length,0);
- assert.equal(state.activeConversationId,null);
+ assert.equal(context.conversations.length,0);
+ assert.equal(context.messages.length,0);
+ assert.equal(context.activeConversationId,null);
  assert.equal(elements.chatArea.innerHTML,"");
  assert.equal(elements.chatArea.style.display,"none");
  assert.equal(elements.welcome.style.display,"flex");
- assert.equal(state.rendered,1);
+ assert.equal(context.rendered,1);
  assert.match(alerts.at(-1),/All saved chats have been deleted/);
 });
