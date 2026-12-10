@@ -437,12 +437,26 @@ test("image editing routes reference images through FLUX.2 multipart input",asyn
  const data=await response.json();assert.equal(response.status,200);assert.equal(selectedModel,"@cf/black-forest-labs/flux-2-klein-4b");assert.match(multipartContentType,/multipart\/form-data/);assert.match(data.image,/^data:image\/png/);
 });
 
-test("dashboard generation returns a validated AI chart plan using dataset fields",async()=>{
- const plan={title:"Revenue overview",subtitle:"Monthly sales performance",layout:"four",categoryField:"month",measureField:"revenue",charts:[{title:"Revenue by month",type:"line",metric:"sum"},{title:"Orders by month",type:"bar",metric:"count"},{title:"Category heat",type:"heatmap",metric:"sum"},{title:"Detail table",type:"table",metric:"count"},{title:"Total revenue",type:"kpi",metric:"sum"},{title:"Cost versus revenue",type:"scatter",metric:"sum",xField:"cost",yField:"revenue"},{title:"Revenue radar",type:"radar",metric:"sum"},{title:"Order mix",type:"polarArea",metric:"count"}],insights:["Compare revenue across months."]};
+test("prompt-first dashboard generation returns a validated domain-specific spec and labelled sample data",async()=>{
+ const modelSpec={title:"Operations overview",subtitle:"Monthly operating performance",description:"Key operational measures",layout:"adaptive",dimensions:["Month","Revenue"],filters:[{field:"Month",label:"Month"}],widgets:[
+  {type:"metric",title:"Total revenue",field:"Revenue",aggregation:"sum"},
+  {type:"chart",title:"Revenue trend",field:"Revenue",groupBy:"Month",aggregation:"sum",chartType:"line"},
+  {type:"table",title:"Monthly details",columns:["Month","Revenue"],limit:12},
+  {type:"text",title:"Analysis notes",content:"Review monthly movement."}
+ ],sampleData:true,sampleRows:[{Month:"Jan",Revenue:120},{Month:"Feb",Revenue:155}]};
  let selectedModel="";
- const request=new Request("https://zivo.test/api/dashboard",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({prompt:"Show monthly revenue",rows:[{month:"Jan",revenue:100,cost:60,orders:4},{month:"Feb",revenue:140,cost:80,orders:6}]})});
- const response=await worker.fetch(request,{AI:{run:async(model,options)=>{selectedModel=model;assert.equal(options.response_format.type,"json_object");return {choices:[{message:{content:JSON.stringify(plan)}}]};}}});
- const data=await response.json();assert.equal(response.status,200);assert.equal(data.ai_generated,true);assert.equal(selectedModel,"@cf/meta/llama-3.3-70b-instruct-fp8-fast");assert.equal(data.plan.categoryField,"month");assert.equal(data.plan.measureField,"revenue");assert.equal(data.plan.charts[0].type,"line");assert.equal(data.plan.layout,"four");assert.equal(data.plan.charts.length,8);assert.equal(data.plan.charts[2].type,"heatmap");assert.equal(data.plan.charts[3].type,"table");assert.equal(data.plan.charts[4].type,"kpi");assert.equal(data.plan.charts[5].xField,"cost");assert.equal(data.plan.charts[5].yField,"revenue");
+ const request=new Request("https://zivo.test/api/dashboard",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({prompt:"Create an operations dashboard",headers:[],rows:[]})});
+ const response=await worker.fetch(request,{AI:{run:async(model,options)=>{selectedModel=model;assert.match(options.messages[0].content,/illustrative sampleRows/);return {choices:[{message:{content:JSON.stringify(modelSpec)}}]};}}});
+ const data=await response.json();
+ assert.equal(response.status,200);
+ assert.equal(selectedModel,"@cf/meta/llama-3.3-70b-instruct-fp8-fast");
+ assert.equal(data.spec.title,"Operations overview");
+ assert.equal(data.spec.sampleData,true);
+ assert.deepEqual(data.headers,["Month","Revenue"]);
+ assert.deepEqual(data.rows,[{Month:"Jan",Revenue:"120"},{Month:"Feb",Revenue:"155"}]);
+ assert.deepEqual(data.spec.widgets.map(widget=>widget.type),["metric","chart","table","text"]);
+ assert.equal(data.spec.widgets[1].chartType,"line");
+ assert.deepEqual(data.spec.filters,[{field:"Month",label:"Month"}]);
 });
 
 test("dashboard request rejects non-object payloads without calling the model",async()=>{
@@ -483,14 +497,25 @@ test("chat file picker supports PowerPoint and RTF while excluding audio/video",
 });
 
 
-test("Dashboard Studio renders dynamic chart, table, KPI and four-column modules",async()=>{
+test("Dashboard Studio uses a prompt-first composer and a separate adaptive dashboard renderer",async()=>{
  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
- assert.match(html,/planned\.length\?planned:defaults/);
- assert.match(html,/slice\(0,8\)/);
- assert.match(html,/type==="heatmap"/);assert.match(html,/type==="table"/);assert.match(html,/type==="kpi"/);assert.match(html,/type==="scatter"/);
- assert.match(html,/value="four"/);assert.match(html,/charts\[data-layout=four\]/);
+ const renderer=await readFile(new URL("../public/dashboard.js",import.meta.url),"utf8");
+ assert.match(html,/id="zivoDashPrompt"/);
+ assert.match(html,/id="zivoDashFile"/);
+ assert.match(html,/function zivoDashboardPrompt\(value\)/);
+ assert.match(html,/window\.ZivoDashboard\.create\(\{prompt,rows:rows\.slice\(0,5000\),headers\}\)/);
+ assert.match(html,/dashboard\.html\?id=/);
+ assert.match(html,/Add a prompt, then create your dashboard/);
+ assert.doesNotMatch(html,/Ready to analyze\."\;await generate\(\)/);
+ assert.match(renderer,/if\(w\.type==="metric"\)/);
+ assert.match(renderer,/if\(w\.type==="chart"\)/);
+ assert.match(renderer,/if\(w\.type==="table"\)/);
+ assert.match(renderer,/if\(w\.type==="text"\)/);
+ assert.match(renderer,/new Chart\(/);
+ assert.match(renderer,/dashboard-filter/);
+ assert.match(renderer,/requestFullscreen/);
+ assert.match(renderer,/sampleData/);
 });
-
 
 test("System Default continuously follows OS theme while dashboard selector shows resolved Dark or Light",async()=>{
  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
