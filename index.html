@@ -1527,7 +1527,18 @@ function savePersonalitySettings(){const settings=getAIPersonalitySettings();loc
 function loadPersonalitySettings(){let settings={};try{settings=JSON.parse(localStorage.getItem("zivoPersonalitySettings")||"{}")||{}}catch(e){}$("aiToneSetting").value=["default","professional","casual","formal","direct","supportive","playful","technical","custom"].includes(settings.tone)?settings.tone:"professional";["warmth","enthusiasm","formatting","emoji"].forEach(id=>{const input=$("personality"+id);if(input)input.value=Number.isFinite(Number(settings[id]))?Math.max(0,Math.min(100,Number(settings[id]))):(ZIVO_TONE_PRESETS[$("aiToneSetting").value]||ZIVO_TONE_PRESETS.professional)[id];updatePersonalitySlider(id,false)});$("personalityCustom").value=typeof settings.custom==="string"?settings.custom.slice(0,1200):""}
 function loadSettings(){const theme=localStorage.getItem("zivoTheme")||localStorage.getItem("zivoDashTheme")||"system";changeAppTheme(theme);$("enterToSendSetting").checked=localStorage.getItem("zivoEnterToSend")!=="false";$("autoSaveSetting").checked=localStorage.getItem("zivoAutoSave")!=="false";$("reduceMotionSetting").checked=localStorage.getItem("zivoReduceMotion")==="true";$("responseStyleSetting").value=localStorage.getItem("zivoResponseStyle")||"balanced";loadPersonalitySettings();$("compactModeSetting").checked=localStorage.getItem("zivoCompactMode")==="true";document.documentElement.classList.toggle("reduce-motion",$("reduceMotionSetting").checked);document.documentElement.classList.toggle("compact-mode",$("compactModeSetting").checked)}
 function exportChatHistory(){try{const data=JSON.stringify({product:"ZIVO AI",exportedAt:new Date().toISOString(),conversations},null,2);const url=URL.createObjectURL(new Blob([data],{type:"application/json"}));const a=document.createElement("a");a.href=url;a.download="zivo-chat-backup.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}catch(e){alert("Could not export chat backup: "+e.message)}}
-function clearChatHistory(){if(!conversations.length){alert("There are no saved chats to delete.");return}if(!confirm("Delete all saved chats from this device? This cannot be undone."))return;conversations=[];messages=[];activeConversationId=null;localStorage.removeItem("zivoConversations");$("chatArea").innerHTML="";$("chatArea").style.display="none";$("welcome").style.display="flex";renderHistory();alert("All saved chats have been deleted.")}
+async function clearChatHistory(){
+ if(!conversations.length){alert("There are no saved chats to delete.");return}
+ if(!confirm("Delete all saved chats from this device? This cannot be undone."))return;
+ try{await zivoDbDelete("history","all");}
+ catch(error){alert("Could not delete saved chats. Please try again. "+(error?.message||""));return;}
+ conversations=[];messages=[];activeConversationId=null;
+ localStorage.removeItem("zivoConversations");
+ localStorage.removeItem("zivoLastActiveConversation");
+ $("chatArea").innerHTML="";$("chatArea").style.display="none";
+ $("welcome").style.display="flex";renderHistory();
+ alert("All saved chats have been deleted.");
+}
 async function testApi(){const setStatus=value=>["apiStatus","zivoConnectedAppsStatus"].forEach(id=>{const el=$(id);if(el)el.textContent=value});try{const r=await fetch(backendUrl+"/health");const d=await r.json();setStatus(r.ok?"Connected: "+d.service:"Connection failed");}catch(e){setStatus("Connection failed: "+e.message)}}
 
 
