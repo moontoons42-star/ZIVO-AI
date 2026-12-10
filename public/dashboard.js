@@ -9,7 +9,7 @@
     return data;
   }
   window.ZivoDashboard = {create};
-  if (!location.pathname.endsWith("/dashboard.html")) return;
+  if (!["/dashboard.html","/dashboard"].includes(location.pathname)) return;
   const id = new URLSearchParams(location.search).get("id");
   let session;
   try { session = JSON.parse(localStorage.getItem("zivoDashboardSession:"+id) || "null"); } catch {}
