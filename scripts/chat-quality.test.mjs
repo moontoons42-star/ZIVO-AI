@@ -507,7 +507,7 @@ test("Dashboard Studio uses a prompt-first composer and a separate adaptive dash
  assert.match(html,/dashboard\.html\?id=/);
  assert.match(html,/Add a prompt, then create your dashboard/);
  assert.doesNotMatch(html,/Ready to analyze\."\;await generate\(\)/);
- assert.match(renderer,/["\/]dashboard\.html["\/]\s*,\s*["\/]dashboard["\/]/);
+  assert.match(renderer, /"\/dashboard\.html".*"\/dashboard"/);
  assert.match(renderer,/if\(w\.type==="metric"\)/);
  assert.match(renderer,/if\(w\.type==="chart"\)/);
  assert.match(renderer,/if\(w\.type==="table"\)/);
